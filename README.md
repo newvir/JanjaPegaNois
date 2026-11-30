@@ -26,6 +26,11 @@ Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de o
   - privacidade, volumes, ignorados e menus ocultos.
   
   O dono pode salvar as regras como padrão para as próximas salas que criar.
+- **Transmissão econômica:**
+  - quem não está olhando a call (outro canal, aba minimizada, outro vídeo fixado) deixa de receber vídeo, e só a voz continua;
+  - com 3 ou mais câmeras na tela, cada uma vem menor;
+  - em economia de dados ou 3G, tudo fica em qualidade baixa;
+  - a tela tem o modo "texto nítido" ou "movimento fluido".
 - Para transmitir vídeos (YouTube etc.), compartilhe a **Guia do Chrome** com "Compartilhar áudio da guia"; em janela ou tela inteira o vídeo pode sair em branco.
 - Funciona no celular; menus de canais e membros podem ser ocultados.
 - Quando o último sai, o servidor acaba. Nada fica guardado em servidor nenhum.
