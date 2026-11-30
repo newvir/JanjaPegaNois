@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-vdais7dI5oLsTRAVG84X/90PE94jUvyDjMIqbvMOLcU=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6pn6OJi0rDpylj2UABZKfiQBgMSCBfgcnBytPfSlN6I=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -270,6 +270,8 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .filecard.danger{border-color:var(--red)}
 .filecard.danger small b{color:#ff8a8a}
 .mmenu .btn{width:100%;justify-content:flex-start;margin-top:6px}
+.scropt{align-items:flex-start!important;margin-top:10px;padding:10px;border-radius:8px;background:var(--rail);cursor:pointer}
+.scropt input{margin-top:3px}
 .mmenu input[type=range]{width:100%;accent-color:var(--acc)}
 @media (max-width:700px){.admin .grid2{grid-template-columns:1fr}}
 ::-webkit-scrollbar{width:10px;height:10px}
@@ -467,12 +469,10 @@ if (window.top !== window.self) {
 }
 
 const APP_ID = 'janjapeganois-v2';
-const LIB_SOURCES = [
+const PROTO = 2;
+const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
+  './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
-  'https://esm.sh/trystero@0.20/nostr',
-  'https://esm.sh/trystero/nostr',
-  'https://esm.sh/trystero',
-  'https://esm.sh/trystero@0.21/torrent',
   'https://cdn.jsdelivr.net/npm/trystero@0.21/+esm',
 ];
 const HARD_TEXT = 4000, HARD_FILE = 25 * 1048576;
@@ -534,8 +534,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // ---- saneamento de tudo que vem da rede ----
 const BAD_CH = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g;
 const BIDI = /[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g;   // troca de direção do texto (usada para disfarçar ".exe")
-const cleanName = n => String(n ?? '').replace(BAD_CH, '').replace(/\s+/g, ' ').trim().slice(0, 32) || 'Anônimo';
+const nfkc = s => { try { return s.normalize('NFKC'); } catch { return s; } };   // letras "estilizadas" (ｆｕｌｌｗｉｄｔｈ, 𝐛𝐨𝐥𝐝…) viram normais
+const cleanName = n => nfkc(String(n ?? '')).replace(BAD_CH, '').replace(/\s+/g, ' ').trim().slice(0, 32) || 'Anônimo';
+const RESERVED = /^(todos|everyone|here|admin|adm|administrador|administrator|mod|moderador|moderator|dono|owner|staff|sistema|system|suporte|support|anthropic|janjapeganois)$/;
 const safeName = n => { const c = cleanName(n); return /^(todos|everyone|here)$/i.test(c) ? c + '_' : c; };
+const dn = (name, uid) => { const c = safeName(name); return RESERVED.test(c.toLowerCase().replace(/[^a-z0-9]/g, '')) && !isMod(uid) ? c + ' (membro)' : c; };
 const safeFileName = n => String(n ?? 'arquivo').replace(BAD_CH, '').replace(/[\\/:*?"<>|]/g, '_').trim().slice(0, 120) || 'arquivo';
 const HEX64 = /^[0-9a-f]{64}$/, UID_RE = /^[0-9a-f]{16}$/, PK_RE = /^[A-Za-z0-9_-]{87}$/, SIG_RE = /^[A-Za-z0-9_-]{80,100}$/, PID_RE = /^[\w-]{1,64}$/;
 const URL_RE = /https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/;
@@ -609,17 +612,43 @@ const S = {
   view: 'text', unread: { text: 0, call: 0 }, mention: { text: 0, call: 0 }, titleUnread: 0, titleMention: false, joinedAt: Date.now(),
   inCall: false, mic: null, cam: null, screen: null, micOn: true, deaf: false,
 };
-S.dev = { mic: store.get('jpn:mic') || '', cam: store.get('jpn:cam') || '', out: store.get('jpn:out') || '', quality: store.get('jpn:q') || 'normal' };
-const P = { extImg: store.get('jpn:extImg') === '1', exif: store.get('jpn:exif') !== '0', confirmLinks: store.get('jpn:links') !== '0' };
+S.dev = { mic: store.get('jpn:mic') || '', cam: store.get('jpn:cam') || '', out: store.get('jpn:out') || '' };
+// qualidade: o que EU envio (room = seguir a sala) e o máximo que EU quero receber (auto = o que a pessoa mandar)
+S.q = { cam: store.get('jpn:qcam') || 'room', scr: store.get('jpn:qscr') || 'room', rcam: store.get('jpn:rcam') || 'auto', rscr: store.get('jpn:rscr') || 'auto' };
+const P = { extImg: store.get('jpn:extImg') === '1', exif: store.get('jpn:exif') !== '0', confirmLinks: store.get('jpn:links') !== '0',
+  joinMuted: store.get('jpn:joinMuted') === '1', mentionSound: store.get('jpn:mentionSound') !== '0', noSelfAudio: store.get('jpn:noSelfAudio') !== '0',
+  scrMode: ['any', 'mute', 'tab'].includes(store.get('jpn:scrMode')) ? store.get('jpn:scrMode') : 'any' };
+const PREF_KEY = { exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg', joinMuted: 'jpn:joinMuted', mentionSound: 'jpn:mentionSound', noSelfAudio: 'jpn:noSelfAudio' };
 const LOCAL = { ignore: new Set(jparse(store.get('jpn:ignore'), []).filter(x => UID_RE.test(x))), vol: jparse(store.get('jpn:vol'), {}) };
 const saveLocal = () => { store.set('jpn:ignore', JSON.stringify([...LOCAL.ignore])); store.set('jpn:vol', JSON.stringify(LOCAL.vol)); };
-const QUAL = {
-  low:    { label: 'Economia (240p · menos RAM/internet)', cam: [426, 240, 15],  scr: [720, 8] },
-  normal: { label: 'Normal (360p)',                       cam: [640, 360, 24],  scr: [1080, 15] },
-  high:   { label: 'Alta (720p)',                         cam: [1280, 720, 30], scr: [1080, 30] },
+const LEVELS = ['low', 'normal', 'high', 'max'];
+const CAMQ = {   // altura, quadros/s, kbps
+  low:    { label: 'Economia — 240p, 15 qps', h: 240,  fps: 15, kbps: 250 },
+  normal: { label: 'Normal — 360p, 24 qps',   h: 360,  fps: 24, kbps: 600 },
+  high:   { label: 'Alta — 720p, 30 qps',     h: 720,  fps: 30, kbps: 1500 },
+  max:    { label: 'Máxima — 1080p, 30 qps',  h: 1080, fps: 30, kbps: 2500 },
 };
-const DEF_CFG = { slow: 0, rate: 6, maxLen: 2000, files: true, maxMB: 25, links: true, everyone: 'mods', maxMentions: 5, media: true, locked: false, words: [], allow: [] };
+const SCRQ = {
+  low:    { label: 'Economia — 720p, 5 qps',       h: 720,  fps: 5,  kbps: 500 },
+  normal: { label: 'Normal — 1080p, 15 qps',       h: 1080, fps: 15, kbps: 1500 },
+  high:   { label: 'Fluida — 1080p, 30 qps',       h: 1080, fps: 30, kbps: 3000 },
+  max:    { label: 'Máxima — 1440p, 30 qps',       h: 1440, fps: 30, kbps: 5000 },
+};
+const VOICEQ = {
+  low:    { label: 'Economia — 16 kbps', kbps: 16 },
+  normal: { label: 'Normal — 32 kbps',   kbps: 32 },
+  high:   { label: 'Alta — 64 kbps',     kbps: 64 },
+  max:    { label: 'Música — 128 kbps',  kbps: 128 },
+};
+const lvl = x => Math.max(0, LEVELS.indexOf(x));
+const minLevel = (a, b) => LEVELS[Math.min(lvl(a), lvl(b))];
+const myCamQ = () => S.q.cam === 'room' ? cfgNow().camQ : S.q.cam;
+const myScrQ = () => S.q.scr === 'room' ? cfgNow().scrQ : S.q.scr;
+const DEF_CFG = { camQ: 'normal', scrQ: 'normal', voiceQ: 'normal', slow: 0, rate: 6, maxLen: 2000, files: true, maxMB: 25, links: true, everyone: 'mods', maxMentions: 5, media: true, locked: false, words: [], allow: [] };
 const seen = new Set();
+S.cool = new Map();      // identidade -> até quando fica bloqueada (flood)
+S.modTs = new Map();     // última ação de moderação aplicada por (tipo, pessoa): vale sempre a mais recente
+const MAX_PEERS = 25;    // acima disso a call em malha não funciona e abre espaço para abuso
 const sent = new Map();      // peerId -> Map(kind -> stream) que eu enviei
 const meters = new Map();
 let audioCtx = null, net = null, A = {};
@@ -719,8 +748,8 @@ function makeNet(T, code) {
       else if (m.t === 'a' && local.has(m.from)) { local.set(m.from, Date.now()); actions.get(m.n)?.emit(m.d, m.from, m.m); }
     };
     bc.postMessage({ t: 'hi', from: selfId });
-    setInterval(() => { bc.postMessage({ t: 'beat', from: selfId }); const now = Date.now(); for (const [pid, t] of local) if (now - t > 90000) left(pid, 'l'); }, 10000);
-    addEventListener('pagehide', () => bc.postMessage({ t: 'bye', from: selfId }));
+    setInterval(() => { try { bc.postMessage({ t: 'beat', from: selfId }); } catch { return; } const now = Date.now(); for (const [pid, t] of local) if (now - t > 90000) left(pid, 'l'); }, 10000);
+    addEventListener('pagehide', () => { try { bc.postMessage({ t: 'bye', from: selfId }); } catch {} });
   }
 
   // sozinho por muito tempo? reconecta (com espera crescente)
@@ -758,6 +787,7 @@ function makeNet(T, code) {
     remoteCount: () => remote.size,
     addStream(s, pid, meta) { if (!remote.has(pid)) return; isNew ? room.addStream(s, { target: pid, metadata: meta }) : room.addStream(s, pid, meta); },
     removeStream(s, pid) { try { isNew ? room.removeStream(s, { target: pid }) : room.removeStream(s, pid); } catch {} },
+    pc(pid) { try { const ps = room?.getPeers?.(); return (ps instanceof Map ? ps.get(pid) : ps?.[pid]) || null; } catch { return null; } },
     close(pid) { try { const ps = room?.getPeers?.(); (ps instanceof Map ? ps.get(pid) : ps?.[pid])?.close?.(); } catch {} },
     leave() { try { room?.leave(); } catch {} try { bc?.postMessage({ t: 'bye', from: selfId }); bc?.close(); } catch {} },
   };
@@ -824,7 +854,7 @@ function flood(pid, cost = 1) {   // proteção contra enxurrada de pacotes
   const now = Date.now(); let b = bucket.get(pid);
   if (!b || now - b.t > 5000) { b = { t: now, n: 0 }; bucket.set(pid, b); }
   b.n += cost;
-  if (b.n > 200) { const p = S.peers.get(pid); blockPid(pid); toast(`Conexão bloqueada por excesso de dados${p?.name ? ': ' + p.name : ''}`, 5000); return true; }
+  if (b.n > 200) { const p = S.peers.get(pid); if (p?.uid) S.cool.set(p.uid, Date.now() + 600000); blockPid(pid); toast(`Conexão bloqueada por excesso de dados${p?.name ? ': ' + p.name : ''}`, 5000); return true; }
   return false;
 }
 function on(act, needOk, fn) {
@@ -837,7 +867,7 @@ function on(act, needOk, fn) {
   });
 }
 const myState = () => ({ inCall: S.inCall, mic: S.inCall && !!S.mic && S.micOn && !S.deaf, cam: !!S.cam, screen: !!S.screen, deaf: S.deaf });
-async function hello() { const ts = Date.now(); return { v: 2, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState() }; }
+async function hello() { const ts = Date.now(); return { v: PROTO, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState() }; }
 function applyState(p, st) {
   if (!st || typeof st !== 'object') return;
   const wasCall = p.inCall;
@@ -850,6 +880,8 @@ const sysBlocks = () => [...S.blocks.values()].filter(b => b.ch === 'sys');
 const ledger = () => [...S.blocks.values()];
 
 function decide(p) {
+  if ((S.cool.get(p.uid) || 0) > Date.now()) return blockPid(p.id);
+  if (!p.ok && okPeers().length >= MAX_PEERS) { A.gate.send({ s: 'full' }, [p.id]); setTimeout(() => blockPid(p.id), 800); return; }
   if (isBanned(p.uid)) { A.gate.send({ s: 'banned' }, [p.id]); setTimeout(() => blockPid(p.id), 800); return; }
   if (!allowed(p.uid)) {
     const first = !p.waiting; p.waiting = true; p.queue = [];
@@ -879,10 +911,10 @@ const dropUid = uid => { for (const p of [...S.peers.values()]) if (p.uid === ui
 
 async function boot() {
   net = makeNet(T, S.code);
-  A = { hello: net.action('hello'), state: net.action('state'), gate: net.action('gate'), ledger: net.action('ledger'), want: net.action('want'), head: net.action('head'),
+  A = { hello: net.action('hello'), state: net.action('state'), gate: net.action('gate'), ledger: net.action('ledger'), want: net.action('want'), pref: net.action('pref'), head: net.action('head'),
         block: net.action('block'), freq: net.action('filereq'), file: net.action('file'), media: net.action('media'), typing: net.action('typing') };
 
-  net.onJoin = async pid => { getPeer(pid); A.hello.send(await hello(), [pid]); renderPeople(); };
+  net.onJoin = async pid => { if (S.peers.size > MAX_PEERS * 2) return; getPeer(pid); A.hello.send(await hello(), [pid]); renderPeople(); };
   net.onLeave = pid => {
     const p = S.peers.get(pid); bucket.delete(pid); if (!p) return;
     clearPeerMedia(p); sent.delete(pid); S.peers.delete(pid);
@@ -894,6 +926,7 @@ async function boot() {
   on(A.hello, false, async (h, pid, _, p) => {
     if (p.pk || p.verifying) return;
     if (!h || typeof h !== 'object' || typeof h.pk !== 'string' || !PK_RE.test(h.pk) || typeof h.sig !== 'string' || !SIG_RE.test(h.sig) || !Number.isFinite(h.ts)) return;
+    if (h.v !== PROTO) { if (!S.warnedProto) { S.warnedProto = true; toast('Alguém está com outra versão do JanjaPegaNois e não consegue conversar com você. Peça para atualizar a página (Ctrl+F5).', 8000); } return; }
     if (Math.abs(Date.now() - h.ts) > 10 * 60000) { console.warn('hello com relógio muito diferente', pid); return; }
     p.verifying = true;
     const ok = await verify(h.pk, h.sig, `hello|${S.code}|${pid}|${h.ts}`);
@@ -909,6 +942,7 @@ async function boot() {
     if (s === 'ok') { S.gotOk = true; hideGate(); maybeSync(g.head, pid); }
     else if (s === 'wait' && !S.gotOk) showGate('wait');
     else if (s === 'banned') setTimeout(() => { if (!S.gotOk) gone('banned'); }, 4000);
+    else if (s === 'full') setTimeout(() => { if (!S.gotOk) gone('full'); }, 4000);
   });
   on(A.ledger, true, async (arr, pid, _, p) => {
     const now = Date.now(); p.ledgerAt = p.ledgerAt.filter(t => now - t < 60000);
@@ -934,6 +968,7 @@ async function boot() {
     const buf = data instanceof ArrayBuffer ? data : ArrayBuffer.isView(data) ? data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) : null;
     if (!buf || buf.byteLength > HARD_FILE || buf.byteLength !== fm.size) return;
     if (await shaBuf(buf) !== id) { console.warn('arquivo adulterado descartado', id); return; }
+    S.typeOk.set(id, sniff(buf.slice(0, 32), fm.mime));
     storeFile(id, buf); S.pendingFiles.delete(id); S.evicted.delete(id); fillAttachments(id);
   });
   A.file.prog((pct, pid, meta) => {
@@ -946,6 +981,11 @@ async function boot() {
     if (!m.on) { delete p.streams[m.kind]; if (m.kind === 'mic') { $(`#audios [data-pid="${pid}"]`)?.remove(); dropMeter(pid); } renderCall(); }
   });
   on(A.typing, true, (m, pid) => showTyping(m?.ch, pid));
+  on(A.pref, true, (m, pid, _, p) => {   // a pessoa pediu um máximo de qualidade para ela
+    if (!m || typeof m !== 'object') return;
+    p.rcam = LEVELS.includes(m.rcam) ? m.rcam : 'auto'; p.rscr = LEVELS.includes(m.rscr) ? m.rscr : 'auto';
+    tunePeer(pid);
+  });
 
   // UI
   $('#login').remove();
@@ -960,7 +1000,9 @@ async function boot() {
   net.start();
   if (S.creator) {
     await publish({ ch: 'sys', type: 'genesis', text: S.pendingServerName, d: { salt: S.salt } }, true);
-    toast('Servidor criado! Copie o convite e mande pra galera.', 4500);
+    const tpl = jparse(store.get('jpn:roomTemplate'), null);
+    if (tpl && typeof tpl === 'object') { const d = { ...tpl, allow: tpl.locked ? [S.uid] : [] }; await publish({ ch: 'sys', type: 'cfg', d }); toast('Servidor criado com as suas regras padrão. Copie o convite e mande pra galera.', 4500); }
+    else toast('Servidor criado! Copie o convite e mande pra galera.', 4500);
   } else {
     setServerName(null);
     searchBanner();
@@ -991,6 +1033,7 @@ async function ingest(arr, from) {
     }
     for (const b of retry) if (await addBlock(null, from, b) === true) added++;
   } finally { S.bulk--; }
+  if (!S.bulk && S.selfBanCheck) { S.selfBanCheck = false; const x = S.bans.get(S.uid); if (x) return gone('banned', x.reason, x.by); }
   if (!S.bulk && added) { rebuildChat('text'); rebuildChat('call'); }
 }
 
@@ -1136,6 +1179,7 @@ function normCfg(d) {
   c.slow = n(d.slow, 0, 3600, 0); c.rate = n(d.rate, 1, 60, 6); c.maxLen = n(d.maxLen, 50, HARD_TEXT, 2000);
   c.files = d.files !== false; c.maxMB = n(d.maxMB, 1, 25, 25); c.links = d.links !== false;
   c.everyone = d.everyone === 'all' ? 'all' : 'mods'; c.maxMentions = n(d.maxMentions, 0, 20, 5); c.media = d.media !== false; c.locked = !!d.locked;
+  c.camQ = LEVELS.includes(d.camQ) ? d.camQ : 'normal'; c.scrQ = LEVELS.includes(d.scrQ) ? d.scrQ : 'normal'; c.voiceQ = LEVELS.includes(d.voiceQ) ? d.voiceQ : 'normal';
   c.words = Array.isArray(d.words) ? d.words.slice(0, 100).map(w => String(w).toLowerCase().replace(BAD_CH, '').trim().slice(0, 40)).filter(Boolean) : [];
   c.allow = Array.isArray(d.allow) ? d.allow.slice(0, 1000).map(String).filter(x => UID_RE.test(x)) : [];
   return c;
@@ -1160,7 +1204,7 @@ function accept(b, from) {
   if (b.authorId !== S.uid && from && b.ts > S.joinedAt && !LOCAL.ignore.has(b.authorId)) {   // histórico recebido ao entrar não notifica
     const visible = S.view === b.ch && !document.hidden, me = mentionsMe(b);
     if (!visible) { S.unread[b.ch]++; if (me) S.mention[b.ch]++; updateBadges(); }
-    if (me) { toast(`${cleanName(b.author)} mencionou você em ${b.ch === 'text' ? '#geral' : 'chat da call'}`, 4000); ping(); }
+    if (me) { toast(`${dn(b.author, b.authorId)} mencionou você em ${b.ch === 'text' ? '#geral' : 'chat da call'}`, 4000); if (P.mentionSound) ping(); }
     if (document.hidden) { S.titleUnread++; if (me) S.titleMention = true; updateTitle(); }
   }
   updateChain();
@@ -1169,11 +1213,17 @@ function accept(b, from) {
 function applyMod(b) {
   const a = b.d.act, t = String(b.d.uid || ''), nm = cleanName(b.d.name), by = cleanName(b.author), reason = String(b.d.reason || '').replace(BAD_CH, '').slice(0, 200);
   const live = b.ts > S.joinedAt - 15000;
+  const grp = { ban: 'ban', unban: 'ban', addmod: 'mod', delmod: 'mod', mute: 'mute', unmute: 'mute' }[a];
+  if (grp) {
+    const k = grp + ':' + t, last = S.modTs.get(k);
+    if (last && (last.ts > b.ts || (last.ts === b.ts && last.id > b.id))) return;   // chegou atrasada: uma ação mais nova já decidiu
+    S.modTs.set(k, { ts: b.ts, id: b.id });
+  }
   switch (a) {
     case 'ban':
       S.bans.set(t, { ts: b.ts, name: nm, by, reason });
       if (b.d.purge) for (const x of [...S.blocks.values()]) if (x.authorId === t && x.ch !== 'sys') applyDel(x.id);
-      if (t === S.uid) return gone('banned', reason, by);
+      if (t === S.uid) { if (S.bulk) { S.selfBanCheck = true; break; } return gone('banned', reason, by); }
       dropUid(t); if (live) toast(`${nm} foi banido por ${by}`); break;
     case 'unban': S.bans.delete(t); if (live) toast(`${nm} foi desbanido`); break;
     case 'kick':
@@ -1233,10 +1283,27 @@ function showChain() {
 }
 
 /* ================= ARQUIVOS ================= */
-const displayType = mime => IMG_OK.test(mime) || VID_OK.test(mime) || AUD_OK.test(mime) ? mime : 'application/octet-stream';
+S.typeOk = new Map();
+const displayType = (mime, id) => (IMG_OK.test(mime) || VID_OK.test(mime) || AUD_OK.test(mime)) && (!id || S.typeOk.get(id) === true) ? mime : 'application/octet-stream';
+function sniff(head, mime) {   // confere a "assinatura" do começo do arquivo com o tipo anunciado
+  const b = new Uint8Array(head), at = (i, ...v) => v.every((x, j) => b[i + j] === x), str = (i, t) => [...t].every((c, j) => b[i + j] === c.charCodeAt(0));
+  if (mime === 'image/png') return at(0, 0x89, 0x50, 0x4e, 0x47);
+  if (mime === 'image/jpeg') return at(0, 0xff, 0xd8, 0xff);
+  if (mime === 'image/gif') return str(0, 'GIF8');
+  if (mime === 'image/webp') return str(0, 'RIFF') && str(8, 'WEBP');
+  if (mime === 'image/bmp') return str(0, 'BM');
+  if (mime === 'image/avif') return str(4, 'ftyp');
+  if (/^video\/(mp4|quicktime)$|^audio\/(mp4|x-m4a|aac)$/.test(mime)) return str(4, 'ftyp') || (mime === 'audio/aac' && b[0] === 0xff && (b[1] & 0xf0) === 0xf0);
+  if (/^(video|audio)\/webm$/.test(mime)) return at(0, 0x1a, 0x45, 0xdf, 0xa3);
+  if (/^(video|audio)\/ogg$/.test(mime)) return str(0, 'OggS');
+  if (/^audio\/(mpeg|mp3)$/.test(mime)) return str(0, 'ID3') || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+  if (/^audio\/(wav|x-wav)$/.test(mime)) return str(0, 'RIFF') && str(8, 'WAVE');
+  if (mime === 'audio/flac') return str(0, 'fLaC');
+  return false;
+}
 function storeFile(id, data) {
   const meta = S.fileMeta.get(id) || {};
-  const blob = new Blob([data], { type: displayType(meta.mime || '') });   // tipo perigoso (html, svg…) vira "download", nunca é aberto
+  const blob = new Blob([data], { type: displayType(meta.mime || '', id) });   // tipo perigoso (html, svg…) vira "download", nunca é aberto
   S.files.set(id, { blob, url: URL.createObjectURL(blob), size: blob.size });
   S.fileBytes += blob.size;
   for (const [k, f] of S.files) {   // libera os mais antigos se passar do limite
@@ -1286,6 +1353,7 @@ async function sendFiles(list, ch) {
     const id = await shaBuf(await f.arrayBuffer());
     const meta = { id, name: safeFileName(f.name), mime: String(f.type || '').slice(0, 100), size: f.size };
     S.fileMeta.set(id, meta); S.deleted.delete(id);
+    S.typeOk.set(id, sniff(await f.slice(0, 32).arrayBuffer(), meta.mime));
     storeFile(id, f);
     if (!await publish({ ch, type: 'file', file: meta })) dropFile(id);
   }
@@ -1298,12 +1366,14 @@ function attachmentHTML(f) {
   if (!have) return S.evicted.has(f.id)
     ? `<button class="extbtn" data-refetch="${f.id}">${name} · ${fmtSize(f.size)} — liberado da memória. Clique para baixar de novo.</button>`
     : `<span class="pending">⏳ ${name} · ${fmtSize(f.size)} — baixando de quem está online…<span class="pct"></span></span>`;
-  const m = displayType(f.mime);
+  const m = displayType(f.mime, f.id);
+  const fake = (IMG_OK.test(f.mime) || VID_OK.test(f.mime) || AUD_OK.test(f.mime)) && S.typeOk.get(f.id) === false;
   if (IMG_OK.test(m)) return `<img src="${have.url}" alt="${name}" data-zoom loading="lazy" decoding="async">`;
   if (VID_OK.test(m)) return `<video src="${have.url}" controls preload="metadata" playsinline></video>`;
   if (AUD_OK.test(m)) return `<audio src="${have.url}" controls preload="none"></audio>`;
   const danger = DANGER.test(safeFileName(f.name).replace(BIDI, ''));
-  return `<div class="filecard ${danger ? 'danger' : ''}"><div class="fi">📄</div><div class="fn"><a href="${have.url}" download="${name}" ${danger ? 'data-danger' : ''}>${name}</a><small>${fmtSize(f.size)}${danger ? ' · <b>pode conter vírus</b>' : ''}</small></div></div>`;
+  const warn = danger || fake;
+  return `<div class="filecard ${warn ? 'danger' : ''}"><div class="fi">📄</div><div class="fn"><a href="${have.url}" download="${name}" ${warn ? 'data-danger' : ''}>${name}</a><small>${fmtSize(f.size)}${danger ? ' · <b>pode conter vírus</b>' : ''}${fake ? ' · <b>o conteúdo não é o que o nome diz</b>' : ''}</small></div></div>`;
 }
 function fillAttachments(id) {
   const meta = S.fileMeta.get(id); if (!meta) return;
@@ -1406,7 +1476,7 @@ function mountChat(ch, host) {
     const dg = e.target.closest('a[data-danger]');
     if (dg && !dg.dataset.ok) { e.preventDefault(); return modal(`<div class="box"><h3>Arquivo potencialmente perigoso</h3><p><b>${esc(dg.textContent)}</b> é um tipo de arquivo que pode rodar programas no seu computador (vírus, roubo de senha…). Só abra se você confia em quem mandou e sabe o que é.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn red" data-go>Baixar mesmo assim</button></div></div>`, ev => { if (ev.target.closest('[data-go]')) { dg.dataset.ok = '1'; dg.click(); closeModal(); } }); }
     const a = e.target.closest('a[href^="http"]');
-    if (a && P.confirmLinks) { e.preventDefault(); return confirmLink(a.href); }
+    if (a && (P.confirmLinks || /^https?:\/\/[^/?#]*@/.test(a.href))) { e.preventDefault(); return confirmLink(a.href); }
     const del = e.target.closest('[data-del]'); if (del) return askDelete(del.closest('.msg').dataset.id);
     const ban = e.target.closest('[data-ban]'); if (ban) { const m = ban.closest('.msg'); return banDialog(m.dataset.uid, m.dataset.author); }
     const ign = e.target.closest('.ign'); if (ign) ign.closest('.msg').classList.add('reveal');
@@ -1414,8 +1484,12 @@ function mountChat(ch, host) {
 }
 
 function confirmLink(href) {
-  let host = ''; try { host = new URL(href).hostname; } catch { return; }   // hostname vem em punycode: revela domínios "parecidos" (ex.: xn--)
-  modal(`<div class="box"><h3>Abrir link externo?</h3><p>Você vai sair para <b>${esc(host)}</b>${/^xn--|\.xn--/.test(host) ? ' — <b style="color:#ff8a8a">atenção: endereço com letras especiais, pode ser imitação de outro site</b>' : ''}.</p><p style="word-break:break-all;font-size:13px">${esc(href)}</p>
+  let u; try { u = new URL(href); } catch { return; }
+  const host = u.hostname;   // vem em punycode: revela domínios "parecidos" (ex.: xn--)
+  const cred = u.username || u.password;   // ex.: https://banco.com@site-falso.com → o site real é site-falso.com
+  modal(`<div class="box"><h3>Abrir link externo?</h3>
+    ${cred ? `<p style="color:#ff8a8a"><b>Cuidado: este link tenta disfarçar o endereço.</b> A parte antes do "@" (${esc((() => { try { return decodeURIComponent(u.username); } catch { return u.username; } })())}) é só enfeite — o site de verdade é <b>${esc(host)}</b>.</p>` : ''}
+    <p>Você vai sair para <b>${esc(host)}</b>${/^xn--|\.xn--/.test(host) ? ' — <b style="color:#ff8a8a">atenção: endereço com letras especiais, pode ser imitação de outro site</b>' : ''}.</p><p style="word-break:break-all;font-size:13px">${esc(href)}</p>
     <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Abrir</button></div></div>`,
     e => { if (e.target.closest('[data-go]')) { window.open(href, '_blank', 'noopener,noreferrer'); closeModal(); } });
 }
@@ -1516,10 +1590,10 @@ function renderMsg(b) {
   const el = document.createElement('div');
   const mine = b.authorId === S.uid;
   el.className = 'msg' + (mine ? ' mine' : '') + (mentionsMe(b) && !mine ? ' mentioned' : '') + (LOCAL.ignore.has(b.authorId) ? ' ignored' : '');
-  el.dataset.id = b.id; el.dataset.uid = b.authorId; el.dataset.author = cleanName(b.author);
+  el.dataset.id = b.id; el.dataset.uid = b.authorId; el.dataset.author = dn(b.author, b.authorId);
   const role = isOwner(b.authorId) ? '<span class="role owner">DONO</span>' : S.mods.has(b.authorId) ? '<span class="role mod">MOD</span>' : '';
-  el.innerHTML = `${avatar(b.authorId, cleanName(b.author))}<div class="mb">
-    <div class="mh"><span class="an" style="color:${fg(b.authorId)}">${esc(cleanName(b.author))}</span><span class="tag">${tagOf(b.authorId)}</span>${role}<time>${fmtTime(b.ts)}</time>
+  el.innerHTML = `${avatar(b.authorId, dn(b.author, b.authorId))}<div class="mb">
+    <div class="mh"><span class="an" style="color:${fg(b.authorId)}">${esc(dn(b.author, b.authorId))}</span><span class="tag">${tagOf(b.authorId)}</span>${role}<time>${fmtTime(b.ts)}</time>
       <span class="hash" title="bloco: ${b.id}">⛓ ${b.id.slice(0, 8)}</span></div>
     <div class="ign">Mensagem de alguém que você ignorou — clique para ver</div>
     ${b.text ? `<div class="mt">${formatText(b.text, b.m)}</div>${embedsHTML(b.text)}` : ''}
@@ -1564,7 +1638,7 @@ function memberMenu(pid) {
   const me = S.uid, mod = isMod(me), owner = isOwner(me), tMod = S.mods.has(p.uid), tOwner = isOwner(p.uid);
   const canMod = mod && !tOwner && (!tMod || owner);
   const vol = LOCAL.vol[p.uid] ?? 100, ign = LOCAL.ignore.has(p.uid), muted = S.muted.has(p.uid);
-  modal(`<div class="box mmenu"><h3>${esc(p.name)} <span class="tag">${tagOf(p.uid)}</span>${tOwner ? '<span class="role owner">DONO</span>' : tMod ? '<span class="role mod">MOD</span>' : ''}</h3>
+  modal(`<div class="box mmenu"><h3>${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${tOwner ? '<span class="role owner">DONO</span>' : tMod ? '<span class="role mod">MOD</span>' : ''}</h3>
     <p class="muted-note">A etiqueta ${tagOf(p.uid)} vem da chave da pessoa: dois "${esc(p.name)}" diferentes têm etiquetas diferentes.</p>
     <button class="btn" data-a="mention">Mencionar</button>
     <label style="display:block;margin-top:12px;font-size:12px;color:var(--mut)">VOLUME PARA VOCÊ: <span id="volV">${vol}%</span><input type="range" min="0" max="100" value="${vol}" id="volR"></label>
@@ -1613,6 +1687,15 @@ function adminPanel() {
     </div>
     <label style="margin-top:12px">Palavras bloqueadas (uma por linha)<textarea id="cWords" ${owner ? '' : 'disabled'}>${esc(c.words.join('\n'))}</textarea></label>
     ${owner ? '<div class="row"><button class="btn primary" style="width:auto;margin:0" data-save>Salvar regras</button></div>' : ''}
+    <h4>Qualidade padrão da call</h4>
+    <p class="muted-note">Câmera e tela são sugestões: cada pessoa pode mudar a sua. A voz vale para todo mundo.</p>
+    <div class="grid2">
+      <label>Câmera (sugestão)<select id="cCamQ" ${owner ? '' : 'disabled'}>${LEVELS.map(k => `<option value="${k}" ${c.camQ === k ? 'selected' : ''}>${CAMQ[k].label}</option>`).join('')}</select></label>
+      <label>Transmissão de tela (sugestão)<select id="cScrQ" ${owner ? '' : 'disabled'}>${LEVELS.map(k => `<option value="${k}" ${c.scrQ === k ? 'selected' : ''}>${SCRQ[k].label}</option>`).join('')}</select></label>
+      <label>Voz (para todos)<select id="cVoiceQ" ${owner ? '' : 'disabled'}>${LEVELS.map(k => `<option value="${k}" ${c.voiceQ === k ? 'selected' : ''}>${VOICEQ[k].label}</option>`).join('')}</select></label>
+    </div>
+    ${owner ? `<label class="chk" style="margin-top:14px"><input type="checkbox" id="cTemplate" ${store.get('jpn:roomTemplate') ? 'checked' : ''}> Usar estas regras como padrão nas próximas salas que eu criar</label>
+    <div class="row"><button class="btn primary" style="width:auto;margin:0" data-save>Salvar regras</button></div>` : ''}
     <h4>Banidos</h4>${bans}
     <h4>Moderadores</h4>${mods}
     ${owner ? `<h4>Fechar sala</h4><p class="muted-note">Desconecta todo mundo e encerra a sala para sempre. Para recomeçar, crie uma sala nova (o convite muda).</p><button class="btn red" data-closeroom>Fechar sala para todos</button>` : ''}
@@ -1621,10 +1704,11 @@ function adminPanel() {
       const t = e.target;
       if (t.closest('[data-save]')) {
         const locked = $('#cLocked').checked;
-        const d = { slow: +$('#cSlow').value, rate: +$('#cRate').value, maxLen: +$('#cMaxLen').value, files: $('#cFiles').checked, maxMB: +$('#cMB').value,
+        const d = { camQ: $('#cCamQ').value, scrQ: $('#cScrQ').value, voiceQ: $('#cVoiceQ').value, slow: +$('#cSlow').value, rate: +$('#cRate').value, maxLen: +$('#cMaxLen').value, files: $('#cFiles').checked, maxMB: +$('#cMB').value,
           links: $('#cLinks').checked, everyone: $('#cEvery').value, maxMentions: +$('#cMent').value, media: $('#cMedia').checked, locked,
           words: $('#cWords').value.split('\n').map(w => w.trim()).filter(Boolean).slice(0, 100),
           allow: locked ? [...new Set([S.uid, ...c.allow, ...okPeers().map(p => p.uid)])].slice(0, 1000) : [] };
+        if ($('#cTemplate')?.checked) { const tpl = { ...d, allow: [] }; store.set('jpn:roomTemplate', JSON.stringify(tpl)); } else if ($('#cTemplate')) store.set('jpn:roomTemplate', '');
         closeModal(); if (await publish({ ch: 'sys', type: 'cfg', d })) toast('Regras salvas e enviadas para todos.');
       }
       const ub = t.closest('[data-unban]'); if (ub) { closeModal(); await modAct('unban', ub.dataset.unban, ub.dataset.name); }
@@ -1645,12 +1729,14 @@ function onCfgChange() {
   // sala destrancada: quem estava esperando entra
   for (const p of S.peers.values()) if (p.waiting && allowed(p.uid)) admit(p);
   if (!mod && !c.media) { if (S.cam) stopLocal('cam'); if (S.screen) stopLocal('screen'); }
+  if (S.inCall) applyQuality();
 }
 
 function showGate(kind, reason = '', by = '') {
   const G = {
     wait: ['Aguardando aprovação', 'Esta sala está trancada. Um moderador precisa aprovar sua entrada. Fique nesta tela.', false],
     banned: ['Você foi banido', `Você não pode entrar nesta sala${by ? ' (banido por ' + esc(by) + ')' : ''}.`, false],
+    full: ['Sala cheia', `Esta sala já tem ${MAX_PEERS} pessoas conectadas (o limite para a call funcionar sem servidor).`, true],
     kicked: ['Você foi expulso', `${by ? esc(by) + ' expulsou você.' : ''} Você pode entrar de novo pelo convite.`, true],
     denied: ['Entrada recusada', 'Um moderador recusou sua entrada nesta sala.', false],
     closed: ['Sala fechada', 'O dono fechou esta sala. Para conversar de novo, alguém precisa criar uma sala nova.', false],
@@ -1749,9 +1835,9 @@ function drawPeople() {
   const others = okPeers();
   const meRow = `<div class="mem">${avatar(S.uid, S.name)}<div class="nm">${esc(S.name)} <span class="tag">${tagOf(S.uid)}</span>${role(S.uid)}<small>você${S.inCall ? ' · na call' : ''}</small></div></div>`;
   $('#onlineCount').textContent = others.length + 1;
-  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Opções">${avatar(p.uid, p.name)}<div class="nm">${esc(p.name)} <span class="tag">${tagOf(p.uid)}</span>${role(p.uid)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Opções">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${role(p.uid)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
   const waiting = [...S.peers.values()].filter(p => p.waiting && p.pk);
-  $('#waitList').innerHTML = isMod(S.uid) && waiting.length ? `<div class="cat">Aguardando aprovação — ${waiting.length}</div><div class="wait">${waiting.map(p => `<div class="mem">${avatar(p.uid, p.name)}<div class="nm">${esc(p.name)} <span class="tag">${tagOf(p.uid)}</span></div><div class="acts"><button class="btn sm ok" data-approve="${esc(p.id)}">Aprovar</button><button class="btn sm" data-deny="${esc(p.id)}">Recusar</button></div></div>`).join('')}</div>` : '';
+  $('#waitList').innerHTML = isMod(S.uid) && waiting.length ? `<div class="cat">Aguardando aprovação — ${waiting.length}</div><div class="wait">${waiting.map(p => `<div class="mem">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span></div><div class="acts"><button class="btn sm ok" data-approve="${esc(p.id)}">Aprovar</button><button class="btn sm" data-deny="${esc(p.id)}">Recusar</button></div></div>`).join('')}</div>` : '';
   $('#meStatus').textContent = S.inCall ? 'na call' : `${others.length} ${others.length === 1 ? 'pessoa' : 'pessoas'} com você`;
   document.body.classList.toggle('is-mod', isMod(S.uid));
   $('#btnAdmin').classList.toggle('hidden', !isMod(S.uid));
@@ -1760,7 +1846,7 @@ function drawPeople() {
 function renderVoiceList() {
   const list = [];
   if (S.inCall) list.push({ id: 'me', uid: S.uid, name: S.name, mic: myState().mic, cam: !!S.cam, screen: !!S.screen });
-  for (const p of okPeers()) if (p.inCall) list.push({ id: p.id, uid: p.uid, name: p.name || '…', mic: p.mic && !S.muted.has(p.uid), cam: p.cam, screen: p.screen });
+  for (const p of okPeers()) if (p.inCall) list.push({ id: p.id, uid: p.uid, name: dn(p.name || '…', p.uid), mic: p.mic && !S.muted.has(p.uid), cam: p.cam, screen: p.screen });
   $('#voiceList').innerHTML = list.map(p => `<div class="vu" data-speak="${esc(p.id)}">${avatar(p.uid, p.name)}<span class="nm">${esc(p.name)}</span>${p.screen ? '<span class="live">AO VIVO</span>' : ''}${p.cam ? icon('cam') : ''}${!p.mic ? icon('micOff') : ''}</div>`).join('');
   $('#callCount').textContent = list.length;
   $('#nocallWho').innerHTML = list.length ? list.map(p => avatar(p.uid, p.name)).join('') + `<div style="width:100%;color:var(--mut)">${list.map(p => esc(p.name)).join(', ')} ${list.length === 1 ? 'está' : 'estão'} na call</div>` : '<span style="color:var(--mut)">Ninguém na call ainda.</span>';
@@ -1783,6 +1869,8 @@ function pushStreams(pid) {
       m.set(kind, s);
     }
   }
+  A.pref.send(myPref(), [pid]);
+  setTimeout(() => tunePeer(pid), 1200); setTimeout(() => tunePeer(pid), 5000);
 }
 function pullStreams(pid, kind) {
   const m = sent.get(pid); if (!m) return;
@@ -1839,7 +1927,7 @@ function meterLoop() {
 
 /* ---------- dispositivos ---------- */
 const micC = () => ({ audio: { ...(S.dev.mic ? { deviceId: { exact: S.dev.mic } } : {}), echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-const camC = () => { const [w, h, f] = QUAL[S.dev.quality].cam;
+const camC = () => { const q = CAMQ[myCamQ()], h = q.h, w = Math.round(h * 16 / 9), f = q.fps;
   return { video: { ...(S.dev.cam ? { deviceId: { exact: S.dev.cam } } : { facingMode: 'user' }), width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: f, max: f } } }; };
 async function getMedia(kind) {
   const c = () => kind === 'mic' ? micC() : camC();
@@ -1872,26 +1960,76 @@ async function openSettings() {
     <small class="hint">${S.inCall && S.mic ? 'Fale para testar.' : 'Entre na call para testar o microfone.'}</small>
     <label>Câmera<select data-dev="cam">${opts('videoinput', S.dev.cam, 'Padrão (frontal no celular)')}</select></label>
     ${canSink ? `<label>Saída de áudio<select data-dev="out">${opts('audiooutput', S.dev.out, 'Padrão do sistema')}</select></label>` : ''}
-    <label>Qualidade do vídeo<select data-dev="quality">${Object.entries(QUAL).map(([k, v]) => `<option value="${k}" ${k === S.dev.quality ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    <h3 style="margin-top:22px">Qualidade — o que eu envio</h3>
+    <label>Minha câmera<select data-q="cam">${qOpts(CAMQ, S.q.cam, 'room', `Padrão da sala (${CAMQ[cfgNow().camQ].label})`)}</select></label>
+    <label>Minha transmissão de tela<select data-q="scr">${qOpts(SCRQ, S.q.scr, 'room', `Padrão da sala (${SCRQ[cfgNow().scrQ].label})`)}</select></label>
+    <h3 style="margin-top:22px">Qualidade — o que eu recebo</h3>
+    <small class="hint">Se alguém mandar acima disso, o navegador dessa pessoa envia mais leve só para você (economiza sua internet e seu processador).</small>
+    <label>Câmera dos outros<select data-q="rcam">${qOpts(CAMQ, S.q.rcam, 'auto', 'Como a pessoa enviar')}</select></label>
+    <label>Telas dos outros<select data-q="rscr">${qOpts(SCRQ, S.q.rscr, 'auto', 'Como a pessoa enviar')}</select></label>
+    <div class="row" style="justify-content:flex-start"><button class="btn sm" data-qreset>Voltar tudo para o padrão</button></div>
+    <label>Voz<input disabled value="${esc(VOICEQ[cfgNow().voiceQ].label)} — definida pelo dono da sala" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:6px;border:0;background:var(--rail);color:var(--mut)"></label>
+    <h3 style="margin-top:22px">Call e notificações</h3>
+    ${ck('joinMuted', 'Entrar na call com o microfone desligado', P.joinMuted)}
+    ${ck('mentionSound', 'Tocar um som quando alguém me mencionar', P.mentionSound)}
+    ${ck('noSelfAudio', 'Ao compartilhar tela, não mandar o som desta call junto (evita eco)', P.noSelfAudio)}
     <h3 style="margin-top:22px">Privacidade e segurança</h3>
     ${ck('exif', 'Remover localização (EXIF) das fotos que eu enviar', P.exif)}
     ${ck('confirmLinks', 'Confirmar antes de abrir links (mostra o site de verdade)', P.confirmLinks)}
     ${ck('extImg', 'Carregar imagens de links externos automaticamente (o site de origem vê seu IP)', P.extImg)}
+    <small class="hint">Tudo nesta tela fica salvo neste navegador e vale para qualquer sala que você entrar (aba anônima não guarda).</small><br>
     <small class="hint">Sua identidade nesta máquina: <b>${tagOf(S.uid)}</b>. Em chamadas diretas os participantes conseguem ver seu IP; use VPN se isso for um problema.</small>
     <div class="row"><button class="btn primary" style="width:auto;margin:0" data-close>Pronto</button></div></div>`,
-    async e => { if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
+    async e => {
+      if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
+      if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
     const k = c.dataset.pref; P[k] = c.checked;
-    store.set({ exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg' }[k], c.checked ? '1' : '0');
+    store.set(PREF_KEY[k], c.checked ? '1' : '0');
     if (k === 'extImg') { rebuildChat('text'); rebuildChat('call'); }
   });
+  $$('#modal select[data-q]').forEach(sel => sel.onchange = () => { S.q[sel.dataset.q] = sel.value; saveQ(); applyQuality(); });
   $$('#modal select[data-dev]').forEach(sel => sel.onchange = async () => {
-    const k = sel.dataset.dev; S.dev[k] = sel.value; store.set('jpn:' + (k === 'quality' ? 'q' : k), sel.value);
+    const k = sel.dataset.dev; S.dev[k] = sel.value; store.set('jpn:' + k, sel.value);
     if (k === 'mic') switchDevice('mic');
     if (k === 'cam') switchDevice('cam');
     if (k === 'out') $$('#audios audio, #grid video').forEach(applySink);
-    if (k === 'quality') { if (S.cam) switchDevice('cam'); const [h, f] = QUAL[S.dev.quality].scr; S.screen?.getVideoTracks()[0]?.applyConstraints({ height: { max: h }, frameRate: { max: f } }).catch(() => {}); }
   });
+}
+const qOpts = (T, cur, defKey, defLabel) => `<option value="${defKey}" ${cur === defKey ? 'selected' : ''}>${esc(defLabel)}</option>` + LEVELS.map(k => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(T[k].label)}</option>`).join('');
+function saveQ() { store.set('jpn:qcam', S.q.cam); store.set('jpn:qscr', S.q.scr); store.set('jpn:rcam', S.q.rcam); store.set('jpn:rscr', S.q.rscr); }
+
+/* ---------- qualidade aplicada de verdade ----------
+   captura: na qualidade que eu escolhi (ou a da sala)
+   envio: para cada pessoa, o menor entre o que eu mando e o que ELA pediu para receber
+   voz: a da sala, para todos */
+function applyQuality() {
+  const cq = CAMQ[myCamQ()], sq = SCRQ[myScrQ()];
+  S.cam?.getVideoTracks()[0]?.applyConstraints({ width: { ideal: Math.round(cq.h * 16 / 9) }, height: { ideal: cq.h }, frameRate: { ideal: cq.fps, max: cq.fps } }).catch(() => {});
+  S.screen?.getVideoTracks()[0]?.applyConstraints({ height: { max: sq.h }, frameRate: { max: sq.fps } }).catch(() => {});
+  A.pref?.send(myPref(), callPeerIds());
+  tuneAll();
+}
+const myPref = () => ({ rcam: S.q.rcam, rscr: S.q.rscr });
+function tuneAll() { for (const pid of callPeerIds()) tunePeer(pid); }
+function tunePeer(pid) {
+  const pc = net.pc(pid), p = S.peers.get(pid); if (!pc || !p) return;
+  const camT = S.cam?.getVideoTracks()[0], scrT = S.screen?.getVideoTracks()[0], micT = S.mic?.getAudioTracks()[0];
+  for (const snd of pc.getSenders?.() || []) {
+    const t = snd.track; if (!t) continue;
+    let kbps, h, fps, th;
+    if (t === micT) kbps = VOICEQ[cfgNow().voiceQ].kbps;
+    else if (t === camT) { const q = CAMQ[p.rcam && p.rcam !== 'auto' ? minLevel(myCamQ(), p.rcam) : myCamQ()]; kbps = q.kbps; h = q.h; fps = q.fps; }
+    else if (t === scrT) { const q = SCRQ[p.rscr && p.rscr !== 'auto' ? minLevel(myScrQ(), p.rscr) : myScrQ()]; kbps = q.kbps; h = q.h; fps = q.fps; }
+    else continue;
+    try {
+      const prm = snd.getParameters(); if (!prm.encodings?.length) prm.encodings = [{}];
+      const e = prm.encodings[0];
+      e.maxBitrate = kbps * 1000;
+      if (h) { th = t.getSettings?.().height || h; e.scaleResolutionDownBy = Math.max(1, th / h); e.maxFramerate = fps; }
+      snd.setParameters(prm).catch(() => {});
+    } catch {}
+  }
 }
 navigator.mediaDevices?.addEventListener?.('devicechange', () => { if ($('#modal .settings')) openSettings(); });
 
@@ -1899,7 +2037,7 @@ async function joinCall() {
   if (S.inCall) return showView('call');
   ensureAudio();
   if (S.muted.has(S.uid)) { S.mic = null; S.micOn = false; toast('Sua voz e vídeo estão bloqueados por um moderador — você entra só ouvindo.', 4500); }
-  else try { S.mic = await getMedia('mic'); S.micOn = true; watchLevel('me', S.mic); }
+  else try { S.mic = await getMedia('mic'); S.micOn = !P.joinMuted; watchLevel('me', S.mic); if (P.joinMuted) toast('Você entrou com o microfone desligado (dá para mudar nas configurações).'); }
   catch { S.mic = null; S.micOn = false; toast('Sem acesso ao microfone — você entrou só ouvindo. Clique no microfone para tentar de novo.', 4500); }
   S.inCall = true;
   applyMicTrack(); broadcastState();
@@ -1944,17 +2082,61 @@ async function toggleScreen() {
   if (S.screen) return stopLocal('screen');
   if (!mayVideo()) return toast(S.muted.has(S.uid) ? 'Seu vídeo está bloqueado por um moderador.' : 'Compartilhar tela está desativado para membros nesta sala.');
   if (!navigator.mediaDevices?.getDisplayMedia) return toast('Seu navegador não permite compartilhar tela (celulares geralmente não deixam).', 4500);
+  const mode = await pickScreenMode(); if (!mode) return;
+  const md = navigator.mediaDevices, q = SCRQ[myScrQ()], video = { height: { max: q.h }, frameRate: { ideal: q.fps, max: q.fps } };
+  const aud = { suppressLocalAudioPlayback: P.noSelfAudio, echoCancellation: false, noiseSuppression: false, autoGainControl: false };   // som de transmissão: sem filtros de voz
+  const extra = { selfBrowserSurface: 'exclude', surfaceSwitching: 'include' };
   try {
-    const [h, f] = QUAL[S.dev.quality].scr, video = { height: { max: h }, frameRate: { ideal: f, max: f } };
-    try { S.screen = await navigator.mediaDevices.getDisplayMedia({ video, audio: true, selfBrowserSurface: 'exclude', systemAudio: 'include' }); }
-    catch (e) { if (e.name === 'NotAllowedError' || e.name === 'AbortError') throw e; S.screen = await navigator.mediaDevices.getDisplayMedia({ video }); }
+    if (mode === 'mute') S.screen = await md.getDisplayMedia({ video, audio: false, ...extra });
+    else if (mode === 'any') {
+      try { S.screen = await md.getDisplayMedia({ video, audio: aud, systemAudio: 'include', ...extra }); }
+      catch (e) { if (e.name === 'NotAllowedError' || e.name === 'AbortError') throw e; S.screen = await md.getDisplayMedia({ video }); }
+    } else {   // tela + som de uma guia só
+      const v = await md.getDisplayMedia({ video, audio: false, ...extra });
+      let a = null;
+      try { a = await askTabAudio(md, aud); } catch {}
+      const at = a?.getAudioTracks() || [];
+      a?.getVideoTracks().forEach(t => t.stop());   // da guia só queremos o som
+      if (!at.length) toast('Essa guia veio sem som — transmitindo só a imagem da tela.', 5000);
+      S.screen = new MediaStream([...v.getVideoTracks(), ...at]);
+    }
   } catch { S.screen = null; return; }
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
   const surf = vt?.getSettings?.().displaySurface;
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
+  if (surf === 'window' || surf === 'monitor') toast('Dica: para transmitir vídeo (YouTube etc.), escolha "Guia do Chrome" e marque "Compartilhar áudio da guia". Em janela ou tela inteira o vídeo pode aparecer em branco.', 9000);
   if (vt) { try { vt.contentHint = 'detail'; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
+}
+function askTabAudio(md, aud) {   // 2ª escolha precisa de um clique novo (regra do navegador)
+  return new Promise(res => {
+    modal(`<div class="box"><h3>Agora o som</h3><p>A imagem da tela já está pronta. Clique abaixo, escolha a <b>guia</b> cujo som vai junto (ex.: YouTube) e marque <b>"Compartilhar áudio da guia"</b>.</p>
+      <div class="row"><button class="btn" data-close>Sem som</button><button class="btn primary" style="width:auto;margin:0" data-go>Escolher a guia do som</button></div></div>`,
+      e => { if (e.target.closest('[data-go]')) { const pr = md.getDisplayMedia({ video: true, audio: aud, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'exclude' }); closeModal(); res(pr); } });
+    const obs = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { obs.disconnect(); res(null); } });
+    obs.observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
+  });
+}
+function pickScreenMode() {
+  return new Promise(res => {
+    const opt = (k, t, d) => `<label class="chk scropt"><input type="radio" name="scrMode" value="${k}" ${P.scrMode === k ? 'checked' : ''}> <span><b>${t}</b><br><small class="muted-note">${d}</small></span></label>`;
+    modal(`<div class="box admin"><h3>Compartilhar tela — som</h3>
+      ${opt('any', 'Tela, janela ou guia', 'Com o som que o navegador oferecer: o da guia, ou o do computador inteiro ao escolher a tela inteira no Windows.')}
+      ${opt('mute', 'Sem nenhum som', 'Só a imagem. Bom se você está numa call do Discord ou ouvindo algo que não quer mandar.')}
+      ${opt('tab', 'Tela inteira + som de uma guia só', 'Você escolhe a tela e depois a guia (ex.: YouTube) cujo som vai junto. O Discord e o resto do PC ficam de fora.')}
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="scrNoSelf" ${P.noSelfAudio ? 'checked' : ''}> Não mandar o som desta call junto (evita eco)</label>
+      <small class="hint">Aplicativos (Discord, Spotify…) não dá para separar individualmente pelo navegador; use "Sem nenhum som" ou "som de uma guia só". A escolha fica salva.</small>
+      <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Escolher o que compartilhar</button></div></div>`,
+      e => {
+        if (!e.target.closest('[data-go]')) return;
+        P.scrMode = $('#modal input[name=scrMode]:checked')?.value || 'any'; store.set('jpn:scrMode', P.scrMode);
+        P.noSelfAudio = $('#scrNoSelf').checked; store.set('jpn:noSelfAudio', P.noSelfAudio ? '1' : '0');
+        closeModal(); res(P.scrMode);
+      });
+    const obs = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { obs.disconnect(); res(null); } });
+    obs.observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
+  });
 }
 function stopLocal(kind) {
   const s = S[kind]; if (!s) return;
@@ -1982,7 +2164,7 @@ function drawCall() {
   if (!S.inCall) { grid.innerHTML = ''; return; }
   const parts = [{ uid: 'me', avid: S.uid, name: S.name, cam: S.cam, screen: S.screen, mic: st.mic, me: true },
     ...okPeers().filter(p => p.inCall).map(p => { const blk = blockedMedia(p) || (!cfgNow().media && !isMod(p.uid));
-      return { uid: p.id, avid: p.uid, name: p.name || '…', cam: blk ? null : p.streams.cam, screen: blk ? null : p.streams.screen, mic: p.mic && !blockedMedia(p) }; })];
+      return { uid: p.id, avid: p.uid, name: dn(p.name || '…', p.uid), cam: blk ? null : p.streams.cam, screen: blk ? null : p.streams.screen, mic: p.mic && !blockedMedia(p) }; })];
   const want = [];
   for (const p of parts) {
     want.push({ key: 'u:' + p.uid, ...p, stream: p.cam, kind: 'cam', label: p.me ? `${p.name} (você)` : p.name });
