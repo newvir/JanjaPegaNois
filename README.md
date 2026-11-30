@@ -1,21 +1,54 @@
 # JanjaPegaNois
 
-Servidores temporários estilo Discord, 100% no navegador (WebRTC P2P), feitos para rodar no GitHub Pages sem servidor nenhum.
-
-- Cria um servidor com nome e manda o link de convite; quem entra só digita o nome.
-- **#geral** (texto) e **Sala de call** (voz, câmera, compartilhar tela/janela/aba) com chat próprio.
-- Fotos, vídeos, áudios, arquivos (até 25 MB), links clicáveis, embed de YouTube e de links de imagem/vídeo.
-- Cada mensagem é um bloco com hash SHA-256 apontando para o anterior; todo mundo guarda uma cópia e verifica os hashes. Quem entra recebe a cadeia inteira de quem já está online.
-- Quando o último sai, o servidor acaba.
+Servidores temporários estilo Discord, 100% no navegador (WebRTC P2P), feitos para rodar no GitHub Pages sem servidor.
 
 ## Publicar no GitHub Pages
+1. Crie um repositório e suba o `index.html` (e este README, se quiser).
+2. Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)` → Save.
+3. Abra `https://SEU-USUARIO.github.io/NOME-DO-REPO/` (leva 1–2 minutos na primeira vez).
 
-1. Crie um repositório e suba o `index.html`.
-2. Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
-3. Abra `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
+Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de outra página (iframe), por segurança.
 
-## Limites
-- A conexão inicial usa relays públicos (Nostr / trackers BitTorrent, via Trystero) só para os navegadores se acharem; o conteúdo vai direto entre as pessoas.
-- Sem servidor TURN, algumas redes (4G de operadora, redes corporativas) podem não conectar.
-- A call é em malha: todo mundo manda vídeo para todo mundo. Funciona bem até umas 5–6 pessoas com câmera.
+## O que tem
+- Criar servidor com nome; quem entra só digita o nome e cola o convite.
+- **#geral** (texto) e **Sala de call** (voz, câmera, tela/janela/aba) com chat próprio, que dá para usar sem entrar na call.
+- Fotos, GIFs, vídeos, áudios e arquivos até 25 MB; links; YouTube; menções com @ e @todos.
+- Seletor de microfone, câmera e saída de áudio; qualidade de vídeo Economia / Normal / Alta.
+- Funciona no celular; menus de canais e membros podem ser ocultados.
+- Quando o último sai, o servidor acaba. Nada fica guardado em servidor nenhum.
+
+## Segurança
+- **Identidade por chave:** cada navegador gera uma chave criptográfica (a parte secreta não pode ser copiada nem por script). A etiqueta `#abcd` ao lado do nome vem dela, então ninguém consegue se passar por outra pessoa, mesmo usando o mesmo nome.
+- **Tudo assinado:** cada mensagem é um bloco assinado que aponta para o anterior. Mensagem adulterada ou com assinatura falsa é recusada por todos.
+- **Dono de verdade:** o código do convite é calculado a partir da chave de quem criou a sala. Só essa chave configura, nomeia moderadores e fecha a sala.
+- **Moderação:** expulsar (pode voltar), banir (não volta com a mesma identidade, com opção de apagar tudo da pessoa), bloquear voz e vídeo na call, apagar mensagens, moderadores.
+- **Sala trancada:** novos participantes ficam aguardando aprovação. Use depois de um ban para impedir que a pessoa volte com outro navegador.
+- **Regras do dono (padrões entre parênteses):**
+  - mensagens por pessoa a cada 10 s (6);
+  - modo lento (desligado);
+  - tamanho máximo da mensagem (2.000 caracteres);
+  - menções por mensagem (5);
+  - quem usa @todos (só moderadores);
+  - arquivos (permitidos, até 25 MB);
+  - links (permitidos);
+  - câmera e tela para membros (permitidas);
+  - palavras bloqueadas (nenhuma).
+- **Contra injeção de código:** todo texto é exibido como texto; o navegador recebe uma política de segurança (CSP) que só deixa rodar o script do próprio app; arquivos `.html`, `.svg`, `.exe` e afins nunca abrem, só baixam, e mostram o aviso "pode conter vírus".
+- **Contra enxurrada:** quem manda pacotes demais é desconectado; arquivos só são aceitos se você pediu e se o conteúdo bate com o hash.
+- **Privacidade:** a localização (EXIF/GPS) é removida das fotos; imagens de sites externos só carregam com um clique; links pedem confirmação e mostram o domínio real (para pegar endereços imitando outros sites).
+
+## Limites (honestos)
+- Numa conexão direta, **quem está na sala consegue ver seu IP**. Use VPN se isso importar. Quem tem o convite consegue entrar até a sala ser trancada, então não poste o link em lugar público.
+- Banido pode voltar com **outra** identidade (outro navegador ou aba anônima) se a sala não estiver trancada.
+- As regras só podem ser alteradas enquanto o dono estiver online; moderadores continuam moderando sem ele.
+- Algumas redes (4G de operadora, redes de empresa) podem não conectar sem um servidor TURN.
+- A call é em malha: até umas 5 ou 6 pessoas com câmera.
 - Compartilhar tela não funciona no celular.
+- Precisa de Chrome, Edge ou Firefox de 2021 para cá, ou Safari 15 para cima.
+- Os horários do aparelho precisam estar razoavelmente certos (até uns 10 minutos de diferença).
+
+## Leveza (medido)
+- **Memória:** o JavaScript usa uns 2–3 MB, mesmo com 2.000 mensagens. São guardadas as últimas 2.000 mensagens por canal e desenhadas só as 120 mais recentes ("mostrar anteriores" carrega mais).
+- **Processador lento:** num processador 6x mais lento, verificar as assinaturas de 2.000 mensagens leva uns 3 s.
+- **Arquivos:** ficam como Blob (o navegador pode manter no disco), e os mais antigos são liberados acima de 150 MB.
+- **Vídeo:** vídeos escondidos e abas em segundo plano não são desenhados.
