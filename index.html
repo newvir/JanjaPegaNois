@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6pn6OJi0rDpylj2UABZKfiQBgMSCBfgcnBytPfSlN6I=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ud1wFe7OPs/BiHqh/35S7U9DD7p1K3Q2pqs5Pp/3Wvg=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -618,6 +618,8 @@ S.q = { cam: store.get('jpn:qcam') || 'room', scr: store.get('jpn:qscr') || 'roo
 const P = { extImg: store.get('jpn:extImg') === '1', exif: store.get('jpn:exif') !== '0', confirmLinks: store.get('jpn:links') !== '0',
   joinMuted: store.get('jpn:joinMuted') === '1', mentionSound: store.get('jpn:mentionSound') !== '0', noSelfAudio: store.get('jpn:noSelfAudio') !== '0',
   scrMode: ['any', 'mute', 'tab'].includes(store.get('jpn:scrMode')) ? store.get('jpn:scrMode') : 'any' };
+P.scrHint = ['auto', 'detail', 'motion'].includes(store.get('jpn:scrHint')) ? store.get('jpn:scrHint') : 'auto';
+navigator.connection?.addEventListener?.('change', () => { if (S.inCall) { sendPrefs(true); tuneAll(); } });
 const PREF_KEY = { exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg', joinMuted: 'jpn:joinMuted', mentionSound: 'jpn:mentionSound', noSelfAudio: 'jpn:noSelfAudio' };
 const LOCAL = { ignore: new Set(jparse(store.get('jpn:ignore'), []).filter(x => UID_RE.test(x))), vol: jparse(store.get('jpn:vol'), {}) };
 const saveLocal = () => { store.set('jpn:ignore', JSON.stringify([...LOCAL.ignore])); store.set('jpn:vol', JSON.stringify(LOCAL.vol)); };
@@ -984,6 +986,7 @@ async function boot() {
   on(A.pref, true, (m, pid, _, p) => {   // a pessoa pediu um máximo de qualidade para ela
     if (!m || typeof m !== 'object') return;
     p.rcam = LEVELS.includes(m.rcam) ? m.rcam : 'auto'; p.rscr = LEVELS.includes(m.rscr) ? m.rscr : 'auto';
+    p.wc = m.wc !== false; p.ws = m.ws !== false;
     tunePeer(pid);
   });
 
@@ -1012,7 +1015,7 @@ async function boot() {
   setInterval(meterLoop, 150);
   setInterval(() => { const t = okTargets(); if (t.length && S.head) A.head.send({ head: S.head.id }, t); }, 45000);   // corrige buracos (conexões parciais)
   addEventListener('pagehide', () => { try { net.leave(); } catch {} });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.titleUnread = 0; S.titleMention = false; updateTitle(); } if (S.inCall) renderCall(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.titleUnread = 0; S.titleMention = false; updateTitle(); } if (S.inCall) { renderCall(); sendPrefs(); } });
 }
 
 let syncAt = 0;
@@ -1785,6 +1788,7 @@ function showView(v) {
   S.unread[v] = 0; S.mention[v] = 0; updateBadges();
   $('#side').classList.remove('open'); $('#scrim')?.classList.toggle('hidden', !$('#members.open'));
   const c = chats[v]; if (c) requestAnimationFrame(() => scrollDown(c.list));
+  if (S.inCall) sendPrefs();
 }
 function leaveServer() { try { leaveCall(true); net?.leave(); } catch {} location.href = location.pathname; }
 
@@ -1869,7 +1873,7 @@ function pushStreams(pid) {
       m.set(kind, s);
     }
   }
-  A.pref.send(myPref(), [pid]);
+  prefSent.delete(pid); sendPrefs();
   setTimeout(() => tunePeer(pid), 1200); setTimeout(() => tunePeer(pid), 5000);
 }
 function pullStreams(pid, kind) {
@@ -1964,8 +1968,8 @@ async function openSettings() {
     <label>Minha câmera<select data-q="cam">${qOpts(CAMQ, S.q.cam, 'room', `Padrão da sala (${CAMQ[cfgNow().camQ].label})`)}</select></label>
     <label>Minha transmissão de tela<select data-q="scr">${qOpts(SCRQ, S.q.scr, 'room', `Padrão da sala (${SCRQ[cfgNow().scrQ].label})`)}</select></label>
     <h3 style="margin-top:22px">Qualidade — o que eu recebo</h3>
-    <small class="hint">Se alguém mandar acima disso, o navegador dessa pessoa envia mais leve só para você (economiza sua internet e seu processador).</small>
-    <label>Câmera dos outros<select data-q="rcam">${qOpts(CAMQ, S.q.rcam, 'auto', 'Como a pessoa enviar')}</select></label>
+    <small class="hint">Se alguém mandar acima disso, o navegador dessa pessoa envia mais leve só para você. Quando você não está olhando a call (outro canal, aba minimizada, outro vídeo fixado), o vídeo para de vir — só a voz continua. ${saveData() ? '<b>Economia de dados do aparelho ligada: tudo em qualidade baixa.</b>' : ''}</small>
+    <label>Câmera dos outros<select data-q="rcam">${qOpts(CAMQ, S.q.rcam, 'auto', 'Automático (baixa sozinho com 3+ câmeras na tela)')}</select></label>
     <label>Telas dos outros<select data-q="rscr">${qOpts(SCRQ, S.q.rscr, 'auto', 'Como a pessoa enviar')}</select></label>
     <div class="row" style="justify-content:flex-start"><button class="btn sm" data-qreset>Voltar tudo para o padrão</button></div>
     <label>Voz<input disabled value="${esc(VOICEQ[cfgNow().voiceQ].label)} — definida pelo dono da sala" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:6px;border:0;background:var(--rail);color:var(--mut)"></label>
@@ -2007,28 +2011,54 @@ function applyQuality() {
   const cq = CAMQ[myCamQ()], sq = SCRQ[myScrQ()];
   S.cam?.getVideoTracks()[0]?.applyConstraints({ width: { ideal: Math.round(cq.h * 16 / 9) }, height: { ideal: cq.h }, frameRate: { ideal: cq.fps, max: cq.fps } }).catch(() => {});
   S.screen?.getVideoTracks()[0]?.applyConstraints({ height: { max: sq.h }, frameRate: { max: sq.fps } }).catch(() => {});
-  A.pref?.send(myPref(), callPeerIds());
+  sendPrefs(true);
   tuneAll();
 }
-const myPref = () => ({ rcam: S.q.rcam, rscr: S.q.rscr });
+
 function tuneAll() { for (const pid of callPeerIds()) tunePeer(pid); }
+const saveData = () => !!(navigator.connection?.saveData || /(^|-)2g$|^3g$/.test(navigator.connection?.effectiveType || ''));
+const capLvl = (lv, ...caps) => caps.reduce((a, c) => c && c !== 'auto' ? minLevel(a, c) : a, lv);
 function tunePeer(pid) {
   const pc = net.pc(pid), p = S.peers.get(pid); if (!pc || !p) return;
   const camT = S.cam?.getVideoTracks()[0], scrT = S.screen?.getVideoTracks()[0], micT = S.mic?.getAudioTracks()[0];
+  const myCap = saveData() ? 'low' : 'auto';
   for (const snd of pc.getSenders?.() || []) {
     const t = snd.track; if (!t) continue;
-    let kbps, h, fps, th;
+    let kbps, h, fps, active = true, kind;
     if (t === micT) kbps = VOICEQ[cfgNow().voiceQ].kbps;
-    else if (t === camT) { const q = CAMQ[p.rcam && p.rcam !== 'auto' ? minLevel(myCamQ(), p.rcam) : myCamQ()]; kbps = q.kbps; h = q.h; fps = q.fps; }
-    else if (t === scrT) { const q = SCRQ[p.rscr && p.rscr !== 'auto' ? minLevel(myScrQ(), p.rscr) : myScrQ()]; kbps = q.kbps; h = q.h; fps = q.fps; }
+    else if (t === camT) { const q = CAMQ[capLvl(myCamQ(), p.rcam, myCap)]; kbps = q.kbps; h = q.h; fps = q.fps; active = p.wc !== false; kind = 'cam'; }
+    else if (t === scrT) { const q = SCRQ[capLvl(myScrQ(), p.rscr, myCap)]; kbps = q.kbps; h = q.h; fps = q.fps; active = p.ws !== false; kind = 'scr'; }
     else continue;
     try {
       const prm = snd.getParameters(); if (!prm.encodings?.length) prm.encodings = [{}];
       const e = prm.encodings[0];
       e.maxBitrate = kbps * 1000;
-      if (h) { th = t.getSettings?.().height || h; e.scaleResolutionDownBy = Math.max(1, th / h); e.maxFramerate = fps; }
+      if (h) { const th = t.getSettings?.().height || h; e.scaleResolutionDownBy = Math.max(1, th / h); e.maxFramerate = fps; }
+      if (kind) e.active = active;   // quem não está vendo não recebe (nem gasta seu processador codificando para ela)
+      if (kind === 'scr') prm.degradationPreference = (t.contentHint === 'motion') ? 'maintain-framerate' : 'maintain-resolution';
       snd.setParameters(prm).catch(() => {});
     } catch {}
+  }
+}
+// o que EU estou vendo de cada pessoa → ela manda só o necessário para mim
+const prefSent = new Map();
+function sendPrefs(force) {
+  const viewing = S.inCall && S.view === 'call' && !document.hidden;
+  const pinned = $('#grid .tile.pinned')?.dataset.key || '';
+  const cams = okPeers().filter(p => p.inCall && p.cam && !blockedMedia(p)).length;
+  const autoCap = cams >= 5 ? 'low' : cams >= 3 ? 'normal' : 'auto';   // muita câmera: cada uma vem menor
+  const dataCap = saveData() ? 'low' : 'auto';
+  for (const p of okPeers()) {
+    if (!p.inCall) continue;
+    const m = {
+      rcam: capLvl(S.q.rcam === 'auto' ? 'max' : S.q.rcam, S.q.rcam === 'auto' ? autoCap : 'auto', dataCap),
+      rscr: capLvl(S.q.rscr === 'auto' ? 'max' : S.q.rscr, dataCap),
+      wc: viewing && !blockedMedia(p) && (!pinned || pinned === 'u:' + p.id),
+      ws: viewing && !blockedMedia(p) && (!pinned || pinned === 's:' + p.id),
+    };
+    const k = JSON.stringify(m);
+    if (!force && prefSent.get(p.id) === k) continue;
+    prefSent.set(p.id, k); A.pref.send(m, [p.id]);
   }
 }
 navigator.mediaDevices?.addEventListener?.('devicechange', () => { if ($('#modal .settings')) openSettings(); });
@@ -2105,7 +2135,7 @@ async function toggleScreen() {
   const surf = vt?.getSettings?.().displaySurface;
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
   if (surf === 'window' || surf === 'monitor') toast('Dica: para transmitir vídeo (YouTube etc.), escolha "Guia do Chrome" e marque "Compartilhar áudio da guia". Em janela ou tela inteira o vídeo pode aparecer em branco.', 9000);
-  if (vt) { try { vt.contentHint = 'detail'; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
+  if (vt) { try { vt.contentHint = P.scrHint === 'auto' ? (surf === 'browser' ? 'motion' : 'detail') : P.scrHint; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
 }
@@ -2125,12 +2155,17 @@ function pickScreenMode() {
       ${opt('any', 'Tela, janela ou guia', 'Com o som que o navegador oferecer: o da guia, ou o do computador inteiro ao escolher a tela inteira no Windows.')}
       ${opt('mute', 'Sem nenhum som', 'Só a imagem. Bom se você está numa call do Discord ou ouvindo algo que não quer mandar.')}
       ${opt('tab', 'Tela inteira + som de uma guia só', 'Você escolhe a tela e depois a guia (ex.: YouTube) cujo som vai junto. O Discord e o resto do PC ficam de fora.')}
+      <label style="display:block;margin-top:14px">Conteúdo<select id="scrHint" style="display:block;width:100%;margin-top:5px;padding:8px;border-radius:6px;border:0;background:var(--rail);color:var(--txt)">
+        <option value="auto" ${P.scrHint === 'auto' ? 'selected' : ''}>Automático (guia = movimento, tela/janela = texto)</option>
+        <option value="detail" ${P.scrHint === 'detail' ? 'selected' : ''}>Texto nítido — código, documentos, slides</option>
+        <option value="motion" ${P.scrHint === 'motion' ? 'selected' : ''}>Movimento fluido — vídeos e jogos</option></select></label>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="scrNoSelf" ${P.noSelfAudio ? 'checked' : ''}> Não mandar o som desta call junto (evita eco)</label>
       <small class="hint">Aplicativos (Discord, Spotify…) não dá para separar individualmente pelo navegador; use "Sem nenhum som" ou "som de uma guia só". A escolha fica salva.</small>
       <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Escolher o que compartilhar</button></div></div>`,
       e => {
         if (!e.target.closest('[data-go]')) return;
         P.scrMode = $('#modal input[name=scrMode]:checked')?.value || 'any'; store.set('jpn:scrMode', P.scrMode);
+        P.scrHint = $('#scrHint').value; store.set('jpn:scrHint', P.scrHint);
         P.noSelfAudio = $('#scrNoSelf').checked; store.set('jpn:noSelfAudio', P.noSelfAudio ? '1' : '0');
         closeModal(); res(P.scrMode);
       });
@@ -2219,6 +2254,7 @@ function drawCall() {
     } else { if (v.srcObject) v.srcObject = null; t.classList.remove('hasvid'); }
   });
   grid.dataset.n = want.length;
+  sendPrefs();
 }
 </script>
 </body>
