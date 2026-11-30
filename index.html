@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JanjaPegaNois — servidores temporários P2P</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
+<style>
+:root{
+  --rail:#1e1f22;--side:#2b2d31;--main:#313338;--dark:#232428;--hover:#35373c;--sel:#404249;
+  --txt:#dbdee1;--mut:#949ba4;--head:#f2f3f5;--line:#3f4147;
+  --acc:#ff7a2f;--acc2:#ff9a55;--green:#23a55a;--red:#da373c;--link:#00a8fc;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--main);color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--txt)}
+.hidden{display:none!important}
+svg.i{width:20px;height:20px;flex:none}
+a{color:var(--link)}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;
+  background:radial-gradient(1200px 600px at 50% 110%,#5a2a10 0%,#2a1a14 35%,#17181b 70%)}
+.card{width:100%;max-width:420px;background:var(--side);border-radius:14px;padding:28px;box-shadow:0 20px 60px #0008}
+.card .logo{font-size:44px;text-align:center;filter:drop-shadow(0 0 18px #ff7a2f88)}
+.card h1{margin:4px 0 2px;text-align:center;color:var(--head);font-size:26px}
+.card .sub{margin:0 0 20px;text-align:center;color:var(--mut);font-size:14px}
+.card label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:14px 0 6px;letter-spacing:.02em}
+.card input{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:6px;border:0;background:var(--rail);outline:none;font-size:15px;text-transform:none;font-weight:400;letter-spacing:0}
+.card input:focus{box-shadow:0 0 0 2px var(--acc)}
+.tabs{display:flex;gap:6px;margin-top:20px;background:var(--rail);padding:4px;border-radius:8px}
+.tabs button{flex:1;padding:8px;border-radius:6px;color:var(--mut);font-weight:600}
+.tabs button.on{background:var(--sel);color:var(--head)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:6px;font-weight:600;background:var(--sel)}
+.btn.primary{background:var(--acc);color:#1b0e05;width:100%;margin-top:16px}
+.btn.primary:hover{background:var(--acc2)}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.err{color:#ff8a8a;min-height:1.2em;margin:10px 0 0;font-size:14px;text-align:center}
+.note{color:var(--mut);font-size:12px;margin-top:16px;text-align:center}
+
+/* ---------- layout ---------- */
+#app{position:fixed;inset:0;display:flex}
+.rail{width:72px;background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex:none}
+.srvicon{width:48px;height:48px;border-radius:16px;background:var(--acc);color:#1b0e05;display:grid;place-items:center;font-weight:800;font-size:18px;position:relative}
+.srvicon::before{content:"";position:absolute;left:-12px;width:4px;height:40px;border-radius:0 4px 4px 0;background:var(--head)}
+.rail .sep{width:32px;height:2px;background:var(--line);border-radius:2px}
+.railbtn{width:48px;height:48px;border-radius:24px;background:var(--main);display:grid;place-items:center;color:var(--red);transition:.15s}
+.railbtn:hover{border-radius:16px;background:var(--red);color:#fff}
+.side{width:240px;background:var(--side);display:flex;flex-direction:column;flex:none}
+.srv{height:48px;display:flex;align-items:center;padding:0 8px 0 16px;border-bottom:1px solid #1f2023;box-shadow:0 1px 0 #0002;gap:6px}
+.srv span{flex:1;font-weight:700;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--mut)}
+.iconbtn:hover{background:var(--hover);color:var(--head)}
+.iconbtn.on{color:var(--head)}
+.iconbtn.bad{color:var(--red)}
+.chlist{flex:1;overflow:auto;padding:8px}
+.cat{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);padding:16px 8px 4px;letter-spacing:.02em}
+.ch{width:100%;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:6px;color:var(--mut);text-align:left}
+.ch:hover{background:var(--hover);color:var(--txt)}
+.ch.on{background:var(--sel);color:var(--head)}
+.ch .lbl{flex:1}
+.badge{background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:0 6px;min-width:18px;text-align:center}
+.voice{padding-left:28px}
+.vu{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;color:var(--mut);font-size:14px}
+.vu .av{width:24px;height:24px;font-size:11px}
+.vu .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vu svg.i{width:14px;height:14px}
+.vu .live{background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 4px}
+.speaking .av,.av.speaking{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--green)}
+.callbar{background:var(--dark);border-bottom:1px solid #1f2023;padding:8px 10px;display:flex;align-items:center;gap:6px}
+.callbar .info{flex:1;min-width:0}
+.callbar b{display:block;color:var(--green);font-size:14px}
+.callbar small{color:var(--mut);font-size:12px}
+.me{height:56px;background:var(--dark);display:flex;align-items:center;gap:8px;padding:0 8px}
+.me .who{flex:1;min-width:0}
+.me .who b{display:block;color:var(--head);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .who small{color:var(--mut);font-size:12px}
+
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:16px;user-select:none}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid #26282c;box-shadow:0 1px 0 #0002}
+.top .t{font-weight:700;color:var(--head);display:flex;align-items:center;gap:6px}
+.top .t svg{color:var(--mut)}
+.top .sp{flex:1}
+.chainstat{font-size:12px;color:var(--mut);background:var(--dark);border-radius:12px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.chainstat.ok{color:#7ee2a8}
+.chainstat.warn{color:#ffd27a}
+.menubtn{display:none}
+
+/* ---------- chat ---------- */
+.chat{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.msgs{flex:1;overflow-y:auto;padding:16px 0 8px}
+.intro{padding:16px 16px 20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.intro .big{width:64px;height:64px;border-radius:50%;background:var(--sel);display:grid;place-items:center;margin-bottom:8px}
+.intro .big svg{width:36px;height:36px}
+.intro h2{margin:0 0 4px;color:var(--head);font-size:26px}
+.intro p{margin:0;color:var(--mut)}
+.invite{display:flex;gap:8px;margin-top:12px;max-width:560px}
+.invite input{flex:1;background:var(--rail);border:0;border-radius:6px;padding:9px 10px;color:var(--txt);min-width:0}
+.msg{display:flex;gap:14px;padding:6px 16px;position:relative}
+.msg:hover{background:#2e3035}
+.mb{min-width:0;flex:1}
+.mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.an{font-weight:600}
+.mh time{font-size:12px;color:var(--mut)}
+.hash{font:11px/1 ui-monospace,Menlo,Consolas,monospace;color:#6d717a;opacity:0;transition:.15s;cursor:help}
+.msg:hover .hash{opacity:1}
+.mt{word-wrap:break-word;overflow-wrap:anywhere;white-space:normal}
+.mt code{background:var(--dark);padding:1px 5px;border-radius:4px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.att,.emb{margin-top:6px;max-width:min(520px,100%)}
+.att img,.emb img{max-width:100%;max-height:360px;border-radius:var(--r);display:block;cursor:zoom-in;background:var(--dark)}
+.att video,.emb video{max-width:100%;max-height:380px;border-radius:var(--r);display:block;background:#000}
+.att audio{width:100%;max-width:400px}
+.filecard{display:flex;align-items:center;gap:12px;background:var(--side);border:1px solid #26282c;border-radius:var(--r);padding:12px;max-width:420px}
+.filecard .fi{font-size:28px}
+.filecard .fn{flex:1;min-width:0}
+.filecard .fn a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filecard small{color:var(--mut)}
+.pending{color:var(--mut);font-size:13px;background:var(--side);border-radius:var(--r);padding:10px 12px;display:inline-block}
+.yt{position:relative;width:min(480px,100%);aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;cursor:pointer}
+.yt img{width:100%;height:100%;object-fit:cover;max-height:none;cursor:pointer}
+.yt::after{content:"▶";position:absolute;inset:0;margin:auto;width:68px;height:48px;border-radius:12px;background:#f00d;color:#fff;display:grid;place-items:center;font-size:22px}
+.yt iframe{width:100%;height:100%;border:0}
+.typing{height:22px;padding:0 16px;font-size:13px;color:var(--mut);flex:none}
+.composer{margin:0 16px 8px;background:#383a40;border-radius:var(--r);display:flex;align-items:flex-end;gap:4px;padding:6px 8px;flex:none}
+.composer textarea{flex:1;background:none;border:0;outline:none;resize:none;max-height:200px;padding:8px 4px;line-height:1.4}
+.composer .iconbtn{width:36px;height:36px}
+.drop{position:absolute;inset:8px;border:3px dashed var(--acc);border-radius:12px;background:#311a0ecc;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--head);pointer-events:none;z-index:5}
+.uploading{margin:0 16px 6px;font-size:13px;color:var(--mut)}
+
+/* ---------- call ---------- */
+.callbody{flex:1;min-height:0;display:flex}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;background:#000}
+.grid{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-content:center}
+.grid[data-n="1"]{grid-template-columns:1fr}
+.grid.pin{grid-template-columns:1fr}
+.grid.pin .tile:not(.pinned){display:none}
+.tile{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 170px);background:var(--side);border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;outline:3px solid transparent;transition:outline-color .1s;margin:auto;width:100%}
+.tile.speaking{outline-color:var(--green)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+.tile.hasvid video{display:block}
+.tile.hasvid .tav{display:none}
+.tile video.mirror{transform:scaleX(-1)}
+.tile .av.big{width:88px;height:88px;font-size:34px}
+.tile .tl{position:absolute;left:8px;bottom:8px;background:#000a;border-radius:6px;padding:3px 8px;font-size:13px;display:flex;align-items:center;gap:6px;color:#fff;max-width:calc(100% - 60px)}
+.tile .tl span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tl svg.i{width:14px;height:14px;color:#ff6b6b}
+.tile .fs{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;opacity:0;transition:.15s;color:#fff}
+.tile:hover .fs{opacity:1}
+.tile .fs svg.i{width:16px;height:16px}
+.controls{flex:none;display:flex;justify-content:center;gap:12px;padding:14px;flex-wrap:wrap}
+.cbtn{width:52px;height:52px;border-radius:50%;background:#2b2d31;display:grid;place-items:center;color:#fff;transition:.15s}
+.cbtn:hover{background:#3b3d44}
+.cbtn.off{background:#fff;color:#111}
+.cbtn.act{background:var(--green)}
+.cbtn.red{background:var(--red)}
+.cbtn.red:hover{background:#b52b30}
+.nocall{flex:1;display:grid;place-items:center;text-align:center;padding:24px;background:var(--main)}
+.nocall h2{color:var(--head);margin:0 0 6px}
+.nocall p{color:var(--mut);margin:0 0 18px}
+.nocall .who{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.btn.green{background:var(--green);color:#fff;padding:12px 26px;font-size:16px}
+.callchat{width:340px;flex:none;border-left:1px solid #26282c;display:flex;flex-direction:column;background:var(--main)}
+.callchat .hd{height:48px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:var(--head);border-bottom:1px solid #26282c;flex:none;gap:8px}
+
+/* ---------- members ---------- */
+.members{width:240px;background:var(--side);overflow:auto;flex:none;padding:8px}
+.mem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px}
+.mem:hover{background:var(--hover)}
+.mem .av{width:32px;height:32px;font-size:13px;position:relative}
+.mem .av::after{content:"";position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:var(--green);border:3px solid var(--side)}
+.mem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.mem small{display:block;color:var(--mut);font-size:12px}
+.mem svg.i{width:16px;height:16px;color:var(--mut)}
+
+/* ---------- misc ---------- */
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{background:var(--main);border-radius:12px;padding:20px;max-width:720px;width:100%;max-height:85vh;overflow:auto}
+.modal .box h3{margin:0 0 6px;color:var(--head)}
+.modal .box p{color:var(--mut);margin:0 0 12px}
+.modal img.full{max-width:94vw;max-height:90vh;border-radius:8px}
+.modal table{width:100%;border-collapse:collapse;font-size:12px}
+.modal td,.modal th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.modal td.h{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--acc2)}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:60;pointer-events:none;align-items:center}
+#toast div{background:#111214;color:var(--head);padding:9px 14px;border-radius:8px;box-shadow:0 8px 24px #0008;font-size:14px;animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.banner{background:#4a2c12;color:#ffd8b5;padding:8px 16px;font-size:14px;flex:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1a1b1e;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+
+@media (max-width:900px){
+  .members{position:fixed;right:0;top:0;bottom:0;z-index:30;transform:translateX(100%);transition:.2s;box-shadow:-10px 0 30px #0008}
+  .members.open{transform:none}
+  .callchat{position:fixed;right:0;top:48px;bottom:0;z-index:20;width:min(360px,100%);box-shadow:-10px 0 30px #0008}
+}
+@media (max-width:700px){
+  .rail{display:none}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:.2s;box-shadow:10px 0 30px #0008;width:280px}
+  .side.open{transform:none}
+  .menubtn{display:grid}
+  .top{padding-left:4px}
+  .chainstat{display:none}
+  .cbtn{width:46px;height:46px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="card">
+    <h1>JanjaPegaNois</h1>
+    <p class="sub">Servidores temporários sem servidor. A conversa existe enquanto alguém estiver online.</p>
+    <label>Seu nome<input id="inName" maxlength="32" placeholder="Como te chamam?" autocomplete="nickname"></label>
+    <div class="tabs"><button data-tab="join" class="on">Entrar</button><button data-tab="create">Criar servidor</button></div>
+    <div id="tab-join">
+      <label>Convite (link ou código)<input id="inCode" placeholder="Cole o link ou o código"></label>
+      <button class="btn primary" id="btnJoin">Entrar no servidor</button>
+    </div>
+    <div id="tab-create" class="hidden">
+      <label>Nome do servidor<input id="inServer" maxlength="40" placeholder="Ex.: Os Budegas"></label>
+      <button class="btn primary" id="btnCreate">Acender servidor</button>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <p class="note">Tudo vai direto de navegador para navegador (WebRTC). Nada fica guardado em servidor nenhum.</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <nav class="rail">
+    <div class="srvicon" id="srvIcon">?</div>
+    <div class="sep"></div>
+    <button class="railbtn" id="btnLeave" title="Sair do servidor"></button>
+  </nav>
+
+  <aside class="side" id="side">
+    <header class="srv"><span id="srvName">Conectando…</span><button class="iconbtn" id="btnInvite" title="Copiar convite"></button></header>
+    <div class="chlist">
+      <div class="cat">Canais de texto</div>
+      <button class="ch" data-view="text"><span data-ic="hash"></span><span class="lbl">geral</span><span class="badge hidden" id="badgeText"></span></button>
+      <div class="cat">Canais de voz</div>
+      <button class="ch" data-view="call"><span data-ic="vol"></span><span class="lbl">Sala de call</span><span class="badge hidden" id="badgeCall"></span></button>
+      <div class="voice" id="voiceList"></div>
+    </div>
+    <div class="callbar hidden" id="callbar">
+      <div class="info"><b>Voz conectada</b><small>Sala de call · <span id="callCount">1</span> na call</small></div>
+      <button class="iconbtn" data-act="mic" title="Microfone"></button>
+      <button class="iconbtn" data-act="deaf" title="Ensurdecer"></button>
+      <button class="iconbtn bad" data-act="hang" title="Desconectar"></button>
+    </div>
+    <footer class="me">
+      <div class="av" id="meAv"></div>
+      <div class="who"><b id="meName"></b><small id="meStatus">online</small></div>
+      <button class="iconbtn" id="btnChain" title="Ver a cadeia de blocos"></button>
+    </footer>
+  </aside>
+
+  <main>
+    <!-- texto -->
+    <section class="view" id="view-text">
+      <header class="top">
+        <button class="iconbtn menubtn" data-menu></button>
+        <div class="t"><span data-ic="hash"></span>geral</div>
+        <div class="sp"></div>
+        <span class="chainstat" data-chain></span>
+        <button class="iconbtn" data-members title="Membros"></button>
+      </header>
+      <div class="banner hidden" data-banner></div>
+      <div class="chat" id="chat-text"></div>
+    </section>
+
+    <!-- call -->
+    <section class="view hidden" id="view-call">
+      <header class="top">
+        <button class="iconbtn menubtn" data-menu></button>
+        <div class="t"><span data-ic="vol"></span>Sala de call</div>
+        <div class="sp"></div>
+        <span class="chainstat" data-chain></span>
+        <button class="iconbtn on" id="btnCallChat" title="Chat da call"></button>
+        <button class="iconbtn" data-members title="Membros"></button>
+      </header>
+      <div class="callbody">
+        <div class="stage">
+          <div class="nocall" id="nocall">
+            <div>
+              <h2>🔊 Sala de call</h2>
+              <p>Voz, câmera e compartilhamento de tela, janela ou aba.</p>
+              <div class="who" id="nocallWho"></div>
+              <button class="btn green" id="btnJoinCall">Entrar na call</button>
+            </div>
+          </div>
+          <div class="grid hidden" id="grid"></div>
+          <div class="controls hidden" id="controls">
+            <button class="cbtn" data-act="mic" title="Microfone"></button>
+            <button class="cbtn" data-act="cam" title="Câmera"></button>
+            <button class="cbtn" data-act="screen" title="Compartilhar tela / janela / aba"></button>
+            <button class="cbtn" data-act="deaf" title="Ensurdecer"></button>
+            <button class="cbtn red" data-act="hang" title="Sair da call"></button>
+          </div>
+        </div>
+        <div class="callchat" id="callchat">
+          <div class="hd"><span data-ic="msg"></span>Chat da call</div>
+          <div class="chat" id="chat-call"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="members" id="members">
+    <div class="cat">Online — <span id="onlineCount">1</span></div>
+    <div id="memberList"></div>
+  </aside>
+</div>
+
+<template id="tplChat">
+  <div class="msgs"><div class="intro"></div></div>
+  <div class="uploading hidden"></div>
+  <div class="typing"></div>
+  <form class="composer">
+    <button type="button" class="iconbtn attach" title="Enviar fotos, vídeos ou arquivos"></button>
+    <input type="file" multiple hidden>
+    <textarea rows="1"></textarea>
+    <button type="submit" class="iconbtn send" title="Enviar"></button>
+  </form>
+</template>
+
+<div id="audios" hidden></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast"></div>
+
+<script type="module">
+/* ===================================================================
+   JanjaPegaNois — servidor temporário P2P (WebRTC) para GitHub Pages
+   - Sinalização: Trystero (relays públicos Nostr / trackers BitTorrent)
+   - Dados: cadeia de blocos encadeados por SHA-256, cada um com cópia
+   =================================================================== */
+
+const APP_ID   = 'janjapeganois-p2p-v1';
+const MAX_FILE = 25 * 1024 * 1024;           // 25 MB por arquivo
+const MAX_TEXT = 4000;
+const LIB_SOURCES = [
+  'https://esm.sh/trystero@0.21/nostr',
+  'https://esm.sh/trystero/nostr',
+  'https://cdn.jsdelivr.net/npm/trystero/+esm',
+  'https://esm.sh/trystero@0.21/torrent',
+  'https://esm.sh/trystero/torrent',
+];
+
+/* ---------------- ícones ---------------- */
+const IC = {
+  hash:'<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+  vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+  micOff:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/>',
+  cam:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+  camOff:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+  head:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  headOff:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/><line x1="2" y1="2" x2="22" y2="22"/>',
+  hang:'<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/>',
+  plus:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  chain:'<rect x="2" y="8" width="8" height="8" rx="2"/><rect x="14" y="8" width="8" height="8" rx="2"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  max:'<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+  menu:'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+/* ---------------- utilidades ---------------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
+const bg  = id => `hsl(${hue(id)} 55% 42%)`;
+const fg  = id => `hsl(${hue(id)} 75% 72%)`;
+const initial = n => (String(n).trim()[0] || '?').toUpperCase();
+const avatar = (id, name, cls = '') => `<div class="av ${cls}" style="background:${bg(id)}">${esc(initial(name))}</div>`;
+const randId = () => { const a = crypto.getRandomValues(new Uint8Array(9)); return [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
+const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const fmtTime = ts => {
+  const d = new Date(ts), now = new Date();
+  const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? 'Hoje às ' + hm : d.toLocaleDateString('pt-BR') + ' ' + hm;
+};
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = async str => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)));
+const shaBuf = async buf => hex(await crypto.subtle.digest('SHA-256', buf));
+const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 32) || 'Anônimo';
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+
+function toast(msg, ms = 3000) {
+  const d = document.createElement('div'); d.textContent = msg; $('#toast').appendChild(d);
+  setTimeout(() => d.remove(), ms);
+}
+function modal(html, onClick) {
+  const m = $('#modal'); m.innerHTML = html; m.classList.remove('hidden');
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); else onClick?.(e); };
+}
+const closeModal = () => { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; };
+
+// pinta ícones estáticos
+$$('[data-ic]').forEach(e => e.outerHTML = icon(e.dataset.ic));
+$('#btnLeave').innerHTML = icon('out');
+$('#btnInvite').innerHTML = icon('link');
+$('#btnChain').innerHTML = icon('chain');
+$('#btnCallChat').innerHTML = icon('msg');
+$$('[data-menu]').forEach(b => b.innerHTML = icon('menu'));
+$$('[data-members]').forEach(b => b.innerHTML = icon('users'));
+$$('[data-act="hang"]').forEach(b => b.innerHTML = icon('hang'));
+
+/* ---------------- estado ---------------- */
+let T = null;      // biblioteca trystero
+let room = null;
+const S = {
+  name: '', code: '', selfId: '', creator: false, pendingServerName: '',
+  blocks: new Map(), head: null, genesis: null, rejected: 0,
+  files: new Map(),          // fileId -> {buf, url, mime, name}
+  fileMeta: new Map(),       // fileId -> {name, mime, size}
+  pendingFiles: new Map(),   // fileId -> timestamp do pedido
+  peers: new Map(),          // peerId -> peer
+  view: 'text', unread: { text: 0, call: 0 }, titleUnread: 0,
+  inCall: false, mic: null, cam: null, screen: null, micOn: true, deaf: false,
+};
+const seen = new Set();
+const sent = new Map();      // peerId -> Map(kind -> stream) que eu enviei
+const meters = new Map();    // uid -> analisador de volume
+let audioCtx = null;
+let A = {};                  // ações P2P
+
+const newPeer = id => ({ id, name: '', inCall: false, mic: false, cam: false, screen: false, deaf: false, streams: {}, kindBySid: {} });
+const getPeer = id => { let p = S.peers.get(id); if (!p) { p = newPeer(id); S.peers.set(id, p); } return p; };
+const callPeerIds = () => [...S.peers.values()].filter(p => p.inCall).map(p => p.id);
+
+/* ================= LOGIN ================= */
+const tabs = $$('.tabs button');
+tabs.forEach(b => b.onclick = () => {
+  tabs.forEach(x => x.classList.toggle('on', x === b));
+  $('#tab-join').classList.toggle('hidden', b.dataset.tab !== 'join');
+  $('#tab-create').classList.toggle('hidden', b.dataset.tab !== 'create');
+});
+$('#inName').value = store.get('janjapeganois:name') || '';
+const hashCode = parseCode(location.hash);
+if (hashCode) $('#inCode').value = hashCode;
+else tabs[1].click();
+(($('#inName').value ? (hashCode ? $('#btnJoin') : $('#inServer')) : $('#inName'))).focus();
+
+function parseCode(v) {
+  v = String(v || '').trim();
+  const i = v.lastIndexOf('#'); if (i >= 0) v = v.slice(i + 1);
+  return v.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+}
+const loginErr = m => $('#loginErr').textContent = m;
+
+$('#btnJoin').onclick = () => start('join');
+$('#btnCreate').onclick = () => start('create');
+// (addEventListener: um onkeydown que devolve false bloqueava a digitação)
+$('#inCode').addEventListener('keydown', e => { if (e.key === 'Enter') start('join'); });
+$('#inServer').addEventListener('keydown', e => { if (e.key === 'Enter') start('create'); });
+$('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') start($('#tab-join').classList.contains('hidden') ? 'create' : 'join'); });
+
+async function loadLib() {
+  for (const url of LIB_SOURCES) {
+    try { const m = await import(url); if (m.joinRoom) return m; } catch (e) { console.warn('falhou', url, e); }
+  }
+  throw new Error('trystero indisponível');
+}
+
+async function start(mode) {
+  const name = cleanName($('#inName').value);
+  if (!$('#inName').value.trim()) return loginErr('Digite seu nome.');
+  let code;
+  if (mode === 'create') {
+    code = randId();
+    S.pendingServerName = $('#inServer').value.trim().slice(0, 40) || `Servidor de ${name}`;
+  } else {
+    code = parseCode($('#inCode').value);
+    if (code.length < 6) return loginErr('Cole um link ou código de convite válido.');
+  }
+  if (!crypto?.subtle) return loginErr('Abra pelo endereço https:// (GitHub Pages) — precisa de conexão segura.');
+  store.set('janjapeganois:name', name);
+  Object.assign(S, { name, code, creator: mode === 'create' });
+  $$('.card .btn').forEach(b => b.disabled = true);
+  loginErr('');
+  $('.card .sub').textContent = 'Conectando…';
+  try { T = await loadLib(); }
+  catch { $$('.card .btn').forEach(b => b.disabled = false); return loginErr('Não consegui carregar a parte P2P. Confira a internet e tente de novo.'); }
+  history.replaceState(null, '', '#' + code);
+  boot();
+}
+
+/* ================= BOOT ================= */
+async function boot() {
+  S.selfId = T.selfId;
+  room = T.joinRoom({ appId: APP_ID, password: S.code }, S.code);
+
+  const act = name => { const [send, get, prog] = room.makeAction(name); return { send, get, prog }; };
+  A = { hello: act('hello'), ledger: act('ledger'), block: act('block'), freq: act('filereq'),
+        file: act('file'), media: act('media'), typing: act('typing') };
+
+  room.onPeerJoin(pid => {
+    getPeer(pid);
+    A.hello.send(myState(), pid);
+    A.ledger.send([...S.blocks.values()], pid);
+    // tenta de novo baixar arquivos pendentes com quem chegou
+    for (const id of S.pendingFiles.keys()) requestFile(id, pid, true);
+    renderPeople();
+  });
+  room.onPeerLeave(pid => {
+    const p = S.peers.get(pid); if (!p) return;
+    clearPeerMedia(p); sent.delete(pid); S.peers.delete(pid);
+    if (p.name) toast(`${p.name} saiu`);
+    renderPeople(); renderCall();
+  });
+
+  A.hello.get((st, pid) => {
+    if (!st || typeof st !== 'object') return;
+    const p = getPeer(pid), first = !p.name, wasCall = p.inCall;
+    Object.assign(p, { name: cleanName(st.name), inCall: !!st.inCall, mic: !!st.mic, cam: !!st.cam, screen: !!st.screen, deaf: !!st.deaf });
+    if (first) toast(`${p.name} entrou no servidor`);
+    if (wasCall && !p.inCall) { clearPeerMedia(p); pullStreams(pid); }
+    if (p.inCall && S.inCall) pushStreams(pid);
+    if (!wasCall && p.inCall && !S.inCall && !first) toast(`${p.name} entrou na call`);
+    renderPeople(); renderCall();
+  });
+  A.ledger.get(async (arr, pid) => {
+    if (!Array.isArray(arr)) return;
+    arr.sort(cmp);
+    for (const b of arr) await addBlock(b, pid);
+  });
+  A.block.get((b, pid) => addBlock(b, pid));
+  A.freq.get((req, pid) => {
+    const f = S.files.get(req?.id);
+    if (f?.buf) A.file.send(f.buf, pid, { id: req.id });
+  });
+  A.file.get(async (data, pid, meta) => {
+    const id = meta?.id; if (!id || S.files.has(id)) return;
+    const buf = data instanceof ArrayBuffer ? data
+      : ArrayBuffer.isView(data) ? data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)
+      : await new Blob([data]).arrayBuffer();
+    if (await shaBuf(buf) !== id) { console.warn('arquivo com hash errado, descartado', id); return; }
+    storeFile(id, buf); S.pendingFiles.delete(id); fillAttachments(id);
+  });
+  A.file.prog?.((pct, pid, meta) => {
+    const id = meta?.id; if (!id || S.files.has(id)) return;
+    $$(`.att[data-file="${id}"] .pct`).forEach(e => e.textContent = ` ${Math.round(pct * 100)}%`);
+  });
+  A.media.get((m, pid) => {
+    if (!m || typeof m !== 'object') return;
+    const p = getPeer(pid);
+    if (m.sid) p.kindBySid[m.sid] = m.kind;
+    if (!m.on && ['cam', 'screen', 'mic'].includes(m.kind)) {
+      delete p.streams[m.kind];
+      if (m.kind === 'mic') { $(`#audios [data-pid="${pid}"]`)?.remove(); meters.delete(pid); }
+      renderCall();
+    }
+  });
+  A.typing.get((m, pid) => showTyping(m?.ch, pid));
+  room.onPeerStream((stream, pid, meta) => onRemoteStream(stream, pid, meta));
+
+  // UI
+  $('#login').remove();
+  $('#app').classList.remove('hidden');
+  $('#meName').textContent = S.name;
+  $('#meAv').outerHTML = avatar(S.selfId, S.name);
+  mountChat('text', $('#chat-text'));
+  mountChat('call', $('#chat-call'));
+  wireUI();
+  renderPeople(); renderCall(); updateChain();
+
+  if (S.creator) {
+    const g = await makeBlock({ ch: 'sys', type: 'genesis', text: S.pendingServerName, prev: null });
+    await addBlock(g, null);
+    toast('Servidor criado! Copie o convite e mande pra galera.', 4500);
+  } else {
+    setServerName(null);
+    setTimeout(() => {
+      if (!S.genesis && S.peers.size === 0) {
+        modal(`<div class="box"><h3>Ninguém online por aqui</h3>
+          <p>Não achei ninguém nesse servidor. Servidores JanjaPegaNois só existem enquanto alguém está conectado — se todo mundo saiu, ele acabou.</p>
+          <div class="row"><button class="btn" data-close>Continuar esperando</button><button class="btn primary" style="width:auto;margin:0" data-new>Criar um servidor novo</button></div></div>`,
+          e => { if (e.target.closest('[data-new]')) leaveServer(true); });
+      }
+    }, 20000);
+  }
+
+  setInterval(retryFiles, 5000);
+  setInterval(meterLoop, 120);
+  addEventListener('beforeunload', () => { try { room.leave(); } catch {} });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.titleUnread = 0; updateTitle(); } });
+}
+
+/* ================= CADEIA DE BLOCOS ================= */
+const cmp = (a, b) => (a.ts - b.ts) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const body = b => JSON.stringify([b.prev, b.ts, b.authorId, b.author, b.ch, b.type, b.text || '', b.file || null]);
+
+async function makeBlock(f) {
+  const b = {
+    prev: 'prev' in f ? f.prev : (S.head?.id ?? null),
+    ts: Math.max(Date.now(), (S.head?.ts ?? 0) + 1),
+    authorId: S.selfId, author: S.name,
+    ch: f.ch, type: f.type, text: f.text || '', file: f.file || null,
+  };
+  b.id = await sha(body(b));
+  return b;
+}
+
+async function addBlock(raw, from) {
+  if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || seen.has(raw.id)) return;
+  if (!['text', 'call', 'sys'].includes(raw.ch)) return;
+  seen.add(raw.id);
+  const b = {
+    id: raw.id, prev: typeof raw.prev === 'string' ? raw.prev : null, ts: Number(raw.ts) || 0,
+    authorId: String(raw.authorId), author: cleanName(raw.author), ch: raw.ch, type: String(raw.type),
+    text: String(raw.text || ''), file: null,
+  };
+  if (raw.file && typeof raw.file === 'object') b.file = { id: String(raw.file.id), name: String(raw.file.name), mime: String(raw.file.mime || ''), size: Number(raw.file.size) || 0 };
+  // verificação: o hash do bloco tem que bater com o conteúdo
+  if (b.text.length > MAX_TEXT || await sha(body(b)) !== b.id) { S.rejected++; updateChain(); return; }
+
+  S.blocks.set(b.id, b);
+  if (!S.head || cmp(b, S.head) > 0) S.head = b;
+  if (b.type === 'genesis' && (!S.genesis || cmp(b, S.genesis) < 0)) { S.genesis = b; setServerName(b.text); closeModal(); }
+  if (b.file) {
+    S.fileMeta.set(b.file.id, b.file);
+    if (!S.files.has(b.file.id)) requestFile(b.file.id, from);
+  }
+  if (b.ch !== 'sys') {
+    insertMsg(b);
+    if (b.authorId !== S.selfId && from) {
+      const visible = (b.ch === 'text' && S.view === 'text') || (b.ch === 'call' && S.view === 'call');
+      if (!visible) { S.unread[b.ch]++; updateBadges(); }
+      if (document.hidden) { S.titleUnread++; updateTitle(); }
+    }
+  }
+  updateChain();
+}
+
+function updateChain() {
+  const n = S.blocks.size;
+  let broken = 0;
+  for (const b of S.blocks.values()) if (b.prev && !S.blocks.has(b.prev)) broken++;
+  const ok = broken === 0;
+  $$('[data-chain]').forEach(e => {
+    e.className = 'chainstat ' + (ok ? 'ok' : 'warn');
+    e.textContent = `⛓ ${n} bloco${n === 1 ? '' : 's'} · ${ok ? 'íntegra' : broken + ' elo(s) sincronizando'}${S.rejected ? ` · ${S.rejected} rejeitado(s)` : ''}`;
+    e.title = 'Cada mensagem é um bloco com hash SHA-256 que aponta para o anterior. Todo mundo tem uma cópia. Clique para ver.';
+  });
+}
+
+function showChain() {
+  const list = [...S.blocks.values()].sort(cmp);
+  const rows = list.slice(-300).map((b, i) => `<tr><td>${list.length - Math.min(300, list.length) + i}</td><td class="h" title="${b.id}">${b.id.slice(0, 12)}</td><td class="h" title="${b.prev || ''}">${b.prev ? b.prev.slice(0, 12) : '— gênese —'}</td><td>${esc(b.author)}</td><td>${b.ch === 'sys' ? 'sistema' : b.ch === 'call' ? 'chat da call' : '#geral'}</td><td>${b.type === 'file' ? '📎 arquivo' : b.type === 'genesis' ? 'gênese' : '💬 msg'}</td><td>${new Date(b.ts).toLocaleTimeString('pt-BR')}</td></tr>`).join('');
+  modal(`<div class="box"><h3>⛓ Cadeia do servidor</h3>
+    <p>${list.length} blocos. Cada bloco guarda o hash do anterior; qualquer alteração muda o hash e o bloco é rejeitado pelos outros. Sua cópia some quando você sai — o servidor só continua enquanto alguém tiver a cadeia aberta.</p>
+    <div style="overflow:auto"><table><tr><th>#</th><th>hash</th><th>anterior</th><th>autor</th><th>canal</th><th>tipo</th><th>hora</th></tr>${rows}</table></div>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`);
+}
+
+/* ================= ARQUIVOS ================= */
+function storeFile(id, buf) {
+  const meta = S.fileMeta.get(id) || {};
+  const url = URL.createObjectURL(new Blob([buf], { type: meta.mime || 'application/octet-stream' }));
+  S.files.set(id, { buf, url, mime: meta.mime || '', name: meta.name || 'arquivo' });
+}
+function requestFile(id, pid, force) {
+  if (S.files.has(id) || !room) return;
+  const t = S.pendingFiles.get(id);
+  if (!force && t && Date.now() - t < 15000) return;
+  S.pendingFiles.set(id, Date.now());
+  const target = pid || [...S.peers.keys()][Math.floor(Math.random() * S.peers.size)];
+  if (target) A.freq.send({ id }, target);
+}
+function retryFiles() {
+  for (const [id, t] of S.pendingFiles) if (Date.now() - t > 15000) requestFile(id, null, true);
+}
+
+async function sendFiles(list, ch) {
+  const files = [...list];
+  const chat = chats[ch];
+  for (const f of files) {
+    if (f.size > MAX_FILE) { toast(`"${f.name}" passa de ${fmtSize(MAX_FILE)} — muito grande pra mandar P2P.`, 4000); continue; }
+    chat.up.textContent = `Preparando ${f.name}…`; chat.up.classList.remove('hidden');
+    const buf = await f.arrayBuffer();
+    const id = await shaBuf(buf);
+    const meta = { id, name: f.name.slice(0, 200), mime: f.type || '', size: f.size };
+    S.fileMeta.set(id, meta);
+    storeFile(id, buf);
+    const b = await makeBlock({ ch, type: 'file', file: meta });
+    await addBlock(b, null);
+    A.block.send(b);
+  }
+  chat.up.classList.add('hidden');
+}
+
+function attachmentHTML(f) {
+  const have = S.files.get(f.id);
+  if (!have) return `<span class="pending">⏳ ${esc(f.name)} · ${fmtSize(f.size)} — baixando de quem está online…<span class="pct"></span></span>`;
+  const m = f.mime;
+  if (m.startsWith('image/')) return `<img src="${have.url}" alt="${esc(f.name)}" data-zoom>`;
+  if (m.startsWith('video/')) return `<video src="${have.url}" controls preload="metadata" playsinline></video>`;
+  if (m.startsWith('audio/')) return `<audio src="${have.url}" controls></audio>`;
+  return `<div class="filecard"><div class="fi">📄</div><div class="fn"><a href="${have.url}" download="${esc(f.name)}">${esc(f.name)}</a><small>${fmtSize(f.size)}</small></div></div>`;
+}
+function fillAttachments(id) {
+  const meta = S.fileMeta.get(id); if (!meta) return;
+  $$(`.att[data-file="${id}"]`).forEach(el => {
+    const list = el.closest('.msgs'); const bottom = nearBottom(list);
+    el.innerHTML = attachmentHTML(meta);
+    if (bottom) scrollDown(list, true);
+  });
+}
+
+/* ================= CHAT ================= */
+const chats = {};
+const nearBottom = el => el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+const scrollDown = (el, wait) => {
+  el.scrollTop = el.scrollHeight;
+  if (wait) $$('img,video', el).forEach(m => m.addEventListener('load', () => el.scrollTop = el.scrollHeight, { once: true }));
+};
+
+function mountChat(ch, host) {
+  host.innerHTML = $('#tplChat').innerHTML;
+  const list = $('.msgs', host), ta = $('textarea', host), input = $('input[type=file]', host);
+  $('.attach', host).innerHTML = icon('plus');
+  $('.send', host).innerHTML = icon('send');
+  ta.placeholder = ch === 'text' ? 'Conversar em #geral' : 'Mensagem no chat da call';
+  chats[ch] = { list, sorted: [], els: new Map(), typing: $('.typing', host), typers: new Map(), up: $('.uploading', host), intro: $('.intro', host) };
+  renderIntro(ch);
+
+  const autosize = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 200) + 'px'; };
+  let lastTyping = 0;
+  ta.addEventListener('input', () => {
+    autosize();
+    if (Date.now() - lastTyping > 2500 && ta.value.trim()) { lastTyping = Date.now(); A.typing.send({ ch }); }
+  });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
+  $('form', host).onsubmit = e => { e.preventDefault(); submit(); };
+  async function submit() {
+    const text = ta.value.trim().slice(0, MAX_TEXT);
+    if (!text) return;
+    ta.value = ''; autosize();
+    const b = await makeBlock({ ch, type: 'msg', text });
+    await addBlock(b, null);
+    A.block.send(b);
+  }
+  $('.attach', host).onclick = () => input.click();
+  input.onchange = () => { sendFiles(input.files, ch); input.value = ''; };
+  ta.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); sendFiles(f, ch); } });
+
+  let drop = null, depth = 0;
+  host.addEventListener('dragenter', e => { if (![...e.dataTransfer.types].includes('Files')) return; depth++; if (!drop) { drop = document.createElement('div'); drop.className = 'drop'; drop.textContent = 'Solte para enviar'; host.appendChild(drop); } });
+  host.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop?.remove(); drop = null; } });
+  host.addEventListener('dragover', e => e.preventDefault());
+  host.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop?.remove(); drop = null; if (e.dataTransfer.files.length) sendFiles(e.dataTransfer.files, ch); });
+
+  list.addEventListener('click', e => {
+    const z = e.target.closest('[data-zoom]'); if (z) return modal(`<img class="full" src="${z.src}">`, closeModal);
+    const yt = e.target.closest('.yt[data-yt]');
+    if (yt) yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt.dataset.yt}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`, yt.removeAttribute('data-yt');
+  });
+}
+
+function inviteLink() { return location.origin + location.pathname + '#' + S.code; }
+function renderIntro(ch) {
+  const c = chats[ch]; if (!c) return;
+  const name = S.genesis?.text || 'servidor';
+  c.intro.innerHTML = ch === 'text'
+    ? `<div class="big">${icon('hash')}</div><h2>Bem-vindo a ${esc(name)}!</h2><p>Este é o começo do canal #geral. Mande o convite — o servidor dura enquanto alguém estiver online.</p>
+       <div class="invite"><input readonly value="${esc(inviteLink())}"><button class="btn" data-copy>Copiar</button></div>`
+    : `<div class="big">${icon('msg')}</div><h2>Chat da call</h2><p>Mensagens, links, fotos e vídeos de quem está na call.</p>`;
+  $('[data-copy]', c.intro)?.addEventListener('click', copyInvite);
+}
+
+function insertMsg(b) {
+  const c = chats[b.ch]; if (!c) return;
+  const bottom = nearBottom(c.list);
+  let lo = 0, hi = c.sorted.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (cmp(c.sorted[m], b) < 0) lo = m + 1; else hi = m; }
+  c.sorted.splice(lo, 0, b);
+  const el = renderMsg(b);
+  const next = c.sorted[lo + 1];
+  if (next) c.list.insertBefore(el, c.els.get(next.id)); else c.list.appendChild(el);
+  c.els.set(b.id, el);
+  if (bottom || b.authorId === S.selfId) scrollDown(c.list, true);
+  clearTyping(b.ch, b.authorId);
+}
+
+function formatText(t) {
+  let h = esc(t);
+  const codes = [];
+  h = h.replace(/`([^`\n]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s])\*([^*\n]+)\*(?=[\s.,!?]|$)/g, '$1<i>$2</i>');
+  h = h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  return h.replace(/\n/g, '<br>');
+}
+function embedsHTML(t) {
+  const urls = (t.match(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g) || []).slice(0, 3);
+  return urls.map(u => {
+    const yt = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+    if (yt) return `<div class="emb"><div class="yt" data-yt="${yt[1]}"><img src="https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg" alt=""></div></div>`;
+    const path = u.split(/[?#]/)[0].toLowerCase();
+    if (/\.(png|jpe?g|gif|webp|avif|svg)$/.test(path)) return `<div class="emb"><img src="${esc(u)}" alt="" data-zoom loading="lazy" referrerpolicy="no-referrer"></div>`;
+    if (/\.(mp4|webm|ogv|mov)$/.test(path)) return `<div class="emb"><video src="${esc(u)}" controls preload="metadata" playsinline></video></div>`;
+    return '';
+  }).join('');
+}
+
+function renderMsg(b) {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  el.innerHTML = `${avatar(b.authorId, b.author)}<div class="mb">
+    <div class="mh"><span class="an" style="color:${fg(b.authorId)}">${esc(b.author)}</span><time>${fmtTime(b.ts)}</time>
+      <span class="hash" title="bloco: ${b.id}\nanterior: ${b.prev || '—'}">⛓ ${b.id.slice(0, 8)}</span></div>
+    ${b.text ? `<div class="mt">${formatText(b.text)}</div>${embedsHTML(b.text)}` : ''}
+    ${b.file ? `<div class="att" data-file="${esc(b.file.id)}">${attachmentHTML(b.file)}</div>` : ''}
+  </div>`;
+  return el;
+}
+
+function showTyping(ch, pid) {
+  const c = chats[ch]; const p = S.peers.get(pid); if (!c || !p?.name) return;
+  clearTimeout(c.typers.get(pid)?.t);
+  c.typers.set(pid, { name: p.name, t: setTimeout(() => clearTyping(ch, pid), 4000) });
+  drawTyping(ch);
+}
+function clearTyping(ch, pid) { const c = chats[ch]; if (!c?.typers.has(pid)) return; clearTimeout(c.typers.get(pid).t); c.typers.delete(pid); drawTyping(ch); }
+function drawTyping(ch) {
+  const c = chats[ch]; const n = [...c.typers.values()].map(x => x.name);
+  c.typing.innerHTML = !n.length ? '' : n.length === 1 ? `<b>${esc(n[0])}</b> está digitando…` : n.length < 4 ? `<b>${n.map(esc).join(', ')}</b> estão digitando…` : 'Várias pessoas estão digitando…';
+}
+
+/* ================= UI GERAL ================= */
+function setServerName(name) {
+  $('#srvName').textContent = name || 'Procurando alguém online…';
+  $('#srvIcon').textContent = name ? name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : '…';
+  document.title = name ? `${name} — JanjaPegaNois` : 'JanjaPegaNois';
+  renderIntro('text');
+}
+function updateTitle() {
+  const base = S.genesis ? `${S.genesis.text} — JanjaPegaNois` : 'JanjaPegaNois';
+  document.title = S.titleUnread ? `(${S.titleUnread}) ${base}` : base;
+}
+function updateBadges() {
+  for (const ch of ['text', 'call']) {
+    const e = $(ch === 'text' ? '#badgeText' : '#badgeCall');
+    e.textContent = S.unread[ch]; e.classList.toggle('hidden', !S.unread[ch]);
+  }
+}
+async function copyInvite() {
+  try { await navigator.clipboard.writeText(inviteLink()); toast('Link de convite copiado!'); }
+  catch { modal(`<div class="box"><h3>Convite</h3><p>Copie o link:</p><div class="invite"><input readonly value="${esc(inviteLink())}" onclick="this.select()"></div><div class="row"><button class="btn" data-close>OK</button></div></div>`); }
+}
+
+function showView(v) {
+  S.view = v;
+  $('#view-text').classList.toggle('hidden', v !== 'text');
+  $('#view-call').classList.toggle('hidden', v !== 'call');
+  $$('.ch[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  S.unread[v] = 0; updateBadges();
+  $('#side').classList.remove('open');
+  const c = chats[v]; if (c) requestAnimationFrame(() => scrollDown(c.list));
+}
+
+function leaveServer(createNew) {
+  try { leaveCall(true); room?.leave(); } catch {}
+  location.href = location.pathname + (createNew ? '' : '');
+}
+
+function wireUI() {
+  $$('.ch[data-view]').forEach(b => b.onclick = () => {
+    if (b.dataset.view === 'call' && !S.inCall) joinCall();
+    showView(b.dataset.view);
+  });
+  $('#btnInvite').onclick = copyInvite;
+  $('#btnChain').onclick = showChain;
+  $$('[data-chain]').forEach(e => e.onclick = showChain);
+  $('#btnLeave').onclick = () => { if (confirm('Sair do servidor? Sua cópia da conversa será apagada.')) leaveServer(); };
+  $$('[data-menu]').forEach(b => b.onclick = () => $('#side').classList.toggle('open'));
+  $$('[data-members]').forEach(b => b.onclick = () => {
+    const m = $('#members');
+    if (matchMedia('(max-width:900px)').matches) m.classList.toggle('open'); else m.classList.toggle('hidden');
+  });
+  $('#btnCallChat').onclick = () => { const c = $('#callchat'); c.classList.toggle('hidden'); $('#btnCallChat').classList.toggle('on', !c.classList.contains('hidden')); };
+  if (matchMedia('(max-width:900px)').matches) { $('#callchat').classList.add('hidden'); $('#btnCallChat').classList.remove('on'); }
+  $('#btnJoinCall').onclick = joinCall;
+  $$('[data-act]').forEach(b => b.onclick = () => ({ mic: toggleMic, cam: toggleCam, screen: toggleScreen, deaf: toggleDeaf, hang: () => { leaveCall(); showView('text'); } })[b.dataset.act]());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); $('#side').classList.remove('open'); $('#members').classList.remove('open'); } });
+  showView('text');
+}
+
+function renderPeople() {
+  const all = [{ id: S.selfId, name: S.name + ' (você)', inCall: S.inCall, mic: myState().mic, cam: !!S.cam, screen: !!S.screen, me: true },
+               ...[...S.peers.values()].filter(p => p.name)];
+  $('#onlineCount').textContent = all.length;
+  $('#memberList').innerHTML = all.map(p => `<div class="mem">${avatar(p.id, p.name)}<div class="nm">${esc(p.name)}${p.inCall ? `<small>🔊 na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#meStatus').textContent = S.inCall ? 'na call' : `${S.peers.size} ${S.peers.size === 1 ? 'pessoa' : 'pessoas'} com você`;
+  renderVoiceList();
+}
+
+function renderVoiceList() {
+  const list = [];
+  if (S.inCall) list.push({ id: 'me', avid: S.selfId, name: S.name, mic: myState().mic, cam: !!S.cam, screen: !!S.screen });
+  for (const p of S.peers.values()) if (p.inCall) list.push({ id: p.id, avid: p.id, name: p.name || '…', mic: p.mic, cam: p.cam, screen: p.screen });
+  $('#voiceList').innerHTML = list.map(p => `<div class="vu" data-speak="${p.id}">${avatar(p.avid, p.name)}<span class="nm">${esc(p.name)}</span>${p.screen ? '<span class="live">AO VIVO</span>' : ''}${p.cam ? icon('cam') : ''}${!p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#callCount').textContent = list.length;
+  $('#nocallWho').innerHTML = list.length ? list.map(p => avatar(p.avid, p.name)).join('') + `<div style="width:100%;color:var(--mut)">${list.map(p => esc(p.name)).join(', ')} ${list.length === 1 ? 'está' : 'estão'} na call</div>` : '<span style="color:var(--mut)">Ninguém na call ainda.</span>';
+}
+
+/* ================= CALL ================= */
+const myState = () => ({
+  name: S.name, inCall: S.inCall,
+  mic: S.inCall && !!S.mic && S.micOn && !S.deaf,
+  cam: !!S.cam, screen: !!S.screen, deaf: S.deaf,
+});
+const broadcastState = () => { A.hello.send(myState()); renderPeople(); };
+
+function pushStreams(pid) {
+  if (!S.inCall) return;
+  const p = S.peers.get(pid); if (!p?.inCall) return;
+  let m = sent.get(pid); if (!m) sent.set(pid, m = new Map());
+  for (const kind of ['mic', 'cam', 'screen']) {
+    const s = S[kind];
+    if (s && m.get(kind) !== s) {
+      if (m.get(kind)) try { room.removeStream(m.get(kind), pid); } catch {}
+      A.media.send({ kind, on: true, sid: s.id }, pid);
+      try { room.addStream(s, pid, { kind }); } catch (e) { console.warn(e); }
+      m.set(kind, s);
+    }
+  }
+}
+function pullStreams(pid, kind) {
+  const m = sent.get(pid); if (!m) return;
+  for (const [k, s] of [...m]) if (!kind || k === kind) { try { room.removeStream(s, pid); } catch {} m.delete(k); }
+}
+function clearPeerMedia(p) {
+  p.streams = {};
+  $(`#audios [data-pid="${p.id}"]`)?.remove();
+  meters.delete(p.id);
+}
+
+function onRemoteStream(stream, pid, meta) {
+  const p = getPeer(pid);
+  const kind = meta?.kind || p.kindBySid[stream.id] || (stream.getVideoTracks().length ? (p.screen && !p.streams.screen ? 'screen' : 'cam') : 'mic');
+  if (!S.inCall) return;
+  p.streams[kind] = stream;
+  if (kind === 'mic') {
+    let a = $(`#audios [data-pid="${pid}"]`);
+    if (!a) { a = document.createElement('audio'); a.autoplay = true; a.dataset.pid = pid; $('#audios').appendChild(a); }
+    a.srcObject = stream; a.muted = S.deaf; a.play().catch(() => {});
+    watchLevel(pid, stream);
+  }
+  stream.addEventListener('removetrack', () => {
+    if (!stream.getTracks().length && p.streams[kind] === stream) { delete p.streams[kind]; renderCall(); }
+  });
+  renderCall();
+}
+
+function ensureAudio() {
+  if (!audioCtx) try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  audioCtx?.resume?.();
+}
+function watchLevel(uid, stream) {
+  ensureAudio(); if (!audioCtx || !stream.getAudioTracks().length) return;
+  try {
+    const src = audioCtx.createMediaStreamSource(stream);
+    const an = audioCtx.createAnalyser(); an.fftSize = 512; src.connect(an);
+    meters.set(uid, { an, data: new Uint8Array(an.fftSize) });
+  } catch (e) { console.warn(e); }
+}
+function meterLoop() {
+  for (const [uid, m] of meters) {
+    m.an.getByteTimeDomainData(m.data);
+    let s = 0; for (const v of m.data) { const x = (v - 128) / 128; s += x * x; }
+    let on = Math.sqrt(s / m.data.length) > 0.035;
+    if (uid === 'me') on = on && S.micOn && !S.deaf;
+    else if (!S.peers.get(uid)?.mic) on = false;
+    $$(`[data-speak="${uid}"]`).forEach(e => e.classList.toggle('speaking', on));
+  }
+}
+
+async function joinCall() {
+  if (S.inCall) return showView('call');
+  ensureAudio();
+  try {
+    S.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    S.micOn = true;
+    watchLevel('me', S.mic);
+  } catch {
+    S.mic = null; S.micOn = false;
+    toast('Sem acesso ao microfone — você entrou só ouvindo. Clique no microfone para tentar de novo.', 4500);
+  }
+  S.inCall = true;
+  applyMicTrack();
+  broadcastState();
+  callPeerIds().forEach(pushStreams);
+  showView('call');
+  renderCall();
+}
+
+function leaveCall(silent) {
+  if (!S.inCall) return;
+  for (const pid of [...sent.keys()]) pullStreams(pid);
+  for (const k of ['mic', 'cam', 'screen']) { S[k]?.getTracks().forEach(t => t.stop()); S[k] = null; }
+  meters.delete('me');
+  S.inCall = false; S.unread.call = 0;
+  for (const p of S.peers.values()) clearPeerMedia(p);
+  $('#grid').classList.remove('pin');
+  if (!silent) { broadcastState(); renderCall(); }
+}
+
+function applyMicTrack() { S.mic?.getAudioTracks().forEach(t => t.enabled = S.micOn && !S.deaf); }
+
+async function toggleMic() {
+  if (!S.inCall) return joinCall();
+  if (!S.mic) {
+    try { S.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch { return toast('Não consegui acessar o microfone. Verifique a permissão do navegador.'); }
+    S.micOn = true; watchLevel('me', S.mic); callPeerIds().forEach(pushStreams);
+  } else {
+    S.micOn = !S.micOn;
+    if (S.micOn && S.deaf) S.deaf = false, applyDeaf();
+  }
+  applyMicTrack(); broadcastState(); renderCall();
+}
+
+function toggleDeaf() {
+  S.deaf = !S.deaf;
+  applyDeaf(); applyMicTrack(); broadcastState(); renderCall();
+}
+function applyDeaf() {
+  $$('#audios audio').forEach(a => a.muted = S.deaf);
+}
+
+async function toggleCam() {
+  if (!S.inCall) await joinCall();
+  if (S.cam) return stopLocal('cam');
+  try { S.cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }); }
+  catch { return toast('Não consegui acessar a câmera.'); }
+  S.cam.getVideoTracks()[0].addEventListener('ended', () => stopLocal('cam'));
+  callPeerIds().forEach(pushStreams);
+  broadcastState(); renderCall();
+}
+
+async function toggleScreen() {
+  if (!S.inCall) await joinCall();
+  if (S.screen) return stopLocal('screen');
+  if (!navigator.mediaDevices?.getDisplayMedia) return toast('Seu navegador não permite compartilhar tela (celulares geralmente não deixam).', 4500);
+  try {
+    S.screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true, selfBrowserSurface: 'exclude', systemAudio: 'include' });
+  } catch { return; }
+  const vt = S.screen.getVideoTracks()[0];
+  if (vt) { try { vt.contentHint = 'detail'; } catch {} vt.addEventListener('ended', () => stopLocal('screen')); }
+  callPeerIds().forEach(pushStreams);
+  broadcastState(); renderCall();
+}
+
+function stopLocal(kind) {
+  const s = S[kind]; if (!s) return;
+  for (const pid of sent.keys()) pullStreams(pid, kind);
+  A.media.send({ kind, on: false, sid: s.id });
+  s.getTracks().forEach(t => t.stop());
+  S[kind] = null;
+  broadcastState(); renderCall();
+}
+
+function renderCall() {
+  $('#nocall').classList.toggle('hidden', S.inCall);
+  $('#grid').classList.toggle('hidden', !S.inCall);
+  $('#controls').classList.toggle('hidden', !S.inCall);
+  $('#callbar').classList.toggle('hidden', !S.inCall);
+  const st = myState();
+  $$('[data-act="mic"]').forEach(b => { b.innerHTML = icon(st.mic ? 'mic' : 'micOff'); b.classList.toggle('off', !st.mic && b.classList.contains('cbtn')); b.classList.toggle('bad', !st.mic && b.classList.contains('iconbtn')); b.title = st.mic ? 'Silenciar' : 'Ativar microfone'; });
+  $$('[data-act="deaf"]').forEach(b => { b.innerHTML = icon(S.deaf ? 'headOff' : 'head'); b.classList.toggle('off', S.deaf && b.classList.contains('cbtn')); b.classList.toggle('bad', S.deaf && b.classList.contains('iconbtn')); b.title = S.deaf ? 'Voltar a ouvir' : 'Ensurdecer'; });
+  $$('[data-act="cam"]').forEach(b => { b.innerHTML = icon(S.cam ? 'cam' : 'camOff'); b.classList.toggle('act', !!S.cam); b.title = S.cam ? 'Desligar câmera' : 'Ligar câmera'; });
+  $$('[data-act="screen"]').forEach(b => { b.innerHTML = icon('screen'); b.classList.toggle('act', !!S.screen); b.title = S.screen ? 'Parar transmissão' : 'Compartilhar tela, janela ou aba'; });
+  renderPeople();
+  if (!S.inCall) { $('#grid').innerHTML = ''; return; }
+
+  const parts = [{ uid: 'me', avid: S.selfId, name: S.name, cam: S.cam, screen: S.screen, mic: st.mic, me: true },
+    ...[...S.peers.values()].filter(p => p.inCall).map(p => ({ uid: p.id, avid: p.id, name: p.name || '…', cam: p.streams.cam, screen: p.streams.screen, mic: p.mic }))];
+  const want = [];
+  for (const p of parts) {
+    want.push({ key: 'u:' + p.uid, ...p, stream: p.cam, kind: 'cam', label: p.me ? `${p.name} (você)` : p.name });
+    if (p.screen) want.push({ key: 's:' + p.uid, ...p, stream: p.screen, kind: 'screen', label: `${p.name} — transmitindo` });
+  }
+  const grid = $('#grid');
+  const have = new Map($$('.tile', grid).map(t => [t.dataset.key, t]));
+  for (const [k, t] of have) if (!want.find(w => w.key === k)) { if (t.classList.contains('pinned')) grid.classList.remove('pin'); t.remove(); }
+  want.forEach((w, i) => {
+    let t = have.get(w.key);
+    if (!t) {
+      t = document.createElement('div'); t.className = 'tile'; t.dataset.key = w.key;
+      t.innerHTML = `<video autoplay playsinline></video><div class="tav"></div><div class="tl"><span class="mi"></span><span class="nm"></span></div><button class="fs" title="Tela cheia">${icon('max')}</button>`;
+      t.onclick = e => {
+        if (e.target.closest('.fs')) { const v = $('video', t); (t.classList.contains('hasvid') ? v : t).requestFullscreen?.().catch(() => {}); return; }
+        const on = !t.classList.contains('pinned');
+        $$('.tile', grid).forEach(x => x.classList.remove('pinned'));
+        t.classList.toggle('pinned', on); grid.classList.toggle('pin', on);
+      };
+    }
+    if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
+    t.dataset.speak = w.kind === 'cam' ? w.uid : '';
+    $('.tav', t).innerHTML = avatar(w.avid, w.name, 'big');
+    $('.nm', t).textContent = w.label;
+    $('.mi', t).innerHTML = w.kind === 'cam' && !w.mic ? icon('micOff') : '';
+    const v = $('video', t);
+    if (w.stream) {
+      if (v.srcObject !== w.stream) v.srcObject = w.stream;
+      v.muted = w.me || w.kind === 'cam' || S.deaf;   // som da tela compartilhada vem pelo vídeo
+      v.classList.toggle('mirror', !!w.me && w.kind === 'cam');
+      t.classList.add('hasvid'); v.play().catch(() => {});
+    } else { if (v.srcObject) v.srcObject = null; t.classList.remove('hasvid'); }
+  });
+  grid.dataset.n = want.length;
+}
+</script>
+</body>
+</html>
