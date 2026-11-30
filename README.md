@@ -13,7 +13,20 @@ Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de o
 - Criar servidor com nome; quem entra só digita o nome e cola o convite.
 - **#geral** (texto) e **Sala de call** (voz, câmera, tela/janela/aba) com chat próprio, que dá para usar sem entrar na call.
 - Fotos, GIFs, vídeos, áudios e arquivos até 25 MB; links; YouTube; menções com @ e @todos.
-- Seletor de microfone, câmera e saída de áudio; qualidade de vídeo Economia / Normal / Alta.
+- Seletor de microfone, câmera e saída de áudio.
+- Qualidade separada:
+  - **o que você envia** (câmera e tela, cada uma com Economia / Normal / Alta / Máxima ou "padrão da sala");
+  - **o que você recebe** (limite só para você: o navegador de quem envia manda mais leve só para você);
+  - **voz**, definida pelo dono para todos.
+- Compartilhar tela com escolha de som: o que o navegador oferecer, **sem nenhum som** (ex.: você está numa call do Discord) ou **tela inteira + som de uma guia só**; opção de não mandar o som da própria call (evita eco).
+- Preferências pessoais salvas no navegador e válidas em qualquer sala:
+  - dispositivos e qualidades;
+  - entrar mudo e som de menção;
+  - modo de compartilhar tela;
+  - privacidade, volumes, ignorados e menus ocultos.
+  
+  O dono pode salvar as regras como padrão para as próximas salas que criar.
+- Para transmitir vídeos (YouTube etc.), compartilhe a **Guia do Chrome** com "Compartilhar áudio da guia"; em janela ou tela inteira o vídeo pode sair em branco.
 - Funciona no celular; menus de canais e membros podem ser ocultados.
 - Quando o último sai, o servidor acaba. Nada fica guardado em servidor nenhum.
 
@@ -36,6 +49,22 @@ Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de o
 - **Contra injeção de código:** todo texto é exibido como texto; o navegador recebe uma política de segurança (CSP) que só deixa rodar o script do próprio app; arquivos `.html`, `.svg`, `.exe` e afins nunca abrem, só baixam, e mostram o aviso "pode conter vírus".
 - **Contra enxurrada:** quem manda pacotes demais é desconectado; arquivos só são aceitos se você pediu e se o conteúdo bate com o hash.
 - **Privacidade:** a localização (EXIF/GPS) é removida das fotos; imagens de sites externos só carregam com um clique; links pedem confirmação e mostram o domínio real (para pegar endereços imitando outros sites).
+
+- **Ordem não importa:** banir/desbanir, promover/rebaixar e bloquear/liberar sempre seguem a ação mais recente, mesmo que cheguem fora de ordem.
+- **Contra abuso de rede:** quem inunda a sala é desconectado e fica bloqueado por 10 minutos; máximo de 25 pessoas conectadas; clientes de outra versão do protocolo são recusados com aviso.
+- **Arquivos disfarçados:** o começo do arquivo é conferido; uma "foto" que na verdade é outra coisa vira download com aviso.
+- **Links disfarçados** como `https://banco.com@site-falso.com` mostram o site verdadeiro em vermelho, mesmo com a confirmação de links desligada.
+- **Nomes:** letras estilizadas são normalizadas; nomes como "Admin", "Moderador" e "Dono" aparecem com "(membro)" para quem não tem o cargo de verdade.
+
+## Opcional: biblioteca dentro do próprio repositório (mais seguro)
+Por padrão o app baixa a biblioteca de conexão (Trystero 0.21, versão fixa) do esm.sh ou do jsDelivr. Para não depender deles:
+1. Instale o [Node.js](https://nodejs.org).
+2. Numa pasta qualquer, rode: `npm install trystero@0.21 esbuild`
+3. Crie um arquivo `entrada.js` com uma linha: `export * from 'trystero/nostr'`
+4. Rode: `npx esbuild entrada.js --bundle --format=esm --minify --outfile=trystero.js`
+5. Suba o `trystero.js` gerado na mesma pasta do `index.html` no repositório.
+
+O app usa a cópia local automaticamente quando ela existe.
 
 ## Limites (honestos)
 - Numa conexão direta, **quem está na sala consegue ver seu IP**. Use VPN se isso importar. Quem tem o convite consegue entrar até a sala ser trancada, então não poste o link em lugar público.
