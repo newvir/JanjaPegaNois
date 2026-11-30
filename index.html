@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-BgPMGN8NcsT7c+/kK00D00puD8js1u8ubTqrK7bfNEQ=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-vdais7dI5oLsTRAVG84X/90PE94jUvyDjMIqbvMOLcU=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -169,7 +169,15 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main
 .tile .fs{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;opacity:0;transition:.15s;color:#fff}
 .tile:hover .fs{opacity:1}
 .tile .fs svg.i{width:16px;height:16px}
-.controls{flex:none;display:flex;justify-content:center;gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap}
+.tile:fullscreen{max-height:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;outline:none;background:#000;cursor:default}
+.tile:fullscreen .fs{opacity:1}
+.tile:-webkit-full-screen{max-height:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;background:#000}
+.selfshare{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px;max-width:360px}
+.selfshare b{color:var(--head)}
+.selfshare span{color:var(--mut);font-size:13px}
+.tile .hideprev{position:absolute;right:46px;bottom:8px;opacity:0;transition:.15s}
+.tile:hover .hideprev{opacity:1}
+.controls{flex:none;display:flex;justify-content:center;gap:8px;padding:14px 14px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap}
 .cbtn{width:52px;height:52px;border-radius:50%;background:#2b2d31;display:grid;place-items:center;color:#fff;transition:.15s}
 .cbtn:hover{background:#3b3d44}
 .cbtn.off{background:#fff;color:#111}
@@ -1942,6 +1950,8 @@ async function toggleScreen() {
     catch (e) { if (e.name === 'NotAllowedError' || e.name === 'AbortError') throw e; S.screen = await navigator.mediaDevices.getDisplayMedia({ video }); }
   } catch { S.screen = null; return; }
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
+  const surf = vt?.getSettings?.().displaySurface;
+  S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
   if (vt) { try { vt.contentHint = 'detail'; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
@@ -1986,23 +1996,39 @@ function drawCall() {
     if (!t) {
       t = document.createElement('div'); t.className = 'tile'; t.dataset.key = w.key;
       t.innerHTML = `<video autoplay playsinline></video><div class="tav"></div><div class="tl"><span class="mi"></span><span class="nm"></span></div><button class="fs" title="Tela cheia">${icon('max')}</button>`;
+      const fsToggle = () => document.fullscreenElement === t ? document.exitFullscreen?.() : (t.requestFullscreen || t.webkitRequestFullscreen)?.call(t)?.catch?.(() => {});
+      t.ondblclick = e => { e.preventDefault(); clearTimeout(t._ct); fsToggle(); };
       t.onclick = e => {
-        if (e.target.closest('.fs')) { const v = $('video', t); (t.classList.contains('hasvid') ? v : t).requestFullscreen?.().catch(() => {}); return; }
-        const on = !t.classList.contains('pinned');
-        $$('.tile', grid).forEach(x => x.classList.remove('pinned'));
-        t.classList.toggle('pinned', on); grid.classList.toggle('pin', on);
-        renderCall();
+        if (e.target.closest('[data-prev]')) { S.scrPrev = !S.scrPrev; renderCall(); return; }
+        if (e.target.closest('.fs')) { fsToggle(); return; }
+        if (document.fullscreenElement === t || e.detail > 1) return;
+        clearTimeout(t._ct);
+        t._ct = setTimeout(() => {   // espera para ver se é duplo clique (tela cheia) antes de fixar
+          const on = !t.classList.contains('pinned');
+          $$('.tile', grid).forEach(x => x.classList.remove('pinned'));
+          t.classList.toggle('pinned', on); grid.classList.toggle('pin', on);
+          renderCall();
+        }, 260);
       };
     }
     if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
-    t.dataset.speak = w.kind === 'cam' ? w.uid : '';
-    const tav = $('.tav', t); if (tav.dataset.n !== w.name) { tav.innerHTML = avatar(w.avid, w.name, 'big'); tav.dataset.n = w.name; }
-    $('.nm', t).textContent = w.label;
-    $('.mi', t).innerHTML = w.kind === 'cam' && !w.mic ? icon('micOff') : '';
+    const selfShare = w.me && w.kind === 'screen' && !S.scrPrev;
+    const tavKey = selfShare ? '#self' : w.name;
+    const tav = $('.tav', t);
+    if (tav.dataset.n !== tavKey) {
+      tav.innerHTML = selfShare ? `<div class="selfshare"><b>Você está transmitindo sua tela</b><span>A prévia fica desligada para não virar um espelho infinito (e gastar menos processador).</span><button class="btn sm" data-prev>Mostrar prévia</button></div>` : avatar(w.avid, w.name, 'big');
+      tav.dataset.n = tavKey;
+    }
+    if (w.me && w.kind === 'screen' && S.scrPrev && !t.querySelector('.hideprev')) t.insertAdjacentHTML('beforeend', '<button class="btn sm hideprev" data-prev>Esconder prévia</button>');
+    if (!(w.me && w.kind === 'screen' && S.scrPrev)) t.querySelector('.hideprev')?.remove();
+    const nm = $('.nm', t); if (nm.textContent !== w.label) nm.textContent = w.label;   // só mexe no que mudou (não quebra duplo clique)
+    const mi = $('.mi', t), mh = w.kind === 'cam' && !w.mic ? 'off' : '';
+    if (mi.dataset.h !== mh) { mi.innerHTML = mh ? icon('micOff') : ''; mi.dataset.h = mh; }
+    const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
     const keepsAudio = w.kind === 'screen' && !w.me && w.stream?.getAudioTracks().length;
-    const hidden = (grid.classList.contains('pin') && !t.classList.contains('pinned')) || (document.hidden && !keepsAudio);
-    if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.add('hasvid'); }
+    const hidden = selfShare || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || (document.hidden && !keepsAudio);
+    if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.toggle('hasvid', !selfShare); }
     else if (w.stream) {
       if (v.srcObject !== w.stream) { v.srcObject = w.stream; applySink(v); }
       v.muted = w.me || w.kind === 'cam' || S.deaf;
