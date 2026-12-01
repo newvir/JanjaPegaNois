@@ -52,6 +52,16 @@ Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de o
 - Funciona no celular; menus de canais e membros podem ser ocultados.
 - Quando o último sai, o servidor acaba. Nada fica guardado em servidor nenhum.
 
+## Perfil, coleção, amigos e grupos
+
+- **Perfil:** foto, banner (GIF animado pode), bio, tag ao lado do nome, cor e fonte do nome. Vale em todos os servidores e grupos.
+- **Coleção pessoal** (até 25 de cada): emojis próprios (`:nome:` no chat), figurinhas e efeitos sonoros (até 7 s) para tocar na call. Clique num emoji ou figurinha de outra pessoa para salvar na sua coleção.
+- **Amigos:** pelo código de amigo (tela inicial) ou pelo menu de alguém no servidor. Cada pessoa tem uma "caixa de entrada" P2P assinada; pedidos e convites que não chegam ficam guardados e são reenviados quando a outra pessoa abre o app (por até 14 dias).
+- **Grupos privados** (até 10 pessoas): continuam salvos depois que todo mundo sai. Só os membros entram (lista assinada pelo dono). Texto, call, câmera e tela iguais aos do servidor. As mensagens somem quando todos saem; fica só o grupo.
+- **Levar para outro navegador:** Exportar / importar, por arquivo completo ou código de texto (sem imagens e sons), cifrado com senha (PBKDF2 + AES-GCM). Leva a identidade, então quem tiver o backup **e** a senha vira você.
+
+Tudo isso fica no armazenamento do navegador. Se limpar os dados do site, perde, a não ser que tenha exportado.
+
 ## Segurança
 - **Identidade por chave:** cada navegador gera uma chave criptográfica (a parte secreta não pode ser copiada nem por script). A etiqueta `#abcd` ao lado do nome vem dela, então ninguém consegue se passar por outra pessoa, mesmo usando o mesmo nome.
 - **Tudo assinado:** cada mensagem é um bloco assinado que aponta para o anterior. Mensagem adulterada ou com assinatura falsa é recusada por todos.
