@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ud1wFe7OPs/BiHqh/35S7U9DD7p1K3Q2pqs5Pp/3Wvg=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U+x6wgJ5VCKMoajx92EMaDWk1faCAeG4S/aWysZvPuo=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -152,11 +152,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main
 /* ---------- call ---------- */
 .callbody{flex:1;min-height:0;display:flex}
 .stage{flex:1;min-width:0;display:flex;flex-direction:column;background:#000}
-.grid{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-content:center}
-.grid[data-n="1"]{grid-template-columns:1fr}
-.grid.pin{grid-template-columns:1fr}
+.grid{flex:1;min-height:0;overflow:hidden;padding:12px;display:grid;gap:8px;justify-content:center;align-content:center}
 .grid.pin .tile:not(.pinned){display:none}
-.tile{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);background:var(--side);border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;outline:3px solid transparent;transition:outline-color .1s;margin:auto;width:100%}
+.tile{position:relative;width:320px;height:180px;background:var(--side);border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .1s;min-width:0;min-height:0}
 .tile.speaking{outline-color:var(--green)}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
 .tile.hasvid video{display:block}
@@ -169,9 +167,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main
 .tile .fs{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;opacity:0;transition:.15s;color:#fff}
 .tile:hover .fs{opacity:1}
 .tile .fs svg.i{width:16px;height:16px}
-.tile:fullscreen{max-height:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;outline:none;background:#000;cursor:default}
+.tile:fullscreen{width:100vw!important;height:100vh!important;border-radius:0;outline:none;background:#000;cursor:default}
 .tile:fullscreen .fs{opacity:1}
-.tile:-webkit-full-screen{max-height:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;background:#000}
+.tile:-webkit-full-screen{width:100vw!important;height:100vh!important;border-radius:0;background:#000}
 .selfshare{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px;max-width:360px}
 .selfshare b{color:var(--head)}
 .selfshare span{color:var(--mut);font-size:13px}
@@ -301,9 +299,8 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
   .composer textarea,.card input,.settings select,.invite input{font-size:16px}  /* evita zoom automático no iPhone */
   .typing{padding:0 12px}
   .att img,.emb img{max-height:300px}
-  .grid{padding:6px;gap:6px;grid-template-columns:1fr;align-content:center}
+  .grid{padding:6px;gap:6px}
   #toast{top:calc(56px + env(safe-area-inset-top));bottom:auto}
-  .grid[data-n="2"] .tile{max-height:calc((100dvh - 200px) / 2)}
   .tile{border-radius:8px}
   .tile .av.big{width:64px;height:64px;font-size:26px}
   .controls{gap:8px;padding:10px 6px max(10px,env(safe-area-inset-bottom))}
@@ -2010,7 +2007,8 @@ function saveQ() { store.set('jpn:qcam', S.q.cam); store.set('jpn:qscr', S.q.scr
 function applyQuality() {
   const cq = CAMQ[myCamQ()], sq = SCRQ[myScrQ()];
   S.cam?.getVideoTracks()[0]?.applyConstraints({ width: { ideal: Math.round(cq.h * 16 / 9) }, height: { ideal: cq.h }, frameRate: { ideal: cq.fps, max: cq.fps } }).catch(() => {});
-  S.screen?.getVideoTracks()[0]?.applyConstraints({ height: { max: sq.h }, frameRate: { max: sq.fps } }).catch(() => {});
+  const st = S.screen?.getVideoTracks()[0], sf = st?.contentHint === 'motion' ? Math.max(30, sq.fps) : sq.fps;
+  st?.applyConstraints({ height: { max: sq.h }, frameRate: { max: sf } }).catch(() => {});
   sendPrefs(true);
   tuneAll();
 }
@@ -2027,7 +2025,7 @@ function tunePeer(pid) {
     let kbps, h, fps, active = true, kind;
     if (t === micT) kbps = VOICEQ[cfgNow().voiceQ].kbps;
     else if (t === camT) { const q = CAMQ[capLvl(myCamQ(), p.rcam, myCap)]; kbps = q.kbps; h = q.h; fps = q.fps; active = p.wc !== false; kind = 'cam'; }
-    else if (t === scrT) { const q = SCRQ[capLvl(myScrQ(), p.rscr, myCap)]; kbps = q.kbps; h = q.h; fps = q.fps; active = p.ws !== false; kind = 'scr'; }
+    else if (t === scrT) { const q = SCRQ[capLvl(myScrQ(), p.rscr, myCap)], mot = t.contentHint === 'motion'; kbps = mot ? Math.round(q.kbps * 1.5) : q.kbps; h = q.h; fps = mot ? Math.max(30, q.fps) : q.fps; active = p.ws !== false; kind = 'scr'; }
     else continue;
     try {
       const prm = snd.getParameters(); if (!prm.encodings?.length) prm.encodings = [{}];
@@ -2113,7 +2111,8 @@ async function toggleScreen() {
   if (!mayVideo()) return toast(S.muted.has(S.uid) ? 'Seu vídeo está bloqueado por um moderador.' : 'Compartilhar tela está desativado para membros nesta sala.');
   if (!navigator.mediaDevices?.getDisplayMedia) return toast('Seu navegador não permite compartilhar tela (celulares geralmente não deixam).', 4500);
   const mode = await pickScreenMode(); if (!mode) return;
-  const md = navigator.mediaDevices, q = SCRQ[myScrQ()], video = { height: { max: q.h }, frameRate: { ideal: q.fps, max: q.fps } };
+  const md = navigator.mediaDevices, q = SCRQ[myScrQ()], sfps = P.scrHint === 'motion' ? Math.max(30, q.fps) : q.fps;
+  const video = { height: { max: q.h }, frameRate: { ideal: sfps, max: sfps } };
   const aud = { suppressLocalAudioPlayback: P.noSelfAudio, echoCancellation: false, noiseSuppression: false, autoGainControl: false };   // som de transmissão: sem filtros de voz
   const extra = { selfBrowserSurface: 'exclude', surfaceSwitching: 'include' };
   try {
@@ -2134,7 +2133,7 @@ async function toggleScreen() {
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
   const surf = vt?.getSettings?.().displaySurface;
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
-  if (surf === 'window' || surf === 'monitor') toast('Dica: para transmitir vídeo (YouTube etc.), escolha "Guia do Chrome" e marque "Compartilhar áudio da guia". Em janela ou tela inteira o vídeo pode aparecer em branco.', 9000);
+  if (surf === 'window' || surf === 'monitor') toast('Dica: para vídeos e jogos no navegador, compartilhe a "Guia" (com "Compartilhar áudio da guia") e use conteúdo "Movimento fluido". Em janela ou tela inteira o vídeo pode sair em branco ou piscando.', 9000);
   if (vt) { try { vt.contentHint = P.scrHint === 'auto' ? (surf === 'browser' ? 'motion' : 'detail') : P.scrHint; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
@@ -2158,7 +2157,7 @@ function pickScreenMode() {
       <label style="display:block;margin-top:14px">Conteúdo<select id="scrHint" style="display:block;width:100%;margin-top:5px;padding:8px;border-radius:6px;border:0;background:var(--rail);color:var(--txt)">
         <option value="auto" ${P.scrHint === 'auto' ? 'selected' : ''}>Automático (guia = movimento, tela/janela = texto)</option>
         <option value="detail" ${P.scrHint === 'detail' ? 'selected' : ''}>Texto nítido — código, documentos, slides</option>
-        <option value="motion" ${P.scrHint === 'motion' ? 'selected' : ''}>Movimento fluido — vídeos e jogos</option></select></label>
+        <option value="motion" ${P.scrHint === 'motion' ? 'selected' : ''}>Movimento fluido — vídeos e jogos (sempre 30 qps)</option></select></label>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="scrNoSelf" ${P.noSelfAudio ? 'checked' : ''}> Não mandar o som desta call junto (evita eco)</label>
       <small class="hint">Aplicativos (Discord, Spotify…) não dá para separar individualmente pelo navegador; use "Sem nenhum som" ou "som de uma guia só". A escolha fica salva.</small>
       <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Escolher o que compartilhar</button></div></div>`,
@@ -2181,6 +2180,32 @@ function stopLocal(kind) {
   S[kind] = null;
   broadcastState(); renderCall();
 }
+
+// ---- grade da call: calcula colunas e tamanho para os quadros ficarem o maior possível, sem sobrepor nem cortar ----
+function layoutGrid() {
+  const g = $('#grid'); if (!g || g.classList.contains('hidden')) return;
+  const tiles = $$('.tile', g).filter(t => !(g.classList.contains('pin') && !t.classList.contains('pinned')));
+  const n = tiles.length; if (!n) return;
+  const cs = getComputedStyle(g), gap = parseFloat(cs.columnGap) || 8;
+  const W = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (W <= 0 || H <= 0) return;
+  let best = { w: 0, c: 1 };
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c);
+    const w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) * 16 / 9);
+    if (w > best.w) best = { w, c };
+  }
+  const w = Math.max(80, Math.floor(best.w)), hh = Math.floor(w * 9 / 16);
+  const key = `${best.c}|${w}`;
+  if (g.dataset.lay !== key) { g.dataset.lay = key; g.style.gridTemplateColumns = `repeat(${best.c}, ${w}px)`; g.style.gridAutoRows = hh + 'px'; }
+  for (const t of tiles) if (t.style.width !== w + 'px') { t.style.width = w + 'px'; t.style.height = hh + 'px'; }
+}
+let layQueued = false;
+const relayout = () => { if (layQueued) return; layQueued = true; requestAnimationFrame(() => { layQueued = false; layoutGrid(); }); };
+if (typeof ResizeObserver === 'function') new ResizeObserver(relayout).observe($('#grid'));
+addEventListener('resize', relayout);
+addEventListener('orientationchange', relayout);
 
 let callQueued = false;
 function renderCall() { if (callQueued) return; callQueued = true; requestAnimationFrame(() => { callQueued = false; drawCall(); }); }
@@ -2254,6 +2279,7 @@ function drawCall() {
     } else { if (v.srcObject) v.srcObject = null; t.classList.remove('hasvid'); }
   });
   grid.dataset.n = want.length;
+  layoutGrid();
   sendPrefs();
 }
 </script>
