@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zq9HShQ8dAAz6+CXel687DRLlvTlKkx/rSoz+HKArDc=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QXWrs2HEoqdoCYFb8CUvTMGOOFPHjUrzKcSPm2wEoiM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -290,6 +290,11 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .avtrack:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 html.mob .avthumb{width:18px;height:18px}
 .tile .hideprev{right:84px!important}
+.tile .mysnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#cfe;border-radius:6px;padding:4px 8px;font-size:12px}
+.tile .mysnd svg.i{width:14px;height:14px;color:var(--green)}
+.tile .mysnd.off{color:#ddd}.tile .mysnd.off svg.i{color:#ff8a8a}
+.diag{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--rail);font-size:13px;color:var(--txt)}
+#audioWake{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;width:auto!important;box-shadow:0 8px 24px #0009}
 .tile .nosnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#ddd;border-radius:6px;padding:4px 8px;font-size:12px}
 .tile .nosnd svg.i{width:14px;height:14px;color:#ff8a8a}
 .tile .vh{position:absolute;right:8px;top:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
@@ -587,6 +592,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
+const BUILD = '0112-1823';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -1018,7 +1024,7 @@ function on(act, needOk, fn) {
   });
 }
 const myState = () => ({ inCall: S.inCall, mic: S.inCall && !!S.mic && S.micOn && !S.deaf, cam: !!S.cam, screen: !!S.screen, deaf: S.deaf });
-async function hello() { const ts = Date.now(); return { v: PROTO, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState() }; }
+async function hello() { const ts = Date.now(); return { v: PROTO, b: BUILD, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState() }; }
 function applyState(p, st) {
   if (!st || typeof st !== 'object') return;
   const wasCall = p.inCall;
@@ -1086,6 +1092,8 @@ async function boot() {
     p.verifying = false;
     if (!ok) return blockPid(pid);          // identidade falsa
     p.pk = h.pk; p.uid = await uidOf(h.pk); p.name = safeName(h.name);
+    p.build = typeof h.b === 'string' ? h.b.slice(0, 24) : '?';
+    if (p.build !== BUILD) toast(`${p.name} está com outra versão do app (${p.build} ≠ a sua ${BUILD}). ${p.build > BUILD ? 'A SUA está desatualizada: recarregue com Ctrl+F5.' : 'Peça para recarregar com Ctrl+F5.'}`, 10000);
     applyState(p, h.st);
     decide(p);
   });
@@ -1198,7 +1206,16 @@ const netLabel = n => !n?.q ? '' : n.q === 'local' ? 'mesmo navegador' : `${n.q 
 const netBars = n => !n?.q || n.q === 'local' ? '' : `<span class="nq ${n.q}" title="Conexão ${esc(netLabel(n))}"><i></i><i></i><i></i></span>`;
 // avisos claros quando cai a internet ou a sala fica sem ninguém
 let netState = '', hadPeers = false, lostAt = 0;
+function audioWatch() {   // navegador deixou o áudio da página parado? mostra um botão para ativar
+  const need = S.inCall && audioCtx && audioCtx.state !== 'running' && (boosts.size > 0);
+  let b = $('#audioWake');
+  if (need && !b) {
+    document.body.insertAdjacentHTML('beforeend', '<button id="audioWake" class="btn primary">🔊 Clique para ativar o som da call</button>');
+    b = $('#audioWake'); b.onclick = () => { audioCtx.resume().then(() => { b.remove(); applyAllAudio(); }).catch(() => {}); };
+  } else if (!need && b) b.remove();
+}
 function netWatch() {
+  audioWatch();
   const n = okPeers().length;
   if (n) { hadPeers = true; lostAt = 0; } else if (hadPeers && !lostAt) lostAt = Date.now();
   const st = !navigator.onLine ? 'offline' : hadPeers && !n && Date.now() - lostAt > 4000 ? 'alone' : '';
@@ -1991,6 +2008,7 @@ function memberMenu(pid) {
     ${volRow('v', p.uid, 'Voz')}
     ${volRow('s', p.uid, 'Som da transmissão de tela')}
     <button class="btn sm" data-a="volreset" style="width:auto">Voltar ao padrão (seguir o geral)</button>
+    ${p.screen ? `<div class="diag" id="sndDiag">Verificando o som da transmissão…</div>` : ''}
     ${p.cam ? `<button class="btn" data-a="hidecam">${S.hideV.has('cam:' + p.uid) ? 'Mostrar a câmera' : 'Ocultar a câmera (só para mim)'}</button>` : ''}
     ${p.screen ? `<button class="btn" data-a="hidescr">${S.hideV.has('scr:' + p.uid) ? 'Mostrar a transmissão' : 'Ocultar a transmissão (só para mim)'}</button>` : ''}
     <button class="btn" data-a="ignore">${ign ? 'Parar de ignorar' : 'Ignorar (esconde mensagens, voz e vídeo só para você)'}</button>
@@ -2011,6 +2029,36 @@ function memberMenu(pid) {
       else { closeModal(); await modAct(a, p.uid, p.name); }
     });
   wireVolRows(() => applyAudio(p));
+  if (p.screen) diagSound(p);
+}
+// diagnóstico ao vivo do som da transmissão de uma pessoa
+async function diagSound(p) {
+  const out = $('#sndDiag'); if (!out) return;
+  const v = $(`#grid [data-key="s:${p.id}"] video`), st = p.streams.screen;
+  const tracks = st?.getAudioTracks() || [];
+  const msgs = [];
+  if (!S.inCall) { out.innerHTML = 'Entre na call para ouvir a transmissão.'; return; }
+  if (!st) { out.innerHTML = 'Ainda não recebi a imagem desta transmissão.'; return; }
+  if (!tracks.length) { out.innerHTML = '<b class="bad">Sem som:</b> a pessoa transmite a tela inteira ou uma janela. Peça para ela clicar em "Adicionar o som de uma guia" ou compartilhar uma guia.'; return; }
+  const tr = tracks[0];
+  if (tr.readyState !== 'live') msgs.push('a faixa de som terminou');
+  if (tr.muted) msgs.push('a faixa de som está vindo vazia (a pessoa pode ter pausado o vídeo ou desmarcado o áudio da guia)');
+  if (audioCtx?.state !== 'running') msgs.push(`o áudio da sua página está "${audioCtx?.state || 'desligado'}" — clique em "Ativar o som"`);
+  if (sGain(p.uid) <= 0) msgs.push('você deixou esta transmissão no mudo');
+  if (S.deaf) msgs.push('você está ensurdecido (fone cortado)');
+  if (!v?.srcObject) msgs.push('o quadro da transmissão não está tocando');
+  let lvl = -1;
+  try {
+    ensureAudio();
+    const src = audioCtx.createMediaStreamSource(st), an = audioCtx.createAnalyser(); an.fftSize = 256; src.connect(an);
+    const d = new Uint8Array(an.fftSize); let peak = 0;
+    for (let i = 0; i < 10; i++) { await sleep(100); an.getByteTimeDomainData(d); for (const x of d) peak = Math.max(peak, Math.abs(x - 128)); }
+    src.disconnect(); lvl = Math.round(peak / 128 * 100);
+  } catch {}
+  if (!$('#sndDiag')) return;
+  out.innerHTML = `<b>Som da transmissão:</b> ${lvl > 2 ? `<span style="color:var(--green)">chegando (nível ${lvl}%)</span>` : lvl === -1 ? 'não consegui medir' : '<b class="bad">chegando em silêncio</b> (nenhum som no momento)'}
+    · volume ${Math.round(sGain(p.uid) * 100)}% · áudio da página: ${audioCtx?.state || '—'} · versão dela: ${esc(p.build || '?')} (sua: ${BUILD})
+    ${msgs.length ? '<br><b class="bad">Problema:</b> ' + msgs.map(esc).join('; ') : ''}`;
 }
 // linha de volume: botão de mudo + barra 0–200%
 function volRow(kind, uid, label) {
@@ -2431,6 +2479,7 @@ async function openSettings() {
     ${ck('exif', 'Remover localização (EXIF) das fotos que eu enviar', P.exif)}
     ${ck('confirmLinks', 'Confirmar antes de abrir links (mostra o site de verdade)', P.confirmLinks)}
     ${ck('extImg', 'Carregar imagens de links externos automaticamente (o site de origem vê seu IP)', P.extImg)}
+    <small class="hint">Versão do app: <b>${BUILD}</b> (todos da call devem estar na mesma; para atualizar: Ctrl+F5).</small><br>
     <small class="hint">Tudo nesta tela fica salvo neste navegador e vale para qualquer sala que você entrar (aba anônima não guarda).</small><br>
     <small class="hint">Sua identidade nesta máquina: <b>${tagOf(S.uid)}</b>. Em chamadas diretas os participantes conseguem ver seu IP; use VPN se isso for um problema.</small>
     <div class="row"><button class="btn primary" style="width:auto;margin:0" data-close>Pronto</button></div></div>`,
@@ -2615,24 +2664,31 @@ function noSoundPrompt(cut, surf) {
   modal(`<div class="box"><h3>Sua transmissão está sem som</h3>
     <p>Você compartilhou ${surf === 'window' ? 'uma <b>janela</b>' : 'a <b>tela inteira</b>'}. ${cut ? 'O som do computador foi cortado' : 'Esse tipo de compartilhamento vai sem som'} para as vozes da call nunca irem junto.</p>
     <p>Para quem está assistindo ouvir o vídeo (Instagram, YouTube…), adicione o som da <b>guia</b> dele: clique abaixo, escolha a guia e marque <b>"Compartilhar áudio da guia"</b>. A imagem continua a mesma.</p>
-    <div class="row"><button class="btn" data-close>Continuar sem som</button><button class="btn primary" style="width:auto;margin:0" data-tab>Adicionar o som de uma guia</button></div></div>`,
+    <p><b>É um programa (Discord, jogo, player)?</b> O navegador nunca pega o som de uma janela de programa. Dá para mandar o <b>som do PC inteiro</b> (só no Windows): clique em "Som do PC", escolha <b>Tela inteira</b> e marque <b>"Compartilhar áudio do sistema"</b>. A imagem continua a da janela. ${sysSelfOk() ? 'As vozes desta call são retiradas automaticamente.' : '<b class="bad">Seu navegador não consegue retirar as vozes desta call desse som: elas iriam junto.</b> Atualize o navegador ou abra o programa pela versão web numa guia.'} Outros sons do PC (inclusive o próprio Discord) vão junto.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" data-close>Continuar sem som</button><button class="btn" style="width:auto;margin:0" data-sys>Som do PC</button><button class="btn primary" style="width:auto;margin:0" data-tab>Adicionar o som de uma guia</button></div></div>`,
     e => {
+      if (e.target.closest('[data-sys]')) {
+        const pr = md.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false, restrictOwnAudio: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'include' });
+        closeModal(); attachTabAudio(pr, true); return;
+      }
       if (!e.target.closest('[data-tab]')) return;
       const pr = md.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false, restrictOwnAudio: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'exclude' });   // chamado no clique (regra do navegador)
       closeModal(); attachTabAudio(pr);
     });
 }
-async function attachTabAudio(pr) {
+function sysSelfOk() { try { return !!navigator.mediaDevices.getSupportedConstraints().restrictOwnAudio; } catch { return false; } }
+async function attachTabAudio(pr, sys) {
   let a; try { a = await pr; } catch { return; }
   const at = a.getAudioTracks(), surf = a.getVideoTracks()[0]?.getSettings?.().displaySurface;
   a.getVideoTracks().forEach(t => t.stop());
-  if (!at.length || (surf !== 'browser' && !P.allowSysAudio)) { at.forEach(t => t.stop()); return toast('Veio sem som de guia. Escolha uma GUIA (não a tela nem a janela) e marque "Compartilhar áudio da guia".', 8000); }
+  if (!at.length) return toast(sys ? 'Veio sem som. Escolha "Tela inteira" e marque "Compartilhar áudio do sistema" (só existe no Windows).' : 'Veio sem som de guia. Escolha uma GUIA (não a tela nem a janela) e marque "Compartilhar áudio da guia".', 8000);
+  if (surf !== 'browser' && !sys && !P.allowSysAudio) { at.forEach(t => t.stop()); return toast('Veio sem som de guia. Escolha uma GUIA (não a tela nem a janela) e marque "Compartilhar áudio da guia".', 8000); }
   if (!S.screen) { at.forEach(t => t.stop()); return; }
   S.screen.getAudioTracks().forEach(t => t.stop());
   S.screen = new MediaStream([...S.screen.getVideoTracks(), ...at]);   // mesma imagem + som da guia
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
-  toast('Som da guia adicionado à transmissão.');
+  toast(sys ? 'Som do PC adicionado à transmissão.' : 'Som da guia adicionado à transmissão.');
 }
 function askTabAudio(md, aud) {   // 2ª escolha precisa de um clique novo (regra do navegador)
   return new Promise(res => {
@@ -2832,6 +2888,10 @@ function drawCall() {
     const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
     const hidden = selfShare || (!keepsAudio && (userHid || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
+    const myScr = w.me && w.kind === 'screen' && !!w.stream, mySnd = myScr && w.stream.getAudioTracks().length > 0;
+    let ms = $('.mysnd', t);
+    if (myScr) { if (!ms) { t.insertAdjacentHTML('beforeend', '<span class="mysnd"></span>'); ms = $('.mysnd', t); } const txt = mySnd ? 'com som' : 'sem som'; if (ms.dataset.t !== txt) { ms.innerHTML = icon(mySnd ? 'vol' : 'volX') + `<span>${txt}</span>`; ms.dataset.t = txt; ms.classList.toggle('off', !mySnd); } }
+    else ms?.remove();
     const ns = $('.nosnd', t), wantNs = w.kind === 'screen' && !w.me && !!w.stream && !keepsAudio && !userHid;
     if (wantNs && !ns) t.insertAdjacentHTML('beforeend', `<button class="nosnd" title="Quem transmite compartilhou a tela inteira ou uma janela, que vão sem som para as vozes da call não irem junto. Peça para compartilhar uma guia ou usar 'Adicionar o som de uma guia'.">${icon('volX')}<span>sem som</span></button>`);
     else if (!wantNs) ns?.remove();
