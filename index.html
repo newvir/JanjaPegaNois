@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QXWrs2HEoqdoCYFb8CUvTMGOOFPHjUrzKcSPm2wEoiM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pX/1xZlXP94JI9haJxLlbxyQUxoJXfV3SBCEOCosjNw=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -23,7 +23,7 @@ svg.i{width:20px;height:20px;flex:none}
 a{color:var(--link)}
 
 /* ---------- login ---------- */
-#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;
+#login{position:fixed;inset:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-content:center;align-items:flex-start;padding:16px;overflow:auto;
   background:radial-gradient(1200px 600px at 50% 110%,#5a2a10 0%,#2a1a14 35%,#17181b 70%)}
 .card{width:100%;max-width:420px;background:var(--side);border-radius:14px;padding:28px;box-shadow:0 20px 60px #0008}
 .card .logo{font-size:44px;text-align:center;filter:drop-shadow(0 0 18px #ff7a2f88)}
@@ -290,6 +290,48 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .avtrack:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 html.mob .avthumb{width:18px;height:18px}
 .tile .hideprev{right:84px!important}
+/* perfil, coleção, amigos, grupos */
+.av{overflow:hidden}.av.img{background:#0000!important}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.unm{font-weight:inherit}
+.utag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#ffffff14;color:var(--txt);font-size:11px;font-weight:600;vertical-align:1px;font-family:inherit}
+.pcard{position:relative;margin:-4px -4px 12px;border-radius:10px;overflow:hidden;background:var(--rail)}
+.pcard .pbn{height:96px;position:relative}.pcard .pbn img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .av.big{width:76px;height:76px;font-size:30px;position:absolute;left:14px;top:56px;border:5px solid var(--rail);box-sizing:content-box}
+.pcard .pinfo{padding:44px 14px 12px}
+.pcard .pname{font-size:19px;font-weight:700;color:var(--head);word-break:break-word}
+.pcard .pbio{margin-top:8px;font-size:14px;color:var(--txt);white-space:normal;word-break:break-word;line-height:1.4}
+.card.home{max-width:420px;max-height:calc(100vh - 32px);overflow:auto}
+.home h4{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;color:var(--head);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.hprof,.hrow{display:flex;align-items:center;gap:10px}.hprof .nm,.hrow .nm{flex:1;min-width:0}.hprof .nm small,.hrow .nm small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow{padding:6px 4px;border-radius:8px}.hrow:hover{background:#ffffff08}.hrow.off{opacity:.6}.hrow .btn{width:auto;margin:0}.hrow .on{color:var(--green)}
+.hlist{display:flex;flex-direction:column;gap:2px}
+.hbtns{margin-top:10px;display:flex;flex-direction:column;gap:6px}.hbtns .btn{width:100%;margin:0}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.row2 input{flex:1;min-width:120px;padding:9px 10px;border-radius:6px;border:0;background:var(--rail);color:var(--txt);margin:0}.row2 .btn{width:auto;margin:0}
+.fcode{user-select:all;font-family:Consolas,monospace;color:var(--head)}
+.fchecks{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;margin:6px 0}
+.box.prof textarea,.box.prof input:not([type=color]),.box.prof select{display:block;width:100%;margin-top:6px;padding:9px 10px;border-radius:6px;border:0;background:var(--rail);color:var(--txt);font:inherit;font-size:15px;resize:vertical}
+.box.prof input[type=color]{display:block;width:64px;height:34px;border:0;background:none;padding:0;margin-top:6px}
+.ltabs{margin-bottom:8px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:320px;overflow:auto}
+.lgrid.snd{grid-template-columns:1fr}
+.litem{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--rail);border-radius:8px;padding:8px;font-size:12px;color:var(--txt);word-break:break-all;text-align:center}
+.lgrid.snd .litem{flex-direction:row;justify-content:space-between}
+.litem img{width:64px;height:64px;object-fit:contain}
+.epop{position:absolute;left:12px;right:12px;bottom:68px;max-width:420px;background:var(--side);border-radius:10px;box-shadow:0 12px 40px #000a;z-index:15;padding:8px}
+.epop.hidden{display:none}
+.etabs{display:flex;gap:4px;margin-bottom:6px}.etabs button{background:var(--rail);color:var(--txt);border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}.etabs button.on{background:var(--acc);color:#1b0e05}.etabs button:last-child{margin-left:auto}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;max-height:240px;overflow:auto}
+.egrid button{background:none;border:0;border-radius:6px;font-size:24px;height:40px;cursor:pointer;padding:2px}.egrid button:hover{background:#ffffff14}
+.egrid button img{width:32px;height:32px;object-fit:contain}
+.egrid.stk{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.egrid.stk button{height:92px}.egrid.stk button img{width:84px;height:84px}
+img.cemo{width:22px;height:22px;object-fit:contain;vertical-align:-5px;cursor:pointer}
+img.cemo:not([src]){display:inline-block;visibility:hidden}
+.mt.jumbo img.cemo{width:48px;height:48px}
+.stk img{width:160px;height:160px;object-fit:contain;cursor:pointer;display:block;margin-top:4px}
+.stk img:not([src]){background:#ffffff0a;border-radius:8px}
+.sfxgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sfxgrid .btn{width:auto;margin:0}
+#toast div.act{pointer-events:auto;display:flex;align-items:center;gap:10px}#toast div.act .btn{width:auto;margin:0}
+.composer{position:relative}
 .tile .mysnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#cfe;border-radius:6px;padding:4px 8px;font-size:12px}
 .tile .mysnd svg.i{width:14px;height:14px;color:var(--green)}
 .tile .mysnd.off{color:#ddd}.tile .mysnd.off svg.i{color:#ff8a8a}
@@ -443,6 +485,7 @@ html.mob .card{padding:22px 18px}
     <p class="err" id="loginErr"></p>
     <p class="note">Tudo vai direto de navegador para navegador (WebRTC). Nada fica guardado em servidor nenhum.</p>
   </div>
+  <div class="card home" id="home"><p class="hint">Carregando seu perfil…</p></div>
 </div>
 
 <!-- ================= APP ================= -->
@@ -520,6 +563,7 @@ html.mob .card{padding:22px 18px}
             <button class="cbtn" data-act="mic" title="Microfone"></button>
             <button class="cbtn" data-act="cam" title="Câmera"></button>
             <button class="cbtn" data-act="screen" title="Compartilhar tela / janela / aba"></button>
+            <button class="cbtn" data-act="sfx" title="Efeitos sonoros"></button>
             <button class="cbtn" data-act="deaf" title="Ensurdecer"></button>
             <button class="cbtn" data-act="settings" title="Dispositivos e qualidade"></button>
             <button class="cbtn red" data-act="hang" title="Sair da call"></button>
@@ -548,6 +592,7 @@ html.mob .card{padding:22px 18px}
   <div class="replybar hidden"></div>
   <form class="composer">
     <button type="button" class="iconbtn attach" title="Enviar fotos, vídeos ou arquivos"></button>
+    <button type="button" class="iconbtn emo" title="Emojis e figurinhas"></button>
     <input type="file" multiple hidden>
     <textarea rows="1"></textarea>
     <button type="submit" class="iconbtn send" title="Enviar"></button>
@@ -592,7 +637,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0112-1823';   // muda a cada versão publicada
+const BUILD = '0112-1902';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -632,6 +677,8 @@ const IC = {
   reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
   smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
   eyeOff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
   volX:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -644,7 +691,7 @@ const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCod
 const bg  = id => `hsl(${hue(id)} 55% 42%)`;
 const fg  = id => `hsl(${hue(id)} 75% 72%)`;
 const initial = n => (String(n).trim()[0] || '?').toUpperCase();
-const avatar = (id, name, cls = '') => `<div class="av ${cls}" style="background:${bg(id)}">${esc(initial(name))}</div>`;
+const avatar = (id, name, cls = '') => { const u = avUrl(id); return `<div class="av ${cls} ${u ? 'img' : ''}" data-avu="${esc(id)}" style="background:${bg(id)}">${u ? `<img src="${u}" alt="">` : esc(initial(name))}</div>`; };
 const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
 const fmtTime = ts => {
   const d = new Date(ts), now = new Date();
@@ -711,10 +758,11 @@ const idb = (() => {
 })();
 let PRIV = null;
 async function loadIdentity() {
+  if (PRIV) return;
   let kp = null, okDb = true;
   try { kp = await idb.get('identity-v1'); } catch { okDb = false; }
   if (!kp?.privateKey) {
-    kp = await crypto.subtle.generateKey(EC, false, ['sign', 'verify']);   // privada NÃO exportável: nem um script malicioso consegue copiá-la
+    kp = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']);   // exportável só para o backup com senha (o resto do app nunca a lê)
     try { await idb.set('identity-v1', kp); const back = await idb.get('identity-v1'); if (!back?.privateKey) okDb = false; } catch { okDb = false; }
   }
   S.ephemeral = !okDb;   // aba anônima / armazenamento bloqueado: identidade some ao recarregar
@@ -808,6 +856,23 @@ const MAX_PEERS = 25;    // acima disso a call em malha não funciona e abre esp
 const sent = new Map();      // peerId -> Map(kind -> stream) que eu enviei
 const meters = new Map();
 let audioCtx = null, net = null, A = {};
+const LIM = {   // limites da coleção e do perfil
+  av: { max: 512 * 1024, w: 256, h: 256, label: 'foto' },
+  bn: { max: 1024 * 1024, w: 960, h: 320, label: 'banner' },
+  e:  { max: 256 * 1024, w: 128, h: 128, label: 'emoji', n: 25 },
+  s:  { max: 1024 * 1024, w: 320, h: 320, label: 'figurinha', n: 25 },
+  a:  { max: 400 * 1024, sec: 7, label: 'efeito sonoro', n: 25 },
+};
+const FONTS = { padrao: ['Padrão', ''], serif: ['Serifada', 'Georgia,"Times New Roman",serif'], mono: ['Máquina de escrever', 'Consolas,"Courier New",monospace'],
+  round: ['Divertida', '"Comic Sans MS","Comic Neue",cursive'], script: ['Manuscrita', '"Segoe Script","Brush Script MT","Lucida Handwriting",cursive'],
+  impact: ['Impacto', 'Impact,"Arial Black",sans-serif'], elegant: ['Elegante', '"Palatino Linotype","Book Antiqua",Palatino,serif'], narrow: ['Estreita', '"Arial Narrow","Roboto Condensed",sans-serif'] };
+const NAME_RE = /^[a-z0-9_]{2,24}$/, GROUP_MAX = 10;
+const ME = { prof: {}, lib: [], friends: [], fin: [], fout: [], groups: [], outbox: [] };   // tudo o que é meu e fica salvo
+const PROF = new Map(), MINE = new Map(), homeAv = new Map(), sfxWait = new Map();
+let INB = null;
+S.pinned = new Set();
+P.sfxVol = Math.max(0, Math.min(100, +(store.get('jpn:sfxVol') ?? 60) || 0)); if (store.get('jpn:sfxVol') === null) P.sfxVol = 60;
+P.sfxMute = store.get('jpn:sfxMute') === '1';
 
 const newPeer = id => ({ id, uid: '', pk: '', name: '', ok: false, waiting: false, verifying: false, queue: [], ledgerAt: [],
   inCall: false, mic: false, cam: false, screen: false, deaf: false, streams: {}, kindBySid: {} });
@@ -847,6 +912,7 @@ $$('[data-menu]').forEach(b => b.innerHTML = icon('menu'));
 $$('[data-members]').forEach(b => b.innerHTML = icon('users'));
 $$('[data-search]').forEach(b => b.innerHTML = icon('search'));
 $$('[data-act="hang"]').forEach(b => b.innerHTML = icon('hang'));
+$$('[data-act="sfx"]').forEach(b => b.innerHTML = icon('music'));
 
 /* ================= REDE =================
    Camada única por cima de:
@@ -863,6 +929,7 @@ function makeNet(T, code) {
   const joined = (pid, via) => { if (!PID_RE.test(pid) || pid === selfId) return; const was = known(pid); via === 'r' ? remote.add(pid) : local.set(pid, Date.now()); if (!was) H.join?.(pid); };
   const left = (pid, via) => { if (via === 'r') remote.delete(pid); else local.delete(pid); if (!known(pid)) H.leave?.(pid); };
   const peerArg = (x, m) => typeof x === 'string' ? [x, m] : [x?.peerId, x?.metadata];
+  let closed = false; const timers = [];
 
   function bind(name, a) {
     const r = room.makeAction(name);
@@ -880,6 +947,7 @@ function makeNet(T, code) {
     }
   }
   function connect() {
+    if (closed) return;
     try { room = T.joinRoom({ appId: APP_ID, password: code, relayRedundancy: 5, relayConfig: { redundancy: 5 } }, code); }
     catch (e) { console.warn('joinRoom', e); return; }
     for (const [n, a] of actions) bind(n, a);
@@ -905,18 +973,19 @@ function makeNet(T, code) {
       else if (m.t === 'a' && local.has(m.from)) { local.set(m.from, Date.now()); actions.get(m.n)?.emit(m.d, m.from, m.m); }
     };
     bc.postMessage({ t: 'hi', from: selfId });
-    setInterval(() => { try { bc.postMessage({ t: 'beat', from: selfId }); } catch { return; } const now = Date.now(); for (const [pid, t] of local) if (now - t > 90000) left(pid, 'l'); }, 10000);
+    timers.push(setInterval(() => { if (closed) return; try { bc.postMessage({ t: 'beat', from: selfId }); } catch { return; } const now = Date.now(); for (const [pid, t] of local) if (now - t > 90000) left(pid, 'l'); }, 10000));
     addEventListener('pagehide', () => { try { bc.postMessage({ t: 'bye', from: selfId }); } catch {} });
   }
 
   // sozinho por muito tempo? reconecta (com espera crescente)
   let aloneSince = Date.now(), wait = 20000;
-  setInterval(() => {
+  timers.push(setInterval(() => {
+    if (closed) return;
     if (remote.size) { aloneSince = Date.now(); wait = 20000; return; }
     if (Date.now() - aloneSince > wait) { reconnect(); aloneSince = Date.now(); wait = Math.min(wait * 1.5, 90000); }
-  }, 5000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !remote.size && Date.now() - aloneSince > 8000) { reconnect(); aloneSince = Date.now(); } });
-  addEventListener('online', () => { if (!remote.size) reconnect(); });
+  }, 5000));
+  document.addEventListener('visibilitychange', () => { if (!closed && !document.hidden && !remote.size && Date.now() - aloneSince > 8000) { reconnect(); aloneSince = Date.now(); } });
+  addEventListener('online', () => { if (!closed && !remote.size) reconnect(); });
 
   return {
     selfId,
@@ -946,7 +1015,7 @@ function makeNet(T, code) {
     removeStream(s, pid) { try { isNew ? room.removeStream(s, { target: pid }) : room.removeStream(s, pid); } catch {} },
     pc(pid) { try { const ps = room?.getPeers?.(); return (ps instanceof Map ? ps.get(pid) : ps?.[pid]) || null; } catch { return null; } },
     close(pid) { try { const ps = room?.getPeers?.(); (ps instanceof Map ? ps.get(pid) : ps?.[pid])?.close?.(); } catch {} },
-    leave() { try { room?.leave(); } catch {} try { bc?.postMessage({ t: 'bye', from: selfId }); bc?.close(); } catch {} },
+    leave() { closed = true; timers.forEach(clearInterval); try { room?.leave(); } catch {} try { bc?.postMessage({ t: 'bye', from: selfId }); bc?.close(); } catch {} },
   };
 }
 
@@ -998,7 +1067,7 @@ async function start(mode) {
   store.set('janjapeganois:name', name);
   Object.assign(S, { name, code, creator: mode === 'create' });
   $('.card .sub').textContent = 'Conectando…';
-  try { T = await loadLib(); }
+  try { T ||= await loadLib(); }
   catch { $$('.card .btn').forEach(b => b.disabled = false); return loginErr('Não consegui carregar a parte P2P. Confira a internet e tente de novo.'); }
   history.replaceState(null, '', '#' + code);
   boot();
@@ -1024,7 +1093,7 @@ function on(act, needOk, fn) {
   });
 }
 const myState = () => ({ inCall: S.inCall, mic: S.inCall && !!S.mic && S.micOn && !S.deaf, cam: !!S.cam, screen: !!S.screen, deaf: S.deaf });
-async function hello() { const ts = Date.now(); return { v: PROTO, b: BUILD, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState() }; }
+async function hello() { const ts = Date.now(); return { v: PROTO, b: BUILD, pk: S.pk, ts, sig: await sign(`hello|${S.code}|${net.selfId}|${ts}`), name: S.name, st: myState(), pf: pubProf() }; }
 function applyState(p, st) {
   if (!st || typeof st !== 'object') return;
   const wasCall = p.inCall;
@@ -1039,6 +1108,7 @@ const ledger = () => [...S.blocks.values()];
 
 function decide(p) {
   if ((S.cool.get(p.uid) || 0) > Date.now()) return blockPid(p.id);
+  if (S.group && !isOwner(p.uid) && !cfgNow().allow.includes(p.uid)) { A.gate.send({ s: 'private' }, [p.id]); setTimeout(() => blockPid(p.id), 800); return; }
   if (!p.ok && okPeers().length >= MAX_PEERS) { A.gate.send({ s: 'full' }, [p.id]); setTimeout(() => blockPid(p.id), 800); return; }
   if (isBanned(p.uid)) { A.gate.send({ s: 'banned' }, [p.id]); setTimeout(() => blockPid(p.id), 800); return; }
   if (!allowed(p.uid)) {
@@ -1071,7 +1141,8 @@ const dropUid = uid => { for (const p of [...S.peers.values()]) if (p.uid === ui
 async function boot() {
   net = makeNet(T, S.code);
   A = { hello: net.action('hello'), state: net.action('state'), gate: net.action('gate'), ledger: net.action('ledger'), want: net.action('want'), pref: net.action('pref'), head: net.action('head'),
-        block: net.action('block'), freq: net.action('filereq'), file: net.action('file'), media: net.action('media'), typing: net.action('typing') };
+        block: net.action('block'), freq: net.action('filereq'), file: net.action('file'), media: net.action('media'), typing: net.action('typing'),
+        prof: net.action('prof'), sfx: net.action('sfx') };
 
   net.onJoin = async pid => { if (S.peers.size > MAX_PEERS * 2) return; getPeer(pid); A.hello.send(await hello(), [pid]); renderPeople(); };
   net.onLeave = pid => {
@@ -1095,6 +1166,8 @@ async function boot() {
     p.build = typeof h.b === 'string' ? h.b.slice(0, 24) : '?';
     if (p.build !== BUILD) toast(`${p.name} está com outra versão do app (${p.build} ≠ a sua ${BUILD}). ${p.build > BUILD ? 'A SUA está desatualizada: recarregue com Ctrl+F5.' : 'Peça para recarregar com Ctrl+F5.'}`, 10000);
     applyState(p, h.st);
+    if (h.pf) setProf(p.uid, h.pf, pid);
+    const fr = ME.friends.find(f => f.uid === p.uid); if (fr && fr.name !== p.name) { fr.name = p.name; saveMe('friends'); }
     decide(p);
   });
   on(A.state, true, (st, pid, _, p) => { if (st && typeof st === 'object') { if (st.name) p.name = safeName(st.name); applyState(p, st); renderPeople(); renderCall(); } });
@@ -1104,6 +1177,7 @@ async function boot() {
     else if (s === 'wait' && !S.gotOk) showGate('wait');
     else if (s === 'banned') setTimeout(() => { if (!S.gotOk) gone('banned'); }, 4000);
     else if (s === 'full') setTimeout(() => { if (!S.gotOk) gone('full'); }, 4000);
+    else if (s === 'private') setTimeout(() => { if (!S.gotOk) gone('private'); }, 4000);
   });
   on(A.ledger, true, async (arr, pid, _, p) => {
     const now = Date.now(); p.ledgerAt = p.ledgerAt.filter(t => now - t < 60000);
@@ -1121,7 +1195,9 @@ async function boot() {
   });
   on(A.freq, true, async (req, pid) => {
     const id = req?.id; if (typeof id !== 'string' || !HEX64.test(id) || S.deleted.has(id) || flood(pid, 10)) return;
-    const f = S.files.get(id); if (f?.blob) A.file.send(await f.blob.arrayBuffer(), [pid], { id });
+    const f = S.files.get(id);
+    if (f?.blob) A.file.send(await f.blob.arrayBuffer(), [pid], { id });
+    else if (MINE.has(id)) { let buf = null; try { buf = await idb.get('b:' + id); } catch {} if (buf) A.file.send(buf, [pid], { id }); }
   });
   on(A.file, true, async (data, pid, meta) => {
     const id = meta?.id; if (typeof id !== 'string' || !HEX64.test(id) || S.files.has(id) || !S.pendingFiles.has(id)) return;   // só aceita o que eu pedi
@@ -1130,7 +1206,7 @@ async function boot() {
     if (!buf || buf.byteLength > HARD_FILE || buf.byteLength !== fm.size) return;
     if (await shaBuf(buf) !== id) { console.warn('arquivo adulterado descartado', id); return; }
     S.typeOk.set(id, sniff(buf.slice(0, 32), fm.mime));
-    storeFile(id, buf); S.pendingFiles.delete(id); S.evicted.delete(id); S.fileTries.delete(id); S.failedFiles.delete(id); fillAttachments(id);
+    storeFile(id, buf); S.pendingFiles.delete(id); S.evicted.delete(id); S.fileTries.delete(id); S.failedFiles.delete(id); fillAttachments(id); onFileArrived(id);
   });
   A.file.prog((pct, pid, meta) => {
     const id = meta?.id; if (typeof id !== 'string' || !HEX64.test(id) || S.files.has(id)) return;
@@ -1142,6 +1218,8 @@ async function boot() {
     if (!m.on) { delete p.streams[m.kind]; if (m.kind === 'mic') { $(`#audios [data-pid="${pid}"]`)?.remove(); dropMeter(pid); } renderCall(); }
   });
   on(A.typing, true, (m, pid) => showTyping(m?.ch, pid));
+  on(A.prof, true, (x, pid, _, p) => { const now = Date.now(); if (now - (p.profAt || 0) < 3000) return; p.profAt = now; setProf(p.uid, x, pid); });
+  on(A.sfx, true, (m, pid, _, p) => onSfx(m, pid, p));
   on(A.pref, true, (m, pid, _, p) => {   // a pessoa pediu um máximo de qualidade para ela
     if (!m || typeof m !== 'object') return;
     p.rcam = LEVELS.includes(m.rcam) ? m.rcam : 'auto'; p.rscr = LEVELS.includes(m.rscr) ? m.rscr : 'auto';
@@ -1152,7 +1230,8 @@ async function boot() {
   // UI
   $('#login').remove();
   $('#app').classList.remove('hidden');
-  $('#meName').innerHTML = `${esc(S.name)}<span class="tag">${tagOf(S.uid)}</span>`;
+  $('#meName').innerHTML = `${nameHTML(S.uid, S.name)}<span class="tag">${tagOf(S.uid)}</span>`;
+  await applyMyProf();
   $('#meAv').outerHTML = avatar(S.uid, S.name);
   mountChat('text', $('#chat-text'));
   mountChat('call', $('#chat-call'));
@@ -1160,7 +1239,11 @@ async function boot() {
   renderPeople(); renderCall(); updateChain();
 
   net.start();
-  if (S.creator) {
+  if (S.group) {
+    $('#btnInvite').classList.add('hidden'); document.body.classList.add('in-group');
+    await ingest(S.group.blocks.map(b => ({ ...b })), null);   // a gênese já assinada pelo dono: o grupo renasce igual
+    ringGroup(S.group);
+  } else if (S.creator) {
     await publish({ ch: 'sys', type: 'genesis', text: S.pendingServerName, d: { salt: S.salt } }, true);
     const tpl = jparse(store.get('jpn:roomTemplate'), null);
     if (tpl && typeof tpl === 'object') { const d = { ...tpl, allow: tpl.locked ? [S.uid] : [] }; await publish({ ch: 'sys', type: 'cfg', d }); toast('Servidor criado com as suas regras padrão. Copie o convite e mande pra galera.', 4500); }
@@ -1376,7 +1459,7 @@ async function authorize(b) {
     return n >= 20 ? 'spam' : '';
   }
   if (b.type !== 'msg' && b.type !== 'file') return 'tipo desconhecido';
-  if (b.d !== null && !(Object.keys(b.d).length === 1 && typeof b.d.re === 'string' && HEX64.test(b.d.re))) return 'dados inválidos';   // só "resposta a"
+  if (b.d !== null && !dataOk(b.d, b.type)) return 'dados inválidos';   // resposta, emojis próprios, figurinha
   const c = cfgAt(b.ts), mod = isMod(u);
   if (!allowedAt(u, b.ts)) return 'sala trancada';
   if (b.text.length > (mod ? HARD_TEXT : c.maxLen)) return 'texto longo demais';
@@ -1384,7 +1467,7 @@ async function authorize(b) {
     if (!b.file) return 'arquivo inválido';
     if (!mod && !c.files) return 'arquivos desativados';
     if (b.file.size > (mod ? 25 : c.maxMB) * 1048576) return 'arquivo grande demais';
-  } else if (!b.text.trim()) return 'mensagem vazia';
+  } else if (!b.text.trim() && !b.d?.st) return 'mensagem vazia';
   if (b.m.length > (mod ? 20 : c.maxMentions)) return 'menções demais';
   if (mod) return '';
   if (!c.links && URL_RE.test(b.text)) return 'links desativados';
@@ -1415,7 +1498,7 @@ function accept(b, from) {
   if (!S.head || cmp(b, S.head) > 0) S.head = b;
   if (b.ch === 'sys') {
     if (b.type === 'genesis' && (!S.genesis || cmp(b, S.genesis) < 0)) { S.genesis = b; S.owner = b.authorId; setServerName(String(b.text).replace(BAD_CH, '').slice(0, 40) || 'Servidor'); }
-    else if (b.type === 'cfg') { S.cfgHist.push({ ts: b.ts, c: normCfg(b.d) }); S.cfgHist.sort((x, y) => x.ts - y.ts); onCfgChange(); }
+    else if (b.type === 'cfg') { S.cfgHist.push({ ts: b.ts, c: normCfg(b.d) }); S.cfgHist.sort((x, y) => x.ts - y.ts); if (S.group) groupCfgSeen(b); onCfgChange(); }
     else if (b.type === 'mod') applyMod(b);
     else if (b.type === 'del') applyDel(String(b.d.id));
     renderPeople(); updateChain(); return;
@@ -1425,6 +1508,10 @@ function accept(b, from) {
   t.push(b.ts); if (t.length > 80) t.splice(0, t.length - 80);
   if (S.deleted.has(b.id)) { updateChain(); return; }
   if (b.file) { S.fileMeta.set(b.file.id, b.file); if (!S.files.has(b.file.id) && !S.deleted.has(b.file.id)) requestFile(b.file.id, from); }
+  for (const r of [...(b.d?.ce || []), ...(b.d?.st ? [b.d.st] : [])]) {
+    if (!S.fileMeta.has(r.id)) S.fileMeta.set(r.id, { id: r.id, name: r.n, mime: r.mime, size: r.size });
+    if (!S.files.has(r.id) && !S.deleted.has(r.id)) { if (MINE.has(r.id)) ensureMine(r.id).then(() => onFileArrived(r.id)); else requestFile(r.id, from); }
+  }
   insertMsg(b);
   prune(b.ch);
   if (b.authorId !== S.uid && from && b.ts > S.joinedAt && !LOCAL.ignore.has(b.authorId)) {   // histórico recebido ao entrar não notifica
@@ -1538,7 +1625,7 @@ function storeFile(id, data) {
   S.fileBytes += blob.size;
   for (const [k, f] of S.files) {   // libera os mais antigos se passar do limite
     if (S.fileBytes <= FILE_CACHE) break;
-    if (k === id) continue;
+    if (k === id || S.pinned.has(k)) continue;
     dropFile(k); S.evicted.add(k); fillAttachments(k);
   }
 }
@@ -1656,6 +1743,8 @@ function mountChat(ch, host) {
   const list = $('.msgs', host), ta = $('textarea', host), input = $('input[type=file]', host);
   const more = document.createElement('button'); more.className = 'btn sm more hidden'; more.style.margin = '6px 16px'; $('.intro', host).after(more);
   $('.attach', host).innerHTML = icon('plus');
+  $('.emo', host).innerHTML = icon('smile');
+  $('.emo', host).onclick = () => emojiPicker(chat, host);
   $('.send', host).innerHTML = icon('send');
   ta.placeholder = ch === 'text' ? 'Conversar em #geral' : 'Mensagem no chat da call';
   ta.maxLength = HARD_TEXT;
@@ -1717,7 +1806,9 @@ function mountChat(ch, host) {
     const re = chat.replyTo && S.blocks.has(chat.replyTo) ? S.blocks.get(chat.replyTo) : null;
     if (re && re.authorId !== S.uid && !m.has(re.authorId)) m.set(re.authorId, dn(re.author, re.authorId));   // avisa quem foi respondido
     busy = true;
-    const b = await publish({ ch, type: 'msg', text, m: [...m].map(([id, name]) => ({ id, name })), d: re ? { re: re.id } : null });
+    const ce = await customEmojis(text);
+    const d = { ...(re ? { re: re.id } : {}), ...(ce.length ? { ce } : {}) };
+    const b = await publish({ ch, type: 'msg', text, m: [...m].map(([id, name]) => ({ id, name })), d: Object.keys(d).length ? d : null });
     busy = false;
     if (b) { chat.picked.clear(); ta.value = ''; autosize(); setReply(chat, null); }
   }
@@ -1731,6 +1822,8 @@ function mountChat(ch, host) {
   host.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop?.remove(); drop = null; if (e.dataTransfer.files.length) previewFiles(e.dataTransfer.files, ch); });
 
   list.addEventListener('click', e => {
+    const em = e.target.closest('img.cemo[src], .stk img[src]'); if (em) return saveFromChat(em);
+    const au = e.target.closest('.msg > .av, .msg .an'); if (au) { const m = au.closest('.msg'); return openProfile(m.dataset.uid, m.dataset.author); }
     const z = e.target.closest('[data-zoom]'); if (z) return modal(`<img class="full" src="${esc(z.src)}" alt="">`, closeModal);
     const yt = e.target.closest('.yt[data-yt]');
     if (yt) { const id = yt.dataset.yt; if (/^[\w-]{11}$/.test(id)) yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>`; yt.removeAttribute('data-yt'); return; }
@@ -1767,7 +1860,9 @@ function inviteLink() { return location.origin + location.pathname + '#' + S.cod
 function renderIntro(ch) {
   const c = chats[ch]; if (!c) return;
   const name = S.genesis ? String(S.genesis.text).replace(BAD_CH, '').slice(0, 40) : 'servidor';
-  c.intro.innerHTML = ch === 'text'
+  c.intro.innerHTML = ch === 'text' && S.group
+    ? `<div class="big">${icon('users')}</div><h2>${esc(name)}</h2><p>Grupo privado: só os membros entram. As mensagens existem enquanto alguém do grupo estiver aqui; quando todos saem, somem e fica só o grupo.</p>`
+    : ch === 'text'
     ? `<div class="big">${icon('hash')}</div><h2>Bem-vindo a ${esc(name)}!</h2><p>Este é o começo do canal #geral. Mande o convite só para quem você confia — quem tem o link pode entrar (a menos que a sala esteja trancada).</p>
        <div class="invite"><input readonly value="${esc(inviteLink())}"><button class="btn" data-copy>Copiar</button></div>`
     : `<div class="big">${icon('msg')}</div><h2>Chat da call</h2><p>Mensagens, links, fotos e vídeos da call. Dá para usar sem entrar na call.</p>`;
@@ -1829,7 +1924,7 @@ function showOlder(c) {
 }
 
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function formatText(t, m = []) {
+function formatText(t, m = [], ce = null) {
   let h = esc(String(t).replace(BIDI, ''));
   const names = [...new Set(m.map(x => x.name))].filter(Boolean).sort((a, b) => b.length - a.length).slice(0, 20);
   if (names.length) h = h.replace(new RegExp('@(' + names.map(n => reEsc(esc(n))).join('|') + ')(?![\\w])', 'g'), '<span class="mention">@$1</span>');
@@ -1838,6 +1933,7 @@ function formatText(t, m = []) {
   h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u}</a>`);
   h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s])\*([^*\n]+)\*(?=[\s.,!?]|$)/g, '$1<i>$2</i>');
   h = h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i] ?? ''}</code>`);
+  if (ce?.length) { const map = new Map(ce.map(c => [c.n, c.id])); h = h.replace(/:([a-z0-9_]{2,24}):/g, (x, n) => map.has(n) ? emoImg(map.get(n), n) : x); }
   return h.replace(/\n/g, '<br>');
 }
 function embedsHTML(t) {
@@ -1861,19 +1957,21 @@ function renderMsg(b) {
   el.className = 'msg' + (mine ? ' mine' : '') + (mentionsMe(b) && !mine ? ' mentioned' : '') + (LOCAL.ignore.has(b.authorId) ? ' ignored' : '');
   el.dataset.id = b.id; el.dataset.uid = b.authorId; el.dataset.author = dn(b.author, b.authorId);
   const role = isOwner(b.authorId) ? '<span class="role owner">DONO</span>' : S.mods.has(b.authorId) ? '<span class="role mod">MOD</span>' : '';
+  const jumbo = b.d?.ce && !b.text.replace(/:([a-z0-9_]{2,24}):/g, '').trim();
   el.innerHTML = `${avatar(b.authorId, dn(b.author, b.authorId))}<div class="mb">
-    <div class="mh"><span class="an" style="color:${fg(b.authorId)}">${esc(dn(b.author, b.authorId))}</span><span class="tag">${tagOf(b.authorId)}</span>${role}<time>${fmtTime(b.ts)}</time>
+    <div class="mh"><span class="an" data-nu="${b.authorId}" style="color:${fg(b.authorId)}">${esc(dn(b.author, b.authorId))}</span><span class="tag">${tagOf(b.authorId)}</span>${utagHTML(b.authorId)}${role}<time>${fmtTime(b.ts)}</time>
       <span class="hash" title="bloco: ${b.id}">⛓ ${b.id.slice(0, 8)}</span></div>
     <div class="ign">Mensagem de alguém que você ignorou — clique para ver</div>
     ${b.d?.re ? replyQuote(b.d.re) : ''}
-    ${b.text ? `<div class="mt">${formatText(b.text, b.m)}</div>${embedsHTML(b.text)}` : ''}
+    ${b.text ? `<div class="mt ${jumbo ? 'jumbo' : ''}">${formatText(b.text, b.m, b.d?.ce)}</div>${embedsHTML(b.text)}` : ''}
+    ${b.d?.st ? stickerHTML(b.d.st) : ''}
     ${b.file ? `<div class="att" data-file="${b.file.id}">${attachmentHTML(b.file)}</div>` : ''}
     <div class="reacts">${reactsHTML(b.id)}</div>
   </div><div class="mact"><button class="rep" data-reply title="Responder">${icon('reply')}</button><button class="rea" data-react title="Reagir">${icon('smile')}</button><button class="del" data-del title="Apagar">${icon('trash')}</button><button class="ban" data-ban title="Banir autor">${icon('ban')}</button></div>`;
   return el;
 }
 
-function snippet(b) { return b.file ? '📎 ' + safeFileName(b.file.name) + (b.text ? ' — ' + b.text : '') : String(b.text); }
+function snippet(b) { return b.file ? '📎 ' + safeFileName(b.file.name) + (b.text ? ' — ' + b.text : '') : b.d?.st ? '🖼 figurinha ' + b.d.st.n : String(b.text); }
 function replyQuote(id) {
   const t = S.blocks.get(id);
   if (!t || S.deleted.has(id)) return `<div class="reply" ${t ? `data-jump="${id}"` : ''}>${icon('reply')}<i>mensagem ${S.deleted.has(id) ? 'apagada' : 'antiga, fora da memória'}</i></div>`;
@@ -2001,8 +2099,9 @@ function memberMenu(pid) {
   const me = S.uid, mod = isMod(me), owner = isOwner(me), tMod = S.mods.has(p.uid), tOwner = isOwner(p.uid);
   const canMod = mod && !tOwner && (!tMod || owner);
   const ign = LOCAL.ignore.has(p.uid), muted = S.muted.has(p.uid);
-  modal(`<div class="box mmenu"><h3>${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${tOwner ? '<span class="role owner">DONO</span>' : tMod ? '<span class="role mod">MOD</span>' : ''}</h3>
+  modal(`<div class="box mmenu">${profileCardHTML(p.uid, dn(p.name, p.uid))}${tOwner ? `<span class="role owner">${S.group ? 'DONO DO GRUPO' : 'DONO'}</span>` : tMod ? '<span class="role mod">MOD</span>' : ''}
     <p class="muted-note">A etiqueta ${tagOf(p.uid)} vem da chave da pessoa: dois "${esc(p.name)}" diferentes têm etiquetas diferentes.${p.net?.q ? `<br>Conexão: <b>${esc(netLabel(p.net))}</b>${p.net.relay ? ' (passando por retransmissor)' : ''}` : ''}</p>
+    ${friendBtnHTML(p.uid)}
     <button class="btn" data-a="mention">Mencionar</button>
     <h4 style="margin:16px 0 4px;color:var(--head)">Volume só para você</h4>
     ${volRow('v', p.uid, 'Voz')}
@@ -2020,6 +2119,7 @@ function memberMenu(pid) {
     <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
     async e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+      if (a === 'friend') { askFriend(p.uid, p.pk, p.name); return memberMenu(pid); }
       if (a === 'volreset') { delete LOCAL.vol[p.uid]; delete LOCAL.svol[p.uid]; LOCAL.vmute.delete(p.uid); LOCAL.smute.delete(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
       if (a === 'hidecam' || a === 'hidescr') { const k = (a === 'hidecam' ? 'cam:' : 'scr:') + p.uid; S.hideV.has(k) ? S.hideV.delete(k) : S.hideV.add(k); renderCall(); return memberMenu(pid); }
       if (a === 'vmute' || a === 'smute') { const set = LOCAL[a]; set.has(p.uid) ? set.delete(p.uid) : set.add(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
@@ -2170,7 +2270,8 @@ function onCfgChange() {
     ch.ta.placeholder = (ch.ch === 'text' ? 'Conversar em #geral' : 'Mensagem no chat da call') + (!mod && c.slow ? ` · modo lento ${c.slow}s` : '');
   }
   document.body.classList.toggle('is-mod', mod);
-  $('#btnAdmin').classList.toggle('hidden', !mod);
+  $('#btnAdmin').classList.toggle('hidden', !mod || !!S.group);
+  groupEnforce();
   // sala destrancada: quem estava esperando entra
   for (const p of S.peers.values()) if (p.waiting && allowed(p.uid)) admit(p);
   if (!mod && !c.media) { if (S.cam) stopLocal('cam'); if (S.screen) stopLocal('screen'); }
@@ -2184,6 +2285,7 @@ function showGate(kind, reason = '', by = '') {
     full: ['Sala cheia', `Esta sala já tem ${MAX_PEERS} pessoas conectadas (o limite para a call funcionar sem servidor).`, true],
     kicked: ['Você foi expulso', `${by ? esc(by) + ' expulsou você.' : ''} Você pode entrar de novo pelo convite.`, true],
     denied: ['Entrada recusada', 'Um moderador recusou sua entrada nesta sala.', false],
+    private: ['Grupo privado', 'Você não está na lista de membros deste grupo.', false],
     closed: ['Sala fechada', 'O dono fechou esta sala. Para conversar de novo, alguém precisa criar uma sala nova.', false],
   }[kind];
   $('#gateT').textContent = G[0];
@@ -2257,7 +2359,7 @@ function wireUI() {
   $('#btnAdmin').onclick = adminPanel;
   $('#btnChain').onclick = showChain;
   $$('[data-chain]').forEach(e => e.onclick = showChain);
-  $('#btnLeave').onclick = () => { if (confirm('Sair do servidor? Sua cópia da conversa será apagada.')) leaveServer(); };
+  $('#btnLeave').onclick = () => { if (confirm(S.group ? 'Sair do grupo? O grupo continua salvo; se for o último a sair, as mensagens somem.' : 'Sair do servidor? Sua cópia da conversa será apagada.')) leaveServer(); };
   const scrim = () => $('#scrim').classList.toggle('hidden', !$('#side.open, #members.open'));
   const closeDrawers = () => { $('#side').classList.remove('open'); $('#members').classList.remove('open'); scrim(); };
   window.closeDrawers = closeDrawers;
@@ -2269,6 +2371,7 @@ function wireUI() {
   $('#members').addEventListener('click', e => {
     const ap = e.target.closest('[data-approve]'); if (ap) { const p = S.peers.get(ap.dataset.approve); if (p) modAct('approve', p.uid, p.name); return; }
     const dn = e.target.closest('[data-deny]'); if (dn) { const p = S.peers.get(dn.dataset.deny); if (p) modAct('deny', p.uid, p.name); return; }
+    if (e.target.closest('[data-me]')) return profileEditor();
     const el = e.target.closest('[data-pid]'); if (el) memberMenu(el.dataset.pid);
   });
   $('#btnNoCallChat').onclick = () => { $('#callchat').classList.remove('hidden'); $('#btnCallChat').classList.add('on'); };
@@ -2283,7 +2386,7 @@ function wireUI() {
   $('#btnCallChat').onclick = () => { const c = $('#callchat'); c.classList.toggle('hidden'); $('#btnCallChat').classList.toggle('on', !c.classList.contains('hidden')); };
   if (isMob() || matchMedia('(max-width:900px)').matches) { $('#callchat').classList.add('hidden'); $('#btnCallChat').classList.remove('on'); }
   $('#btnJoinCall').onclick = joinCall;
-  $$('[data-act]').forEach(b => b.onclick = () => ({ mic: toggleMic, cam: toggleCam, screen: toggleScreen, deaf: toggleDeaf, settings: openSettings, hang: () => { leaveCall(); showView('text'); } })[b.dataset.act]());
+  $$('[data-act]').forEach(b => b.onclick = () => ({ mic: toggleMic, cam: toggleCam, screen: toggleScreen, deaf: toggleDeaf, settings: openSettings, sfx: sfxPanel, hang: () => { leaveCall(); showView('text'); } })[b.dataset.act]());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawers(); } });
   showView('text');
 }
@@ -2296,21 +2399,21 @@ function renderPeople() {   // agrupa várias atualizações num quadro só
 function drawPeople() {
   const role = uid => isOwner(uid) ? '<span class="role owner">DONO</span>' : S.mods.has(uid) ? '<span class="role mod">MOD</span>' : '';
   const others = okPeers();
-  const meRow = `<div class="mem">${avatar(S.uid, S.name)}<div class="nm">${esc(S.name)} <span class="tag">${tagOf(S.uid)}</span>${role(S.uid)}<small>você${S.inCall ? ' · na call' : ''}</small></div></div>`;
+  const meRow = `<div class="mem" data-me title="Seu perfil">${avatar(S.uid, S.name)}<div class="nm">${nameHTML(S.uid, S.name)} <span class="tag">${tagOf(S.uid)}</span>${utagHTML(S.uid)}${role(S.uid)}<small>você${S.inCall ? ' · na call' : ''}</small></div></div>`;
   $('#onlineCount').textContent = others.length + 1;
-  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Opções">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${role(p.uid)}${netBars(p.net)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Perfil e opções">${avatar(p.uid, p.name)}<div class="nm">${nameHTML(p.uid, dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${utagHTML(p.uid)}${role(p.uid)}${netBars(p.net)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
   const waiting = [...S.peers.values()].filter(p => p.waiting && p.pk);
   $('#waitList').innerHTML = isMod(S.uid) && waiting.length ? `<div class="cat">Aguardando aprovação — ${waiting.length}</div><div class="wait">${waiting.map(p => `<div class="mem">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span></div><div class="acts"><button class="btn sm ok" data-approve="${esc(p.id)}">Aprovar</button><button class="btn sm" data-deny="${esc(p.id)}">Recusar</button></div></div>`).join('')}</div>` : '';
   $('#meStatus').textContent = S.inCall ? 'na call' : `${others.length} ${others.length === 1 ? 'pessoa' : 'pessoas'} com você`;
   document.body.classList.toggle('is-mod', isMod(S.uid));
-  $('#btnAdmin').classList.toggle('hidden', !isMod(S.uid));
+  $('#btnAdmin').classList.toggle('hidden', !isMod(S.uid) || !!S.group);
   renderVoiceList();
 }
 function renderVoiceList() {
   const list = [];
   if (S.inCall) list.push({ id: 'me', uid: S.uid, name: S.name, mic: myState().mic, cam: !!S.cam, screen: !!S.screen });
   for (const p of okPeers()) if (p.inCall) list.push({ id: p.id, uid: p.uid, name: dn(p.name || '…', p.uid), mic: p.mic && !S.muted.has(p.uid), cam: p.cam, screen: p.screen });
-  $('#voiceList').innerHTML = list.map(p => `<div class="vu" data-speak="${esc(p.id)}">${avatar(p.uid, p.name)}<span class="nm">${esc(p.name)}</span>${p.screen ? '<span class="live">AO VIVO</span>' : ''}${p.cam ? icon('cam') : ''}${!p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#voiceList').innerHTML = list.map(p => `<div class="vu" data-speak="${esc(p.id)}">${avatar(p.uid, p.name)}<span class="nm" data-nu="${p.uid}">${esc(p.name)}</span>${p.screen ? '<span class="live">AO VIVO</span>' : ''}${p.cam ? icon('cam') : ''}${!p.mic ? icon('micOff') : ''}</div>`).join('');
   $('#callCount').textContent = list.length;
   $('#nocallWho').innerHTML = list.length ? list.map(p => avatar(p.uid, p.name)).join('') + `<div style="width:100%;color:var(--mut)">${list.map(p => esc(p.name)).join(', ')} ${list.length === 1 ? 'está' : 'estão'} na call</div>` : '<span style="color:var(--mut)">Ninguém na call ainda.</span>';
 }
@@ -2454,6 +2557,7 @@ async function openSettings() {
   const opts = (kind, cur, def) => `<option value="">${def}</option>` + devs.filter(d => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === cur ? 'selected' : ''}>${esc(d.label || `${kind === 'audioinput' ? 'Microfone' : kind === 'videoinput' ? 'Câmera' : 'Saída'} ${i + 1}`)}</option>`).join('');
   const ck = (k, label, v) => `<label class="chk" style="margin-top:8px"><input type="checkbox" data-pref="${k}" ${v ? 'checked' : ''}> ${label}</label>`;
   modal(`<div class="box settings"><h3>Configurações</h3>
+    <div class="row2" style="margin-bottom:8px"><button class="btn sm" data-x="prof">Editar meu perfil</button><button class="btn sm" data-x="lib">Emojis, figurinhas e sons</button></div>
     ${noLabels ? `<p>O navegador só mostra o nome dos dispositivos depois que você dá permissão. <button class="btn" data-perm>Permitir acesso</button></p>` : ''}
     <label>Microfone<select data-dev="mic">${opts('audioinput', S.dev.mic, 'Padrão do sistema')}</select></label>
     <div class="meter"><div id="micLevel"></div></div>
@@ -2486,6 +2590,7 @@ async function openSettings() {
     async e => {
       if (e.target.closest('[data-vols]')) return volumesPanel();
       if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
+      const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'prof') return profileEditor(); if (x === 'lib') return libPanel('e');
       if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
     const k = c.dataset.pref; P[k] = c.checked;
@@ -2920,6 +3025,754 @@ function drawCall() {
   layoutGrid();
   sendPrefs();
 }
+
+/* ================= PERFIL, COLEÇÃO (emojis, figurinhas, sons), AMIGOS E GRUPOS ================= */
+const myName = () => { if (S.name) return S.name; const v = ($('#inName')?.value || store.get('janjapeganois:name') || '').trim(); return v ? safeName(v) : 'Anônimo'; };
+const isFriend = uid => ME.friends.some(f => f.uid === uid);
+const findGroup = code => ME.groups.find(g => g.code === code);
+const libOf = k => ME.lib.filter(x => x.k === k);
+const KNAME = { e: 'emojis', s: 'figurinhas', a: 'efeitos sonoros' };
+const UNI = ['😀','😂','🤣','😊','😍','😘','😎','🤔','😴','😭','😡','🤯','🥳','😱','🙄','😬','🤡','💀','👻','🙏','👏','💪','🤝','👍','👎','👀','❤️','💔','🔥','✨','🎉','💯','✅','❌','⚠️','🍕','🍺','☕','🎮','🎵','⚽','🚀','🐶','🐱','🌵','🌙','☀️','🌧️'];
+
+async function saveMe(...keys) { for (const k of keys) { try { await idb.set('me:' + k, ME[k]); } catch {} } }
+async function loadMe() {
+  for (const k of ['prof', 'lib', 'friends', 'fin', 'fout', 'groups', 'outbox']) {
+    try { const v = await idb.get('me:' + k); if (v != null) ME[k] = v; } catch {}
+  }
+  ME.prof = cleanProf(ME.prof);
+  ME.lib = (Array.isArray(ME.lib) ? ME.lib : []).filter(x => x && ['e', 's', 'a'].includes(x.k) && HEX64.test(x.id) && NAME_RE.test(x.n));
+  for (const k of ['friends', 'fin', 'fout', 'groups', 'outbox']) if (!Array.isArray(ME[k])) ME[k] = [];
+  ME.outbox = ME.outbox.filter(o => Date.now() - o.at < 14 * 864e5);
+  for (const x of ME.lib) MINE.set(x.id, { mime: x.mime, size: x.size, n: x.n });
+  for (const k of ['av', 'bn']) if (ME.prof[k]) MINE.set(ME.prof[k].id, { ...ME.prof[k], n: k });
+}
+
+/* ---------- saneamento ---------- */
+const metaOk = (m, k) => !!m && typeof m === 'object' && typeof m.id === 'string' && HEX64.test(m.id) && Number.isFinite(m.size) && m.size > 0 && m.size <= LIM[k].max
+  && typeof m.mime === 'string' && (k === 'a' ? AUD_OK : IMG_OK).test(m.mime);
+const cleanMeta = (m, k) => metaOk(m, k) ? { id: m.id, mime: m.mime, size: +m.size } : null;
+const cleanTag = t => nfkc(String(t ?? '')).replace(BAD_CH, '').replace(BIDI, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function safeColor(c) {   // cor do nome: sempre legível no fundo escuro
+  if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return '';
+  let [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  l = Math.min(.9, Math.max(.55, l));
+  const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return '#' + [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+function cleanProf(x) {
+  x = x && typeof x === 'object' ? x : {};
+  return { bio: nfkc(String(x.bio ?? '')).replace(BAD_CH, s => s === '\n' ? s : '').replace(BIDI, '').replace(/\n{3,}/g, '\n\n').slice(0, 190).trim(),
+    tag: cleanTag(x.tag), color: safeColor(x.color), font: Object.hasOwn(FONTS, x.font) ? x.font : 'padrao', av: cleanMeta(x.av, 'av'), bn: cleanMeta(x.bn, 'bn') };
+}
+const pubProf = () => { const p = ME.prof; return { bio: p.bio, tag: p.tag, color: p.color, font: p.font, av: p.av, bn: p.bn }; };
+
+/* ---------- aparência: cor e fonte do nome, foto ---------- */
+function profCss() {
+  let css = '';
+  for (const [uid, p] of PROF) {
+    const f = FONTS[p.font]?.[1];
+    if (UID_RE.test(uid) && (p.color || f)) css += `[data-nu="${uid}"]{${p.color ? `color:${p.color}!important;` : ''}${f ? `font-family:${f}!important;` : ''}}`;
+  }
+  let el = $('#profCss'); if (!el) { el = document.createElement('style'); el.id = 'profCss'; document.head.appendChild(el); }
+  if (el.textContent !== css) el.textContent = css;
+}
+const nameHTML = (uid, name) => `<span class="unm" data-nu="${esc(uid)}">${esc(name)}</span>`;
+const utagHTML = uid => { const t = PROF.get(uid)?.tag; return t ? `<span class="utag">${esc(t)}</span>` : ''; };
+function avUrl(uid) {
+  const a = PROF.get(uid)?.av; const f = a && S.files.get(a.id);
+  if (f && S.typeOk.get(a.id) === true) return f.url;
+  return homeAv.get(uid) || '';
+}
+function refreshAv(uid) { const u = avUrl(uid); if (u) $$(`[data-avu="${uid}"]`).forEach(el => { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('img'); }); }
+function setProf(uid, x, pid) {
+  if (!UID_RE.test(uid)) return;
+  const p = cleanProf(x), old = PROF.get(uid);
+  PROF.set(uid, p); profCss();
+  for (const k of ['av', 'bn']) {
+    const m = p[k]; if (!m || S.files.has(m.id)) continue;
+    S.fileMeta.set(m.id, { id: m.id, name: k, mime: m.mime, size: m.size }); S.evicted.delete(m.id); S.fileTries.delete(m.id); S.failedFiles.delete(m.id);
+    if (pid) requestFile(m.id, pid, true);
+  }
+  if (S.ready && JSON.stringify(old) !== JSON.stringify(p)) { renderPeople(); queueRebuild(); }
+  refreshAv(uid);
+}
+let rebuildQ = 0;
+function queueRebuild() { clearTimeout(rebuildQ); rebuildQ = setTimeout(() => { rebuildChat('text'); rebuildChat('call'); }, 400); }
+
+/* ---------- arquivos da minha coleção (servidos sob pedido) ---------- */
+async function ensureMine(id) {   // coloca um arquivo meu na memória para mostrar/enviar
+  if (S.files.has(id)) return S.files.get(id).url;
+  const m = MINE.get(id); if (!m) return '';
+  let buf = null; try { buf = await idb.get('b:' + id); } catch {}
+  if (!buf) return '';
+  S.fileMeta.set(id, { id, name: m.n || 'arquivo', mime: m.mime, size: m.size });
+  S.typeOk.set(id, sniff(buf.slice(0, 32), m.mime)); S.deleted.delete(id); S.evicted.delete(id);
+  S.pinned.add(id); storeFile(id, buf);
+  return S.files.get(id)?.url || '';
+}
+function onFileArrived(id) {
+  const f = S.files.get(id); if (!f) return;
+  $$(`img[data-fid="${id}"]`).forEach(i => { i.src = f.url; });
+  for (const [uid, p] of PROF) {
+    if (p.av?.id === id) { refreshAv(uid); if (isFriend(uid)) f.blob.arrayBuffer().then(b => idb.set('fav:' + uid, { id, mime: p.av.mime, buf: b })).catch(() => {}); }
+    if (p.bn?.id === id) $$(`[data-bnu="${uid}"]`).forEach(e => e.innerHTML = `<img src="${f.url}" alt="">`);
+  }
+  const w = sfxWait.get(id); if (w) { sfxWait.delete(id); if (Date.now() - w.t < 6000) playSfxUrl(f.url, w); }
+}
+
+/* ---------- preparar imagens e sons ---------- */
+async function prepImg(file, k) {
+  const L = LIM[k], mime = file.type;
+  if (!IMG_OK.test(mime)) throw 'Use PNG, JPG, GIF ou WEBP.';
+  if (!sniff(await file.slice(0, 32).arrayBuffer(), mime)) throw 'Esse arquivo não é uma imagem de verdade.';
+  if ((mime === 'image/gif' || mime === 'image/webp') && file.size <= L.max) return { buf: await file.arrayBuffer(), mime };   // GIF continua animado
+  if (mime === 'image/gif') throw `GIF grande demais para ${L.label} (máx. ${fmtSize(L.max)}).`;
+  const bmp = await createImageBitmap(file);
+  let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height, w, h;
+  if (k === 'av' || k === 'bn') {   // recorta no formato certo
+    const ar = L.w / L.h;
+    if (sw / sh > ar) { const nw = sh * ar; sx = (sw - nw) / 2; sw = nw; } else { const nh = sw / ar; sy = (sh - nh) / 2; sh = nh; }
+    const s = Math.min(1, L.w / sw); w = Math.max(1, Math.round(sw * s)); h = Math.max(1, Math.round(sh * s));
+  } else { const s = Math.min(1, L.w / Math.max(sw, sh)); w = Math.max(1, Math.round(sw * s)); h = Math.max(1, Math.round(sh * s)); }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h); bmp.close?.();
+  let out = null;
+  for (const q of [0.9, 0.8, 0.65, 0.5]) { const bl = await new Promise(r => c.toBlob(r, 'image/webp', q)); if (bl?.type === 'image/webp' && bl.size <= L.max) { out = bl; break; } }
+  if (!out) { const bl = await new Promise(r => c.toBlob(r, 'image/png')); if (bl && bl.size <= L.max) out = bl; }
+  c.width = c.height = 0;
+  if (!out) throw `Imagem grande demais para ${L.label}.`;
+  return { buf: await out.arrayBuffer(), mime: out.type };
+}
+async function prepAud(file) {
+  const mime = file.type === 'audio/x-m4a' ? 'audio/mp4' : file.type;
+  if (!AUD_OK.test(mime)) throw 'Use MP3, OGG, WAV, WEBM ou M4A.';
+  if (file.size > LIM.a.max) throw `Som grande demais (máx. ${fmtSize(LIM.a.max)}).`;
+  const buf = await file.arrayBuffer();
+  if (!sniff(buf.slice(0, 32), mime)) throw 'Esse arquivo não é um áudio de verdade.';
+  let dur = 0;
+  try { const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); dur = (await ac.decodeAudioData(buf.slice(0))).duration; } catch { throw 'Não consegui ler esse áudio.'; }
+  if (dur > LIM.a.sec + 0.5) throw `Som longo demais (${dur.toFixed(1)}s). Máximo: ${LIM.a.sec}s.`;
+  return { buf, mime };
+}
+const autoName = f => (String(f.name || '').replace(/\.[^.]+$/, '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'item').padEnd(2, '_');
+async function addLib(k, buf, mime, name) {
+  if (libOf(k).length >= LIM[k].n) throw `Você já tem ${LIM[k].n} ${KNAME[k]}. Apague algum primeiro.`;
+  if (!NAME_RE.test(name)) throw 'Nome: 2 a 24 letras minúsculas, números ou _';
+  if (libOf(k).some(x => x.n === name)) throw `Já existe "${name}" nos seus ${KNAME[k]}.`;
+  const id = await shaBuf(buf);
+  if (ME.lib.some(x => x.k === k && x.id === id)) throw 'Esse já está na sua coleção.';
+  await idb.set('b:' + id, buf);
+  const it = { k, n: name, id, mime, size: buf.byteLength };
+  ME.lib.push(it); MINE.set(id, { mime, size: it.size, n: name }); await saveMe('lib');
+  return it;
+}
+async function delLib(id, k) {
+  ME.lib = ME.lib.filter(x => !(x.id === id && x.k === k)); await saveMe('lib');
+  if (!ME.lib.some(x => x.id === id) && ME.prof.av?.id !== id && ME.prof.bn?.id !== id) { MINE.delete(id); try { await idb.set('b:' + id, null); } catch {} S.pinned.delete(id); }
+}
+
+/* ---------- cartão de perfil ---------- */
+function profileCardHTML(uid, name, p = PROF.get(uid) || cleanProf({}), urls = {}) {
+  const av = urls.av ?? avUrl(uid), bn = urls.bn ?? (p.bn && S.files.get(p.bn.id)?.url) ?? '';
+  const st = urls.inline ? ` style="${p.color ? `color:${p.color};` : ''}${FONTS[p.font]?.[1] ? `font-family:${esc(FONTS[p.font][1])};` : ''}"` : '';
+  return `<div class="pcard"><div class="pbn" data-bnu="${esc(uid)}" style="background:${p.color || bg(uid)}">${bn ? `<img src="${bn}" alt="">` : ''}</div>
+    <div class="av big ${av ? 'img' : ''}" data-avu="${esc(uid)}" style="background:${bg(uid)}">${av ? `<img src="${av}" alt="">` : esc(initial(name))}</div>
+    <div class="pinfo"><div class="pname"><span class="unm" ${urls.inline ? '' : `data-nu="${esc(uid)}"`}${st}>${esc(name)}</span> <span class="tag">${tagOf(uid)}</span>${p.tag ? `<span class="utag">${esc(p.tag)}</span>` : ''}</div>
+    ${p.bio ? `<div class="pbio">${esc(p.bio).replace(/\n/g, '<br>')}</div>` : ''}</div></div>`;
+}
+function openProfile(uid, name) {
+  if (uid === S.uid) return profileEditor();
+  const p = okPeers().find(x => x.uid === uid); if (p) return memberMenu(p.id);
+  modal(`<div class="box mmenu">${profileCardHTML(uid, name)}${friendBtnHTML(uid)}<div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    e => { if (e.target.closest('[data-a="friend"]')) { askFriend(uid, '', name); closeModal(); } });
+}
+const friendBtnHTML = uid => uid === S.uid ? '' : isFriend(uid) ? '<button class="btn" disabled>✓ Vocês são amigos</button>'
+  : ME.fout.some(x => x.uid === uid) ? '<button class="btn" disabled>Pedido de amizade enviado</button>' : `<button class="btn" data-a="friend">${icon('userPlus')} Adicionar amigo</button>`;
+
+/* ---------- editor de perfil ---------- */
+async function profileEditor() {
+  const d = { ...ME.prof }; const nb = {};   // nb.av/nb.bn = { buf, mime } novos (ou null = remover)
+  const urls = {};
+  for (const k of ['av', 'bn']) if (d[k]) urls[k] = await ensureMine(d[k].id);
+  const prev = () => { const host = $('#pePrev'); if (host) host.innerHTML = profileCardHTML(S.uid || 'eu', $('#peName')?.value || myName(), { ...d, color: safeColor(d.color), tag: cleanTag(d.tag) }, { ...urls, inline: true }); };
+  modal(`<div class="box settings prof"><h3>Seu perfil</h3>
+    <div id="pePrev"></div>
+    <label>Nome<input id="peName" maxlength="32" value="${esc(myName())}"></label>
+    <div class="row2"><button class="btn sm" data-pick="av">Trocar foto</button><button class="btn sm" data-rm="av">Tirar foto</button><button class="btn sm" data-pick="bn">Trocar banner</button><button class="btn sm" data-rm="bn">Tirar banner</button></div>
+    <small class="hint">Foto até ${fmtSize(LIM.av.max)}, banner até ${fmtSize(LIM.bn.max)}. GIF animado pode.</small>
+    <label>Bio<textarea id="peBio" maxlength="190" rows="3" placeholder="Fale um pouco de você">${esc(d.bio)}</textarea></label>
+    <label>Tag (aparece do lado do nome)<input id="peTag" maxlength="16" value="${esc(d.tag)}" placeholder="Ex.: 🎮 gamer"></label>
+    <div class="row2"><label style="flex:1">Cor do nome<input type="color" id="peColor" value="${d.color || '#e8e8e8'}"></label><button class="btn sm" data-a="nocolor" style="align-self:flex-end">Cor padrão</button></div>
+    <label>Fonte do nome<select id="peFont">${Object.entries(FONTS).map(([k, [l, f]]) => `<option value="${k}" ${d.font === k ? 'selected' : ''} style="font-family:${esc(f || 'inherit')}">${l}</option>`).join('')}</select></label>
+    <input type="file" id="peFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-a="save">Salvar</button></div></div>`,
+    async e => {
+      const pk = e.target.closest('[data-pick]'); if (pk) { $('#peFile').dataset.k = pk.dataset.pick; $('#peFile').click(); return; }
+      const rm = e.target.closest('[data-rm]'); if (rm) { nb[rm.dataset.rm] = null; d[rm.dataset.rm] = null; urls[rm.dataset.rm] = ''; prev(); return; }
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'nocolor') { d.color = ''; prev(); }
+      if (a === 'save') {
+        e.target.disabled = true;
+        for (const k of ['av', 'bn']) if (k in nb) {
+          if (nb[k]) { const id = await shaBuf(nb[k].buf); await idb.set('b:' + id, nb[k].buf); d[k] = { id, mime: nb[k].mime, size: nb[k].buf.byteLength }; MINE.set(id, { ...d[k], n: k }); }
+          else d[k] = null;
+        }
+        ME.prof = cleanProf(d); await saveMe('prof');
+        const nm = safeName($('#peName').value); if (nm && nm !== 'Anônimo') { store.set('janjapeganois:name', nm); if ($('#inName')) $('#inName').value = nm; }
+        closeModal(); await applyMyProf();
+        if (ME.prof.av) { const u = await libUrl({ id: ME.prof.av.id, mime: ME.prof.av.mime }); if (u) homeAv.set(S.uid, u); } else homeAv.delete(S.uid);
+        renderHome(); toast('Perfil salvo. Vale para todos os servidores e grupos.');
+      }
+    });
+  const f = $('#peFile');
+  f.onchange = async () => {
+    const file = f.files[0], k = f.dataset.k; f.value = ''; if (!file) return;
+    try { nb[k] = await prepImg(file, k); urls[k] = URL.createObjectURL(new Blob([nb[k].buf], { type: nb[k].mime })); d[k] = { id: 'x', mime: nb[k].mime, size: 1 }; prev(); }
+    catch (err) { toast(String(err), 5000); }
+  };
+  $('#peBio').oninput = () => { d.bio = $('#peBio').value; prev(); };
+  $('#peTag').oninput = () => { d.tag = $('#peTag').value; prev(); };
+  $('#peColor').oninput = () => { d.color = $('#peColor').value; prev(); };
+  $('#peFont').onchange = () => { d.font = $('#peFont').value; prev(); };
+  $('#peName').oninput = prev;
+  prev();
+}
+async function applyMyProf() {   // usa e divulga meu perfil na sala atual
+  if (!S.uid) return;
+  for (const k of ['av', 'bn']) if (ME.prof[k]) await ensureMine(ME.prof[k].id);
+  PROF.set(S.uid, cleanProf(ME.prof)); profCss(); refreshAv(S.uid);
+  if (net && A.prof) {
+    const nm = safeName(store.get('janjapeganois:name') || S.name);
+    if (S.ready && nm !== S.name) { S.name = nm; $('#meName').innerHTML = `${nameHTML(S.uid, S.name)}<span class="tag">${tagOf(S.uid)}</span>`; broadcastState(); }
+    A.prof.send(pubProf(), okTargets()); renderPeople(); queueRebuild();
+  }
+}
+
+/* ---------- coleção: emojis, figurinhas, sons ---------- */
+const libUrls = new Map();
+async function libUrl(it) {
+  if (S.files.has(it.id)) return S.files.get(it.id).url;
+  if (libUrls.has(it.id)) return libUrls.get(it.id);
+  let buf = null; try { buf = await idb.get('b:' + it.id); } catch {}
+  if (!buf) return '';
+  const u = URL.createObjectURL(new Blob([buf], { type: it.mime })); libUrls.set(it.id, u); return u;
+}
+async function libPanel(tab = 'e') {
+  const items = libOf(tab);
+  const cells = await Promise.all(items.map(async it => {
+    const u = await libUrl(it);
+    return `<div class="litem" data-id="${it.id}">${tab === 'a' ? `<button class="btn sm" data-play="${it.id}">▶</button>` : `<img src="${u}" alt="">`}<span>${tab === 'e' ? ':' + esc(it.n) + ':' : esc(it.n)}</span><button class="iconbtn" data-del="${it.id}" title="Apagar">${icon('trash')}</button></div>`;
+  }));
+  const acc = tab === 'a' ? 'audio/*' : 'image/png,image/jpeg,image/gif,image/webp';
+  modal(`<div class="box settings lib"><h3>Minha coleção</h3>
+    <div class="tabs ltabs">${['e', 's', 'a'].map(k => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${k === 'e' ? 'Emojis' : k === 's' ? 'Figurinhas' : 'Sons'} (${libOf(k).length}/${LIM[k].n})</button>`).join('')}</div>
+    <p class="hint">${tab === 'e' ? `Use no chat escrevendo <b>:nome:</b> ou pelo botão de emoji. Até ${fmtSize(LIM.e.max)} cada.` : tab === 's' ? `Mande pelo botão de emoji, aba Figurinhas. Até ${fmtSize(LIM.s.max)} cada.` : `Toque na call pelo botão de efeitos sonoros. Até ${LIM.a.sec}s e ${fmtSize(LIM.a.max)} cada.`} GIF animado pode. Fica guardado só neste navegador.</p>
+    <div class="lgrid ${tab === 'a' ? 'snd' : ''}">${cells.join('') || '<p class="hint">Nada aqui ainda.</p>'}</div>
+    <div class="row2" style="margin-top:12px"><input id="libName" maxlength="24" placeholder="nome (opcional)"><button class="btn primary sm" data-add style="width:auto;margin:0">Adicionar ${tab === 'e' ? 'emoji' : tab === 's' ? 'figurinha' : 'som'}</button></div>
+    <input type="file" id="libFile" accept="${acc}" multiple hidden>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    async e => {
+      const t = e.target.closest('[data-tab]'); if (t) return libPanel(t.dataset.tab);
+      if (e.target.closest('[data-add]')) return $('#libFile').click();
+      const del = e.target.closest('[data-del]'); if (del) { await delLib(del.dataset.del, tab); return libPanel(tab); }
+      const pl = e.target.closest('[data-play]'); if (pl) { const it = ME.lib.find(x => x.id === pl.dataset.play); if (it) playSfxUrl(await libUrl(it), { who: 'Prévia', n: it.n, quiet: true }); }
+    });
+  $('#libFile').onchange = async () => {
+    const files = [...$('#libFile').files]; $('#libFile').value = ''; let base = $('#libName').value.trim().toLowerCase();
+    for (const [i, f] of files.entries()) {
+      try {
+        const r = tab === 'a' ? await prepAud(f) : await prepImg(f, tab);
+        let n = (base ? base + (files.length > 1 ? '_' + (i + 1) : '') : autoName(f)).replace(/[^a-z0-9_]/g, '_').slice(0, 24).padEnd(2, '_');
+        for (let j = 2; libOf(tab).some(x => x.n === n) && j < 99; j++) n = n.slice(0, 21) + '_' + j;
+        await addLib(tab, r.buf, r.mime, n);
+      } catch (err) { toast(`${f.name}: ${err}`, 5000); }
+    }
+    libPanel(tab);
+  };
+}
+async function saveFromChat(img) {
+  const id = img.dataset.fid, k = img.classList.contains('cemo') ? 'e' : 's';
+  const f = S.files.get(id), meta = S.fileMeta.get(id);
+  if (!f || S.typeOk.get(id) !== true) return;
+  const big = `<img src="${f.url}" alt="" style="max-width:220px;max-height:220px;display:block;margin:0 auto 12px">`;
+  if (ME.lib.some(x => x.id === id && x.k === k)) return modal(`<div class="box">${big}<p>Já está nos seus ${KNAME[k]}.</p><div class="row"><button class="btn" data-close>OK</button></div></div>`);
+  const sug = NAME_RE.test(img.dataset.emo || img.dataset.stk || '') ? (img.dataset.emo || img.dataset.stk) : 'item_' + id.slice(0, 4);
+  modal(`<div class="box">${big}<h3 style="text-align:center">Salvar ${k === 'e' ? 'emoji' : 'figurinha'}?</h3>
+    <label class="chk" style="display:block">Nome<input id="svName" maxlength="24" value="${esc(sug)}" style="display:block;width:100%;margin-top:6px;padding:9px;border-radius:6px;border:0;background:var(--rail);color:var(--txt)"></label>
+    <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Salvar na minha coleção</button></div></div>`,
+    async e => {
+      if (!e.target.closest('[data-go]')) return;
+      try { await addLib(k, await f.blob.arrayBuffer(), meta.mime, $('#svName').value.trim().toLowerCase()); closeModal(); toast('Salvo na sua coleção.'); }
+      catch (err) { toast(String(err), 4000); }
+    });
+}
+
+/* ---------- seletor de emojis/figurinhas no chat ---------- */
+async function emojiPicker(chat, host, tab = 'e') {
+  let pop = $('.epop', host);
+  if (pop && !pop.classList.contains('hidden') && pop.dataset.tab === tab && !tab.startsWith('!')) { pop.classList.add('hidden'); return; }
+  tab = tab.replace('!', '');
+  if (!pop) { pop = document.createElement('div'); pop.className = 'epop'; $('.composer', host).before(pop); }
+  pop.dataset.tab = tab; pop.classList.remove('hidden');
+  const mine = libOf(tab === 'e' ? 'e' : 's');
+  const cells = await Promise.all(mine.map(async it => `<button type="button" data-${tab === 'e' ? 'ce' : 'st'}="${it.id}" title="${tab === 'e' ? ':' + esc(it.n) + ':' : esc(it.n)}"><img src="${await libUrl(it)}" alt=""></button>`));
+  pop.innerHTML = `<div class="etabs"><button type="button" data-et="e" class="${tab === 'e' ? 'on' : ''}">Emojis</button><button type="button" data-et="s" class="${tab === 's' ? 'on' : ''}">Figurinhas</button><button type="button" data-et="lib">Gerenciar</button><button type="button" data-et="x">✕</button></div>
+    <div class="egrid ${tab === 's' ? 'stk' : ''}">${cells.join('')}${tab === 'e' ? UNI.map(u => `<button type="button" data-uni="${u}">${u}</button>`).join('') : mine.length ? '' : '<p class="hint">Você ainda não tem figurinhas. Clique em "Gerenciar" para adicionar, ou clique numa figurinha do chat para salvar.</p>'}</div>`;
+  pop.onclick = e => {
+    const et = e.target.closest('[data-et]');
+    if (et) { if (et.dataset.et === 'x') pop.classList.add('hidden'); else if (et.dataset.et === 'lib') { pop.classList.add('hidden'); libPanel(tab); } else emojiPicker(chat, host, '!' + et.dataset.et); return; }
+    const ins = t => { const ta = chat.ta, a = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, a) + t + ta.value.slice(ta.selectionEnd ?? a); ta.selectionStart = ta.selectionEnd = a + t.length; ta.focus(); ta.dispatchEvent(new Event('input')); };
+    const u = e.target.closest('[data-uni]'); if (u) return ins(u.dataset.uni);
+    const ce = e.target.closest('[data-ce]'); if (ce) { const it = ME.lib.find(x => x.id === ce.dataset.ce && x.k === 'e'); if (it) ins(`:${it.n}: `); return; }
+    const st = e.target.closest('[data-st]'); if (st) { const it = ME.lib.find(x => x.id === st.dataset.st && x.k === 's'); if (it) { pop.classList.add('hidden'); sendSticker(chat, it); } }
+  };
+}
+async function customEmojis(text) {
+  const ce = [];
+  for (const mt of text.matchAll(/:([a-z0-9_]{2,24}):/g)) {
+    const it = libOf('e').find(x => x.n === mt[1]);
+    if (it && !ce.some(c => c.n === it.n) && ce.length < 10) { await ensureMine(it.id); ce.push({ n: it.n, id: it.id, mime: it.mime, size: it.size }); }
+  }
+  return ce;
+}
+async function sendSticker(chat, it) {
+  await ensureMine(it.id);
+  const re = chat.replyTo && S.blocks.has(chat.replyTo) ? chat.replyTo : null;
+  const b = await publish({ ch: chat.ch, type: 'msg', text: '', d: { st: { n: it.n, id: it.id, mime: it.mime, size: it.size }, ...(re ? { re } : {}) } });
+  if (b) setReply(chat, null);
+}
+function dataOk(d, type) {   // o que pode vir junto de uma mensagem
+  const ks = Object.keys(d);
+  if (!ks.length || ks.some(k => !['re', 'ce', 'st'].includes(k))) return false;
+  if ('re' in d && !(typeof d.re === 'string' && HEX64.test(d.re))) return false;
+  if ('ce' in d) { if (!Array.isArray(d.ce) || !d.ce.length || d.ce.length > 10 || d.ce.some(c => !c || typeof c !== 'object' || Object.keys(c).length !== 4 || !NAME_RE.test(c.n) || !metaOk(c, 'e'))) return false; }
+  if ('st' in d) { const s = d.st; if (type !== 'msg' || !s || typeof s !== 'object' || Object.keys(s).length !== 4 || !NAME_RE.test(s.n) || !metaOk(s, 's')) return false; }
+  return true;
+}
+const emoImg = (id, n) => { const f = S.files.get(id); return `<img class="cemo" data-fid="${id}" data-emo="${n}" alt=":${n}:" title=":${n}: (clique para salvar)" ${f ? `src="${f.url}"` : ''}>`; };
+function stickerHTML(st) { const f = S.files.get(st.id); return `<div class="stk"><img data-fid="${st.id}" data-stk="${st.n}" alt="figurinha ${st.n}" title="${st.n} (clique para salvar)" ${f ? `src="${f.url}"` : ''}></div>`; }
+
+/* ---------- efeitos sonoros na call ---------- */
+let sfxLast = 0;
+async function sfxPanel() {
+  const snds = libOf('a');
+  modal(`<div class="box settings"><h3>Efeitos sonoros</h3>
+    ${S.inCall ? '' : '<p class="hint">Entre na call para tocar para todos.</p>'}
+    <div class="sfxgrid">${snds.map(it => `<button class="btn" data-sfx="${it.id}">${esc(it.n)}</button>`).join('') || '<p class="hint">Você ainda não tem sons.</p>'}</div>
+    <button class="btn sm" data-a="lib" style="width:auto">Adicionar ou apagar sons</button>
+    <label>Volume dos efeitos que eu ouço: <b id="sfxV">${P.sfxVol}%</b><input type="range" id="sfxVol" min="0" max="100" value="${P.sfxVol}"></label>
+    <label class="chk"><input type="checkbox" id="sfxMute" ${P.sfxMute ? 'checked' : ''}> Não tocar efeitos dos outros</label>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    e => {
+      const b = e.target.closest('[data-sfx]'); if (b) { const it = ME.lib.find(x => x.id === b.dataset.sfx && x.k === 'a'); if (it) sendSfx(it); return; }
+      if (e.target.closest('[data-a="lib"]')) libPanel('a');
+    });
+  $('#sfxVol').oninput = e => { P.sfxVol = +e.target.value; $('#sfxV').textContent = P.sfxVol + '%'; store.set('jpn:sfxVol', String(P.sfxVol)); };
+  $('#sfxMute').onchange = e => { P.sfxMute = e.target.checked; store.set('jpn:sfxMute', P.sfxMute ? '1' : '0'); };
+}
+async function sendSfx(it) {
+  if (!S.inCall) return toast('Entre na call para tocar efeitos.');
+  if (Date.now() - sfxLast < 2000) return toast('Espere um pouquinho entre um efeito e outro.');
+  sfxLast = Date.now();
+  const url = await ensureMine(it.id);
+  A.sfx.send({ id: it.id, n: it.n, mime: it.mime, size: it.size }, callPeerIds());
+  playSfxUrl(url, { who: 'Você', n: it.n });
+}
+function onSfx(m, pid, p) {
+  if (!S.inCall || !p.inCall || P.sfxMute || S.deaf || LOCAL.ignore.has(p.uid) || S.muted.has(p.uid) || LOCAL.vmute.has(p.uid)) return;
+  if (!m || typeof m !== 'object' || !NAME_RE.test(m.n) || !metaOk(m, 'a')) return;
+  const now = Date.now(); if (now - (p.sfxAt || 0) < 1500) return; p.sfxAt = now;
+  const w = { who: dn(p.name, p.uid), n: m.n, t: now, uid: p.uid };
+  const f = S.files.get(m.id); if (f) return playSfxUrl(f.url, w);
+  S.fileMeta.set(m.id, { id: m.id, name: m.n, mime: m.mime, size: m.size });
+  S.evicted.delete(m.id); S.fileTries.delete(m.id); S.failedFiles.delete(m.id);
+  sfxWait.set(m.id, w); requestFile(m.id, pid, true);
+}
+function playSfxUrl(url, w) {
+  if (!url || (S.deaf && !w.quiet)) return;
+  const a = new Audio(url);
+  a.volume = Math.max(0, Math.min(1, (P.sfxVol / 100) * (w.uid ? Math.min(1, vGain(w.uid)) : 1)));
+  if (canSink && S.dev.out) a.setSinkId?.(S.dev.out).catch(() => {});
+  a.play().catch(() => {});
+  setTimeout(() => { a.pause(); a.removeAttribute('src'); a.load(); }, (LIM.a.sec + 1) * 1000);
+  if (!w.quiet) toast(`🔊 ${w.who}: ${w.n}`, 1800);
+}
+
+/* ---------- caixa de entrada pessoal (amigos e convites de grupo) ----------
+   Cada pessoa escuta uma sala só dela ("ix" + etiqueta). Quem quer mandar algo entra nela,
+   as duas se identificam com assinatura (ninguém se passa por outro) e a mensagem é entregue. */
+const inboxCode = uid => 'ix' + uid;
+async function ibHello(code, n) { const ts = Date.now(); return { pk: S.pk, ts, sig: await sign(`ih|${code}|${n.selfId}|${ts}`), name: myName() }; }
+async function ibVerify(code, h, pid) {
+  if (!h || typeof h !== 'object' || typeof h.pk !== 'string' || !PK_RE.test(h.pk) || typeof h.sig !== 'string' || !SIG_RE.test(h.sig) || !Number.isFinite(h.ts) || Math.abs(Date.now() - h.ts) > 600000) return null;
+  if (!await verify(h.pk, h.sig, `ih|${code}|${pid}|${h.ts}`)) return null;
+  return { pk: h.pk, uid: await uidOf(h.pk), name: safeName(h.name) };
+}
+function openInbox() {
+  if (INB || !T || !S.uid) return;
+  const code = inboxCode(S.uid), n = INB = makeNet(T, code);
+  const ih = n.action('ih'), im = n.action('im'), who = new Map(), cnt = new Map();
+  setInterval(() => cnt.clear(), 60000);
+  n.onJoin = async pid => { if (who.size < 60) ih.send(await ibHello(code, n), [pid]); };
+  n.onLeave = pid => who.delete(pid);
+  ih.on(async (h, pid) => { if (typeof pid !== 'string' || !PID_RE.test(pid) || who.has(pid)) return; const v = await ibVerify(code, h, pid); if (v && v.uid !== S.uid) who.set(pid, v); });
+  im.on(async (m, pid) => {
+    const v = who.get(pid); if (!v || !m || typeof m !== 'object' || typeof m.t !== 'string' || typeof m.n !== 'string' || m.n.length > 20) return;
+    const c = (cnt.get(v.uid) || 0) + 1; cnt.set(v.uid, c); if (c > 20) return;   // anti-spam
+    try { if (JSON.stringify(m.p ?? null).length > 20000) return; await onInbox(m.t, m.p, v); } catch (e) { console.warn('inbox', e); }
+    im.send({ t: 'ack', n: m.n }, [pid]);
+  });
+  n.start();
+}
+function dial(uid, msgs, ms = 25000) {   // entra na caixa da pessoa, entrega e sai
+  return new Promise(res => {
+    if (!T || !UID_RE.test(uid) || uid === S.uid || !msgs.length) return res(false);
+    const code = inboxCode(uid), n = makeNet(T, code), ih = n.action('ih'), im = n.action('im');
+    const left = new Set(msgs.map(m => m.n)); let done = false, target = null;
+    const end = ok => { if (done) return; done = true; clearTimeout(tm); setTimeout(() => n.leave(), 400); res(ok); };
+    const tm = setTimeout(() => end(false), ms);
+    n.onJoin = async pid => ih.send(await ibHello(code, n), [pid]);
+    ih.on(async (h, pid) => {
+      if (target) return; const v = await ibVerify(code, h, pid);
+      if (!v || v.uid !== uid) return;   // só entrega para a dona da caixa
+      target = pid; for (const m of msgs) im.send({ t: m.t, p: m.p, n: m.n }, [pid]);
+    });
+    im.on((m, pid) => { if (pid !== target || m?.t !== 'ack') return; left.delete(m.n); if (!left.size) end(true); });
+    n.start();
+  });
+}
+const dialing = new Set();
+async function sendIb(uid, t, p, keep = true) {
+  const m = { to: uid, t, p, n: randStr(10), at: Date.now() };
+  if (keep) { ME.outbox.push(m); if (ME.outbox.length > 300) ME.outbox.splice(0, ME.outbox.length - 300); await saveMe('outbox'); return pump(uid); }
+  return dial(uid, [m], 20000);
+}
+async function pump(uid) {
+  if (dialing.has(uid)) return; const items = ME.outbox.filter(o => o.to === uid).slice(0, 20); if (!items.length) return;
+  dialing.add(uid);
+  try { if (await dial(uid, items)) { const ok = new Set(items.map(i => i.n)); ME.outbox = ME.outbox.filter(o => !ok.has(o.n)); await saveMe('outbox'); } }
+  finally { dialing.delete(uid); }
+}
+async function pumpAll() {
+  ME.outbox = ME.outbox.filter(o => Date.now() - o.at < 14 * 864e5);
+  const uids = [...new Set(ME.outbox.map(o => o.to))];
+  for (let i = 0; i < uids.length; i += 3) await Promise.all(uids.slice(i, i + 3).map(pump));
+}
+async function onInbox(t, p, v) {
+  const friend = ME.friends.find(f => f.uid === v.uid);
+  if (friend && friend.name !== v.name) { friend.name = v.name; friend.pk = v.pk; saveMe('friends'); }
+  if (t === 'freq') {
+    if (friend) return sendIb(v.uid, 'facc', {});
+    if (ME.fout.some(x => x.uid === v.uid)) { addFriend(v); return sendIb(v.uid, 'facc', {}); }   // os dois pediram
+    if (ME.fin.some(x => x.uid === v.uid) || ME.fin.length >= 50 || LOCAL.ignore.has(v.uid)) return;
+    ME.fin.push({ uid: v.uid, pk: v.pk, name: v.name, at: Date.now() }); await saveMe('fin');
+    toast(`${v.name} ${tagOf(v.uid)} quer ser seu amigo. Veja na tela inicial.`, 6000); ping(); renderHome();
+  } else if (t === 'facc') {
+    if (!ME.fout.some(x => x.uid === v.uid) && !friend) return;   // ninguém vira seu amigo sem você ter pedido
+    if (!friend) { addFriend(v); toast(`${v.name} aceitou seu pedido de amizade!`, 5000); }
+  } else if (t === 'fdel') {
+    ME.friends = ME.friends.filter(f => f.uid !== v.uid); await saveMe('friends'); renderHome();
+  } else if (t === 'grp') await recvGroup(p, v);
+  else if (t === 'ring') {
+    const g = findGroup(String(p?.code || '')); if (!g || g.removed || !g.allow.includes(v.uid)) return;
+    g.activeAt = Date.now(); renderHome();
+    if (S.group?.code === g.code) return;
+    actToast(`${v.name} está no grupo ${g.name}`, 'Entrar', () => goGroup(g.code));
+  }
+}
+function addFriend(v) {
+  ME.fout = ME.fout.filter(x => x.uid !== v.uid); ME.fin = ME.fin.filter(x => x.uid !== v.uid);
+  if (!isFriend(v.uid)) ME.friends.push({ uid: v.uid, pk: v.pk, name: v.name, since: Date.now() });
+  saveMe('friends', 'fout', 'fin'); renderHome();
+}
+async function askFriend(uid, pk, name) {
+  if (!UID_RE.test(uid) || uid === S.uid) return toast('Código de amigo inválido.');
+  if (isFriend(uid)) return toast('Vocês já são amigos.');
+  const inc = ME.fin.find(x => x.uid === uid); if (inc) return acceptFriend(uid);
+  if (!ME.fout.some(x => x.uid === uid)) { ME.fout.push({ uid, name: name || '', at: Date.now() }); await saveMe('fout'); }
+  toast('Pedido de amizade enviado. Chega quando a pessoa estiver com o app aberto.'); renderHome();
+  sendIb(uid, 'freq', {});
+}
+async function acceptFriend(uid) { const r = ME.fin.find(x => x.uid === uid); if (!r) return; addFriend(r); sendIb(uid, 'facc', {}); }
+async function removeFriend(uid) { ME.friends = ME.friends.filter(f => f.uid !== uid); ME.fin = ME.fin.filter(f => f.uid !== uid); ME.fout = ME.fout.filter(f => f.uid !== uid); await saveMe('friends', 'fin', 'fout'); renderHome(); sendIb(uid, 'fdel', {}); }
+function actToast(msg, label, fn) {
+  const box = $('#toast'); const d = document.createElement('div'); d.className = 'act';
+  d.innerHTML = `<span>${esc(msg)}</span> <button class="btn sm primary">${esc(label)}</button>`;
+  $('button', d).onclick = () => { d.remove(); fn(); }; box.appendChild(d); setTimeout(() => d.remove(), 20000);
+}
+
+/* ---------- grupos privados ----------
+   O dono assina de antemão a "gênese" e a lista de membros; todo membro guarda essa cópia.
+   Quem abre o grupo primeiro recria a sala com essa gênese (sempre a mesma), então ninguém
+   de fora consegue entrar e o nome do grupo sobrevive. As mensagens somem quando todos saem. */
+async function signFor(code, f) {
+  const b = { prev: f.prev ?? null, ts: f.ts, pk: S.pk, author: myName(), ch: 'sys', type: f.type, text: f.text || '', file: null, m: [], d: f.d };
+  b.id = await sha(body(b)); b.sig = await sign(b.id + '|' + code); return b;
+}
+const grpCfg = uids => ({ ...DEF_CFG, locked: true, allow: uids, everyone: 'all', maxCams: 25, maxScr: 25, maxMB: 25 });
+async function createGroup(name, uids) {
+  name = cleanName(name).slice(0, 40); uids = [...new Set(uids)].filter(isFriend).slice(0, GROUP_MAX - 1);
+  if (!uids.length) return toast('Escolha pelo menos um amigo.');
+  const salt = randStr(10), code = await codeFor(S.pk, salt), ts = Date.now();
+  const g = await signFor(code, { type: 'genesis', ts, text: name, d: { salt } });
+  const c = await signFor(code, { type: 'cfg', prev: g.id, ts: ts + 1, d: grpCfg([S.uid, ...uids]) });
+  const members = [{ uid: S.uid, name: myName() }, ...uids.map(u => ({ uid: u, name: ME.friends.find(f => f.uid === u).name }))];
+  const rec = { code, salt, owner: S.pk, ownerUid: S.uid, name, blocks: [g, c], allow: [S.uid, ...uids], members, ver: c.ts };
+  ME.groups.push(rec); await saveMe('groups'); renderHome();
+  for (const u of uids) sendIb(u, 'grp', wireGroup(rec));
+  toast(`Grupo "${name}" criado. Os convites chegam quando cada amigo abrir o app.`, 5000);
+  return rec;
+}
+const wireGroup = r => ({ owner: r.owner, salt: r.salt, blocks: r.blocks, members: r.members.map(m => ({ uid: m.uid, name: m.name })) });
+async function verifyGroup(r) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.blocks) || r.blocks.length < 2 || r.blocks.length > 60 || typeof r.owner !== 'string' || !PK_RE.test(r.owner) || typeof r.salt !== 'string' || !/^[a-z2-9]{6,20}$/.test(r.salt)) return null;
+  const code = await codeFor(r.owner, r.salt), bs = [];
+  for (const raw of r.blocks) {
+    if (!raw || typeof raw !== 'object' || raw.pk !== r.owner || raw.ch !== 'sys' || typeof raw.sig !== 'string' || !SIG_RE.test(raw.sig)) return null;
+    const b = build(raw);
+    if (!b || await sha(body(b)) !== raw.id || !await verify(b.pk, raw.sig, raw.id + '|' + code)) return null;
+    b.sig = raw.sig; bs.push(b);
+  }
+  if (bs[0].type !== 'genesis' || bs[0].prev !== null || String(bs[0].d?.salt) !== r.salt || bs.slice(1).some(b => b.type !== 'cfg')) return null;
+  const last = bs.slice(1).sort((a, b) => a.ts - b.ts).at(-1), allow = normCfg(last.d).allow;
+  if (allow.length > GROUP_MAX) return null;
+  const ownerUid = await uidOf(r.owner);
+  const members = (Array.isArray(r.members) ? r.members : []).filter(m => m && UID_RE.test(m.uid) && allow.includes(m.uid)).slice(0, GROUP_MAX).map(m => ({ uid: m.uid, name: safeName(m.name) }));
+  return { code, salt: r.salt, owner: r.owner, ownerUid, name: cleanName(bs[0].text).slice(0, 40), blocks: bs, allow, members, ver: last.ts };
+}
+async function recvGroup(p, v) {
+  const rec = await verifyGroup(p); if (!rec) return;
+  if (v.uid !== rec.ownerUid || !isFriend(v.uid)) return;   // só o dono do grupo, que é seu amigo, convida
+  const old = findGroup(rec.code);
+  if (old && old.ver >= rec.ver) return;
+  if (!rec.allow.includes(S.uid)) { if (old) { old.removed = true; await saveMe('groups'); renderHome(); toast(`Você saiu da lista do grupo ${old.name}.`); } return; }
+  if (old) Object.assign(old, rec, { removed: false }); else { ME.groups.push(rec); toast(`${v.name} colocou você no grupo "${rec.name}".`, 6000); ping(); }
+  await saveMe('groups'); renderHome();
+}
+async function setGroupMembers(g, uids) {   // só o dono: adiciona ou tira gente
+  if (g.ownerUid !== S.uid) return;
+  const allow = [S.uid, ...[...new Set(uids)].filter(u => u !== S.uid)].slice(0, GROUP_MAX);
+  const lastB = g.blocks.slice().sort((a, b) => a.ts - b.ts).at(-1);
+  const c = await signFor(g.code, { type: 'cfg', prev: lastB.id, ts: Math.max(Date.now(), lastB.ts + 1), d: grpCfg(allow) });
+  const before = new Set(g.allow);
+  g.blocks.push(c); if (g.blocks.length > 50) g.blocks.splice(1, g.blocks.length - 50);
+  g.allow = allow; g.ver = c.ts;
+  const known = new Map(g.members.map(m => [m.uid, m.name])); for (const f of ME.friends) known.set(f.uid, known.get(f.uid) || f.name);
+  g.members = allow.map(u => ({ uid: u, name: u === S.uid ? myName() : known.get(u) || '?' }));
+  await saveMe('groups'); renderHome();
+  for (const u of new Set([...before, ...allow])) if (u !== S.uid) sendIb(u, 'grp', wireGroup(g));
+  if (S.group?.code === g.code && S.genesis) { A.block.send(c, okTargets()); await addBlock(c, null); }
+}
+function groupCfgSeen(b) {   // nova lista de membros chegou pela sala: guarda na minha cópia
+  const g = S.group; if (!g || b.pk !== g.owner || g.blocks.some(x => x.id === b.id)) return;
+  g.blocks.push({ id: b.id, prev: b.prev, ts: b.ts, pk: b.pk, author: b.author, ch: b.ch, type: b.type, text: b.text, file: null, m: [], d: b.d, sig: b.sig });
+  if (b.ts > g.ver) { g.ver = b.ts; g.allow = normCfg(b.d).allow; g.members = g.allow.map(u => g.members.find(m => m.uid === u) || { uid: u, name: okPeers().find(p => p.uid === u)?.name || '?' }); }
+  saveMe('groups');
+}
+function groupEnforce() {
+  if (!S.group || !S.genesis) return;
+  const allow = cfgNow().allow;
+  if (!isOwner(S.uid) && !allow.includes(S.uid)) return gone('private');
+  for (const p of okPeers()) if (!isOwner(p.uid) && !allow.includes(p.uid)) blockPid(p.id);
+}
+function goGroup(code) {
+  try { if (net) { leaveCall(true); net.leave(); } } catch {}
+  location.hash = '#g-' + code; location.reload();
+}
+function startGroup(g) {
+  if (!$('#inName').value.trim()) { $('#inName').focus(); return loginErr('Digite seu nome.'); }
+  if (g.removed) return toast('Você não está mais neste grupo.');
+  const name = safeName($('#inName').value); store.set('janjapeganois:name', name);
+  Object.assign(S, { name, code: g.code, creator: false, group: g });
+  history.replaceState(null, '', '#g-' + g.code);
+  boot();
+}
+function ringGroup(g) { for (const u of g.allow) if (u !== S.uid) sendIb(u, 'ring', { code: g.code }, false); }
+
+/* ---------- tela inicial: perfil, amigos, grupos ---------- */
+function renderHome() {
+  const h = $('#home'); if (!h || !S.uid) return;
+  const keep = $('#frCode')?.value || '', focus = document.activeElement?.id === 'frCode';
+  const fr = ME.friends.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const fav = uid => { const u = homeAv.get(uid); return `<div class="av ${u ? 'img' : ''}" style="background:${bg(uid)}">${u ? `<img src="${u}" alt="">` : esc(initial(ME.friends.find(f => f.uid === uid)?.name || '?'))}</div>`; };
+  const myAv = homeAv.get(S.uid);
+  h.innerHTML = `<div class="hprof"><div class="av ${myAv ? 'img' : ''}" style="background:${bg(S.uid)}">${myAv ? `<img src="${myAv}" alt="">` : esc(initial(myName()))}</div>
+      <div class="nm"><b>${esc(myName())}</b> <span class="tag">${tagOf(S.uid)}</span>${ME.prof.tag ? `<span class="utag">${esc(ME.prof.tag)}</span>` : ''}<small>${ME.prof.bio ? esc(ME.prof.bio.slice(0, 60)) : 'Sem bio ainda'}</small></div>
+      <button class="btn sm" data-h="prof">Editar perfil</button></div>
+    <div class="hbtns"><button class="btn sm" data-h="lib">Emojis, figurinhas e sons (${ME.lib.length})</button><button class="btn sm" data-h="backup">Exportar / importar (levar para outro navegador)</button></div>
+    <h4>Grupos privados <button class="btn sm" data-h="newgrp">+ Criar</button></h4>
+    <div class="hlist">${ME.groups.map(g => `<div class="hrow ${g.removed ? 'off' : ''}"><div class="av" style="background:${bg(g.code)}">${esc(initial(g.name))}</div><div class="nm"><b>${esc(g.name)}</b><small>${g.removed ? 'você não está mais neste grupo' : `${g.allow.length} membros${Date.now() - (g.activeAt || 0) < 300000 ? ' · <span class="on">alguém está lá agora</span>' : ''}`}</small></div>
+      ${g.removed ? '' : `<button class="btn sm primary" data-g="${g.code}">Entrar</button>`}<button class="iconbtn" data-gm="${g.code}" title="Opções">${icon('gear')}</button></div>`).join('') || '<p class="hint">Crie um grupo com seus amigos. O grupo fica salvo; as mensagens somem quando todos saem.</p>'}</div>
+    <h4>Amigos (${fr.length})</h4>
+    ${ME.fin.length ? `<div class="hlist">${ME.fin.map(r => `<div class="hrow"><div class="av" style="background:${bg(r.uid)}">${esc(initial(r.name))}</div><div class="nm"><b>${esc(r.name)}</b> <span class="tag">${tagOf(r.uid)}</span><small>quer ser seu amigo</small></div><button class="btn sm ok" data-fa="${r.uid}">Aceitar</button><button class="btn sm" data-fr="${r.uid}">Recusar</button></div>`).join('')}</div>` : ''}
+    <div class="hlist">${fr.map(f => `<div class="hrow">${fav(f.uid)}<div class="nm"><b>${esc(f.name)}</b> <span class="tag">${tagOf(f.uid)}</span></div><button class="iconbtn" data-fx="${f.uid}" title="Desfazer amizade">${icon('trash')}</button></div>`).join('')}
+      ${ME.fout.map(f => `<div class="hrow off"><div class="av" style="background:${bg(f.uid)}">?</div><div class="nm"><b>${esc(f.name || 'Código ' + f.uid.slice(0, 6) + '…')}</b><small>pedido enviado, esperando</small></div><button class="iconbtn" data-fx="${f.uid}" title="Cancelar">✕</button></div>`).join('')}</div>
+    <div class="row2"><input id="frCode" placeholder="Código de amigo de alguém" maxlength="40"><button class="btn sm" data-h="addfr">Adicionar</button></div>
+    <small class="hint">Seu código de amigo: <b class="fcode">${S.uid}</b> <button class="btn sm" data-h="copyfr">Copiar</button></small>`;
+  if (keep) $('#frCode').value = keep; if (focus) $('#frCode').focus();
+  h.onclick = async e => {
+    const a = e.target.closest('[data-h]')?.dataset.h;
+    if (a === 'prof') return profileEditor();
+    if (a === 'lib') return libPanel('e');
+    if (a === 'backup') return backupDialog();
+    if (a === 'newgrp') return groupDialog();
+    if (a === 'copyfr') { try { await navigator.clipboard.writeText(S.uid); toast('Código copiado.'); } catch { toast(S.uid, 8000); } return; }
+    if (a === 'addfr') { const c = $('#frCode').value.trim().toLowerCase().replace(/[^0-9a-f]/g, ''); return askFriend(c, '', ''); }
+    const t = e.target.closest('[data-g]'); if (t) { const g = findGroup(t.dataset.g); if (g) startGroup(g); return; }
+    const gm = e.target.closest('[data-gm]'); if (gm) return groupMenu(findGroup(gm.dataset.gm));
+    const fa = e.target.closest('[data-fa]'); if (fa) return acceptFriend(fa.dataset.fa);
+    const frj = e.target.closest('[data-fr]'); if (frj) { ME.fin = ME.fin.filter(x => x.uid !== frj.dataset.fr); await saveMe('fin'); return renderHome(); }
+    const fx = e.target.closest('[data-fx]'); if (fx && confirm('Desfazer amizade / cancelar pedido?')) return removeFriend(fx.dataset.fx);
+  };
+}
+function friendChecks(sel = [], skip = []) {
+  const fr = ME.friends.filter(f => !skip.includes(f.uid));
+  return fr.length ? `<div class="fchecks">${fr.map(f => `<label class="chk"><input type="checkbox" value="${f.uid}" ${sel.includes(f.uid) ? 'checked' : ''}> ${esc(f.name)} <span class="tag">${tagOf(f.uid)}</span></label>`).join('')}</div>` : '<p class="hint">Adicione amigos primeiro (pelo código de amigo ou pelo menu de alguém num servidor).</p>';
+}
+function groupDialog() {
+  modal(`<div class="box settings"><h3>Novo grupo privado</h3>
+    <label>Nome do grupo<input id="gName" maxlength="40" placeholder="Ex.: Os de sempre"></label>
+    <label>Quem entra (até ${GROUP_MAX - 1} amigos)</label>${friendChecks()}
+    <p class="hint">Só quem está na lista consegue entrar. O grupo fica salvo para todos; as mensagens existem só enquanto alguém do grupo estiver dentro.</p>
+    <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Criar grupo</button></div></div>`,
+    async e => {
+      if (!e.target.closest('[data-go]')) return;
+      const uids = $$('.fchecks input:checked').map(i => i.value);
+      if (uids.length > GROUP_MAX - 1) return toast(`No máximo ${GROUP_MAX - 1} amigos.`);
+      if (await createGroup($('#gName').value || 'Grupo de ' + myName(), uids)) closeModal();
+    });
+}
+function groupMenu(g) {
+  if (!g) return;
+  const own = g.ownerUid === S.uid;
+  modal(`<div class="box settings"><h3>${esc(g.name)}</h3>
+    <p class="hint">Membros: ${g.members.map(m => esc(m.name) + (m.uid === g.ownerUid ? ' (dono)' : '')).join(', ')}</p>
+    ${own ? `<label>Membros (marque quem fica)</label>${friendChecks(g.allow)}<button class="btn primary" data-a="save">Salvar membros</button>` : ''}
+    <button class="btn red" data-a="leave">${own ? 'Apagar o grupo da minha lista' : 'Sair do grupo'}</button>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    async e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'save') { const uids = $$('.fchecks input:checked').map(i => i.value); const keep = g.allow.filter(u => u !== S.uid && !isFriend(u)); await setGroupMembers(g, [...keep, ...uids]); closeModal(); toast('Membros atualizados.'); }
+      if (a === 'leave' && confirm('Tirar este grupo da sua lista?')) { ME.groups = ME.groups.filter(x => x.code !== g.code); await saveMe('groups'); closeModal(); renderHome(); }
+    });
+}
+async function loadHomeAvatars() {
+  if (ME.prof.av) { const u = await libUrl({ id: ME.prof.av.id, mime: ME.prof.av.mime }); if (u) homeAv.set(S.uid, u); }
+  for (const f of ME.friends) { try { const x = await idb.get('fav:' + f.uid); if (x?.buf && IMG_OK.test(x.mime) && sniff(x.buf.slice(0, 32), x.mime)) homeAv.set(f.uid, URL.createObjectURL(new Blob([x.buf], { type: x.mime }))); } catch {} }
+}
+async function initHome() {
+  try { await loadIdentity(); } catch { return; }
+  await loadMe(); await loadHomeAvatars();
+  renderHome();
+  let nt = 0; $('#inName')?.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(() => { const v = $('#inName')?.value.trim(); if (!$('#inName')) return; if (v) store.set('janjapeganois:name', safeName(v)); renderHome(); }, 500); });
+  const gh = location.hash.match(/^#g-([a-z2-9]{16})$/);
+  try { T ||= await loadLib(); } catch { return; }
+  openInbox(); pumpAll(); setInterval(pumpAll, 120000);
+  if (gh && $('#login')) { const g = findGroup(gh[1]); if (g && $('#inName').value.trim()) startGroup(g); }
+}
+
+
+/* ---------- levar tudo para outro navegador (backup com senha) ----------
+   Vai junto a identidade (chave), então o arquivo/código é cifrado com AES-GCM e uma senha. */
+const gz = async (u8, de) => { const cs = new (de ? DecompressionStream : CompressionStream)('gzip'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); };
+async function passKey(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', enc(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt), await gz(enc(JSON.stringify(obj)))));
+  const out = new Uint8Array(4 + 16 + 12 + ct.length); out.set(enc('JPN1')); out.set(salt, 4); out.set(iv, 20); out.set(ct, 32); return out;
+}
+async function unseal(u8, pass) {
+  if (u8.length < 40 || new TextDecoder().decode(u8.slice(0, 4)) !== 'JPN1') throw 'Isso não é um backup do JanjaPegaNois.';
+  let plain; try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.slice(20, 32) }, await passKey(pass, u8.slice(4, 20)), u8.slice(32)); } catch { throw 'Senha errada (ou backup corrompido).'; }
+  return JSON.parse(new TextDecoder().decode(await gz(new Uint8Array(plain), true)));
+}
+async function upgradeIdentity() {   // identidades antigas não podiam ser copiadas: cria uma nova que pode
+  const kp = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']);
+  await idb.set('identity-v1', kp); PRIV = null; await loadIdentity();
+}
+async function buildBackup(full) {
+  const jwk = await crypto.subtle.exportKey('jwk', PRIV);
+  const prefs = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(jpn:|janjapeganois:)/.test(k)) prefs[k] = localStorage.getItem(k); } } catch {}
+  const o = { v: 1, at: Date.now(), id: jwk, me: { prof: ME.prof, lib: ME.lib, friends: ME.friends, fin: ME.fin, fout: ME.fout, groups: ME.groups, outbox: ME.outbox }, prefs, bytes: {}, fav: {} };
+  if (full) {
+    for (const id of MINE.keys()) { try { const b = await idb.get('b:' + id); if (b) o.bytes[id] = b64u(b); } catch {} }
+    for (const f of ME.friends) { try { const x = await idb.get('fav:' + f.uid); if (x?.buf) o.fav[f.uid] = { id: x.id, mime: x.mime, buf: b64u(x.buf) }; } catch {} }
+  } else {   // código de texto: sem imagens e sons
+    o.me = { ...o.me, prof: { ...ME.prof, av: null, bn: null }, lib: [] };
+  }
+  return o;
+}
+function backupDialog() {
+  modal(`<div class="box settings"><h3>Levar para outro navegador</h3>
+    <p class="hint">Leva sua identidade (etiqueta ${tagOf(S.uid)}), perfil, amigos, grupos e preferências. Quem tiver o backup <b>e a senha</b> vira "você", então guarde bem e não mande para ninguém.</p>
+    <label>Senha do backup<input type="password" id="bkP1" autocomplete="new-password" placeholder="mínimo 6 caracteres"></label>
+    <label>Repita a senha<input type="password" id="bkP2" autocomplete="new-password"></label>
+    <div class="row2"><button class="btn primary sm" data-a="file">Baixar arquivo (completo)</button><button class="btn sm" data-a="code">Gerar código de texto (sem fotos, emojis e sons)</button></div>
+    <textarea id="bkOut" class="hidden" readonly rows="5" style="width:100%;margin-top:10px;background:var(--rail);color:var(--txt);border:0;border-radius:6px;padding:8px;font-family:Consolas,monospace;font-size:12px;word-break:break-all"></textarea>
+    <h3 style="margin-top:22px">Importar aqui</h3>
+    <p class="hint">Substitui a identidade, o perfil, os amigos e os grupos deste navegador pelos do backup.</p>
+    <div class="row2"><button class="btn sm" data-a="pickfile">Escolher arquivo</button><input id="bkCode" placeholder="ou cole o código aqui"></div>
+    <label>Senha do backup<input type="password" id="bkIn" autocomplete="current-password"></label>
+    <button class="btn primary" data-a="import">Importar</button>
+    <input type="file" id="bkFile" accept=".janja,application/octet-stream" hidden>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    async e => {
+      const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+      if (a === 'file' || a === 'code') {
+        const p1 = $('#bkP1').value; if (p1.length < 6) return toast('Senha com pelo menos 6 caracteres.'); if (p1 !== $('#bkP2').value) return toast('As senhas não são iguais.');
+        if (!PRIV.extractable) {
+          if ((ME.friends.length || ME.groups.length) && !confirm('Sua identidade foi criada numa versão antiga e não pode ser copiada. Para exportar, o app cria uma identidade nova: sua etiqueta muda e amigos/grupos atuais precisam ser refeitos. Continuar?')) return;
+          await upgradeIdentity(); ME.friends = []; ME.fin = []; ME.fout = []; ME.groups = []; ME.outbox = []; await saveMe('friends', 'fin', 'fout', 'groups', 'outbox');
+          toast('Identidade nova criada. Recarregue a página depois de exportar.', 8000);
+        }
+        e.target.disabled = true; e.target.textContent = 'Preparando…';
+        try {
+          const data = await seal(await buildBackup(a === 'file'), p1);
+          if (a === 'file') {
+            const u = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' })), l = document.createElement('a');
+            l.href = u; l.download = `janjapeganois-${safeFileName(myName()).replace(/\s+/g, '_')}.janja`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+            toast(`Backup baixado (${fmtSize(data.length)}).`);
+          } else {
+            const code = 'JPN1.' + b64u(data); const o = $('#bkOut'); o.value = code; o.classList.remove('hidden'); o.select();
+            try { await navigator.clipboard.writeText(code); toast(`Código copiado (${code.length} caracteres).`); } catch {}
+          }
+        } catch (err) { toast('Não consegui exportar: ' + err, 6000); }
+        e.target.disabled = false; e.target.textContent = a === 'file' ? 'Baixar arquivo (completo)' : 'Gerar código de texto (sem fotos, emojis e sons)';
+      }
+      if (a === 'pickfile') $('#bkFile').click();
+      if (a === 'import') {
+        let u8 = null;
+        if ($('#bkFile').files[0]) u8 = new Uint8Array(await $('#bkFile').files[0].arrayBuffer());
+        else { const c = $('#bkCode').value.trim().replace(/\s+/g, ''); if (c.startsWith('JPN1.')) try { u8 = unb64u(c.slice(5)); } catch {} }
+        if (!u8) return toast('Escolha o arquivo ou cole o código.');
+        try { await importBackup(await unseal(u8, $('#bkIn').value)); } catch (err) { toast(String(err), 6000); }
+      }
+    });
+  $('#bkFile').onchange = () => { const f = $('#bkFile').files[0]; if (f) $('#bkCode').value = '📄 ' + f.name; };
+}
+async function importBackup(o) {
+  if (!o || o.v !== 1 || !o.id || o.id.kty !== 'EC' || !o.me) throw 'Backup inválido.';
+  if ((ME.friends.length || ME.groups.length) && !confirm('Isto vai substituir a identidade, os amigos e os grupos deste navegador. Continuar?')) return;
+  const priv = await crypto.subtle.importKey('jwk', o.id, EC, true, ['sign']);
+  const pub = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: o.id.crv, x: o.id.x, y: o.id.y, ext: true }, EC, true, ['verify']);
+  const test = await crypto.subtle.sign(SG, priv, enc('t')); if (!await crypto.subtle.verify(SG, pub, test, enc('t'))) throw 'Chave do backup com defeito.';
+  for (const [id, b] of Object.entries(o.bytes || {})) if (HEX64.test(id)) { const u = unb64u(b); if (await shaBuf(u) === id) await idb.set('b:' + id, u.buffer); }
+  for (const [uid, x] of Object.entries(o.fav || {})) if (UID_RE.test(uid) && x?.buf) await idb.set('fav:' + uid, { id: x.id, mime: x.mime, buf: unb64u(x.buf).buffer });
+  for (const k of ['prof', 'lib', 'friends', 'fin', 'fout', 'groups', 'outbox']) await idb.set('me:' + k, o.me[k] ?? (k === 'prof' ? {} : []));
+  const missing = []; const lib = []; for (const it of o.me.lib || []) { if (await idb.get('b:' + it.id)) lib.push(it); else missing.push(it); } await idb.set('me:lib', lib);
+  const prof = o.me.prof || {}; for (const k of ['av', 'bn']) if (prof[k] && !await idb.get('b:' + prof[k].id)) prof[k] = null; await idb.set('me:prof', prof);
+  for (const [k, v] of Object.entries(o.prefs || {})) if (/^(jpn:|janjapeganois:)/.test(k) && typeof v === 'string') store.set(k, v);
+  await idb.set('identity-v1', { privateKey: priv, publicKey: pub });
+  toast('Importado! Recarregando…'); setTimeout(() => location.reload(), 900);
+}
+
+initHome();
 </script>
 </body>
 </html>
