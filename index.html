@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rZ9AytPd6vXDH/RAY+dt8b/WlNxrbKYA4KEFn6UozI4=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gl/PIad/6Aa6SuN01TtpT27QFq1N2Zgn7K1GwtecUCM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -277,6 +277,13 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .tile:hover .amute,.tile .amute[data-off="true"]{opacity:1}
 .tile .amute svg.i{width:16px;height:16px}
 .tile .hideprev{right:84px!important}
+.tile .vh{position:absolute;right:8px;top:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
+.tile:hover .vh{opacity:1}
+.tile .vh svg.i{width:16px;height:16px}
+.tile.vhid video{display:none!important}
+.tile.vhid .tav{display:grid!important}
+@media (hover:none){.tile .vh{opacity:1}}
+html.mob .tile .vh{opacity:1}
 @media (hover:none){.tile .amute{opacity:1}}
 .reply{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer;margin-bottom:2px;min-width:0}
 .reply svg.i{width:14px;height:14px;flex:none}
@@ -603,6 +610,7 @@ const IC = {
   search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
   reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
   smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  eyeOff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
   volX:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -771,6 +779,7 @@ S.reacts = new Map();      // msgId -> Map(emoji -> Map(uid -> {on, ts, id}))
 S.reactBlocks = new Map(); // msgId -> [ids dos blocos de reação] (para liberar junto)
 S.reactTimes = new Map();  // uid -> horários (anti-spam de reações)
 S.fileTries = new Map(); S.failedFiles = new Set();
+S.hideV = new Set();       // vídeos que EU escondi: 'cam:<uid>' / 'scr:<uid>' / 'cam:me'
 S.cool = new Map();      // identidade -> até quando fica bloqueada (flood)
 S.modTs = new Map();     // última ação de moderação aplicada por (tipo, pessoa): vale sempre a mais recente
 const MAX_PEERS = 25;    // acima disso a call em malha não funciona e abre espaço para abuso
@@ -1966,6 +1975,8 @@ function memberMenu(pid) {
     ${volRow('v', p.uid, 'Voz')}
     ${volRow('s', p.uid, 'Som da transmissão de tela')}
     <button class="btn sm" data-a="volreset" style="width:auto">Voltar ao padrão (seguir o geral)</button>
+    ${p.cam ? `<button class="btn" data-a="hidecam">${S.hideV.has('cam:' + p.uid) ? 'Mostrar a câmera' : 'Ocultar a câmera (só para mim)'}</button>` : ''}
+    ${p.screen ? `<button class="btn" data-a="hidescr">${S.hideV.has('scr:' + p.uid) ? 'Mostrar a transmissão' : 'Ocultar a transmissão (só para mim)'}</button>` : ''}
     <button class="btn" data-a="ignore">${ign ? 'Parar de ignorar' : 'Ignorar (esconde mensagens, voz e vídeo só para você)'}</button>
     ${canMod ? `<h4 style="margin:16px 0 0;color:var(--head)">Moderação</h4>
       <button class="btn" data-a="${muted ? 'unmute' : 'mute'}">${muted ? 'Liberar voz e vídeo' : 'Bloquear voz e vídeo na call'}</button>
@@ -1976,6 +1987,7 @@ function memberMenu(pid) {
     async e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
       if (a === 'volreset') { delete LOCAL.vol[p.uid]; delete LOCAL.svol[p.uid]; LOCAL.vmute.delete(p.uid); LOCAL.smute.delete(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
+      if (a === 'hidecam' || a === 'hidescr') { const k = (a === 'hidecam' ? 'cam:' : 'scr:') + p.uid; S.hideV.has(k) ? S.hideV.delete(k) : S.hideV.add(k); renderCall(); return memberMenu(pid); }
       if (a === 'vmute' || a === 'smute') { const set = LOCAL[a]; set.has(p.uid) ? set.delete(p.uid) : set.add(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
       if (a === 'mention') { closeModal(); chats[S.view]?.insertMention(p.uid, p.name); window.closeDrawers?.(); }
       else if (a === 'ignore') { ign ? LOCAL.ignore.delete(p.uid) : LOCAL.ignore.add(p.uid); saveLocal(); closeModal(); applyAudio(p); rebuildChat('text'); rebuildChat('call'); renderCall(); renderPeople(); }
@@ -2280,10 +2292,12 @@ function clearPeerMedia(p) { p.streams = {}; $(`#audios [data-pid="${p.id}"]`)?.
 // volume: até 100% usa o volume do próprio elemento; acima disso amplifica pelo áudio do navegador (WebAudio)
 const boosts = new Map();
 function dropBoost(key) { const b = boosts.get(key); if (b) { try { b.src.disconnect(); b.g.disconnect(); } catch {} boosts.delete(key); } }
-function setOut(el, stream, gain, key, silent) {
+function setOut(el, stream, gain, key, silent, graph) {
   if (!el) return;
   if (silent || gain <= 0 || !stream) { el.muted = true; dropBoost(key); return; }
-  if (gain <= 1.001 || !stream.getAudioTracks().length) { dropBoost(key); el.muted = false; el.volume = Math.max(0, Math.min(1, gain)); return; }
+  // Volume pelo WebAudio: Brave, Chrome no Android e Safari ignoram o volume de som WebRTC no próprio elemento.
+  if (!graph && (gain <= 1.001 || !stream.getAudioTracks().length)) { dropBoost(key); el.muted = false; el.volume = Math.max(0, Math.min(1, gain)); return; }
+  if (!stream.getAudioTracks().length) { el.muted = true; return; }
   ensureAudio();
   if (!audioCtx) { el.muted = false; el.volume = 1; return; }
   let b = boosts.get(key);
@@ -2297,9 +2311,9 @@ function setOut(el, stream, gain, key, silent) {
 }
 const blockedMedia = p => S.muted.has(p.uid) || LOCAL.ignore.has(p.uid);
 function applyAudio(p) {
-  setOut($(`#audios [data-pid="${p.id}"]`), p.streams.mic, vGain(p.uid), 'v:' + p.id, S.deaf || blockedMedia(p));
+  setOut($(`#audios [data-pid="${p.id}"]`), p.streams.mic, vGain(p.uid), 'v:' + p.id, S.deaf || blockedMedia(p), true);   // voz e transmissão: controles independentes, os dois pelo WebAudio
   const sv = $(`#grid [data-key="s:${p.id}"] video`);
-  if (sv?.srcObject) setOut(sv, sv.srcObject, sGain(p.uid), 's:' + p.id, S.deaf || blockedMedia(p));
+  if (sv?.srcObject) setOut(sv, sv.srcObject, sGain(p.uid), 's:' + p.id, S.deaf || blockedMedia(p), true);
 }
 const applyAllAudio = () => { for (const p of S.peers.values()) applyAudio(p); renderCall(); };
 
@@ -2476,8 +2490,8 @@ function sendPrefs(force) {
     const m = {
       rcam: capLvl(S.q.rcam === 'auto' ? 'max' : S.q.rcam, S.q.rcam === 'auto' ? autoCap : 'auto', dataCap),
       rscr: capLvl(S.q.rscr === 'auto' ? 'max' : S.q.rscr, S.q.rscr === 'auto' ? autoScr : 'auto', dataCap),
-      wc: viewing && !blockedMedia(p) && overLimit(p, 'cam') === false && (!pinned || pinned === 'u:' + p.id),
-      ws: viewing && !blockedMedia(p) && overLimit(p, 'screen') === false && (!pinned || pinned === 's:' + p.id),
+      wc: viewing && !blockedMedia(p) && !S.hideV.has('cam:' + p.uid) && overLimit(p, 'cam') === false && (!pinned || pinned === 'u:' + p.id),
+      ws: viewing && !blockedMedia(p) && !S.hideV.has('scr:' + p.uid) && overLimit(p, 'screen') === false && (!pinned || pinned === 's:' + p.id),
     };
     const k = JSON.stringify(m);
     if (!force && prefSent.get(p.id) === k) continue;
@@ -2540,7 +2554,9 @@ async function toggleScreen() {
   const mode = await pickScreenMode(); if (!mode) return;
   const md = navigator.mediaDevices, q = SCRQ[myScrQ()], sfps = P.scrHint === 'motion' ? Math.max(30, q.fps) : q.fps;
   const video = { height: { max: q.h }, frameRate: { ideal: sfps, max: sfps } };
-  const aud = { suppressLocalAudioPlayback: P.noSelfAudio, echoCancellation: false, noiseSuppression: false, autoGainControl: false };   // som de transmissão: sem filtros de voz
+  // suppressLocalAudioPlayback: false → você continua ouvindo a guia que está transmitindo (antes ela ficava muda para você: bug)
+  // restrictOwnAudio → tira da transmissão o som desta página (as vozes da call), para não dar eco
+  const aud = { suppressLocalAudioPlayback: false, restrictOwnAudio: P.noSelfAudio, echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   const extra = { selfBrowserSurface: 'exclude', surfaceSwitching: 'include' };
   try {
     if (mode === 'mute') S.screen = await md.getDisplayMedia({ video, audio: false, ...extra });
@@ -2670,6 +2686,8 @@ function drawCall() {
       t.ondblclick = e => { e.preventDefault(); clearTimeout(t._ct); fsToggle(); };
       t.onclick = e => {
         if (e.target.closest('[data-prev]')) { S.scrPrev = !S.scrPrev; renderCall(); return; }
+        if (e.target.closest('.vh')) { S.hideV.add(t.dataset.hk); renderCall(); return; }
+        if (e.target.closest('[data-show]')) { S.hideV.delete(t.dataset.hk); renderCall(); return; }
         if (e.target.closest('.amute')) { const p = S.peers.get(t.dataset.key.slice(2)); if (p) { LOCAL.smute.has(p.uid) || sGain(p.uid) <= 0 ? (LOCAL.smute.delete(p.uid), LOCAL.muteAllS = false) : LOCAL.smute.add(p.uid); saveLocal(); applyAllAudio(); } return; }
         if (e.target.closest('.fs')) { fsToggle(); return; }
         if (document.fullscreenElement === t || e.detail > 1) return;
@@ -2684,12 +2702,21 @@ function drawCall() {
     }
     if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
     const selfShare = w.me && w.kind === 'screen' && !S.scrPrev;
-    const tavKey = selfShare ? '#self' : w.name;
+    const keepsAudio = w.kind === 'screen' && !w.me && w.stream?.getAudioTracks().length;
+    const hk = (w.kind === 'cam' ? 'cam:' : 'scr:') + (w.me ? 'me' : w.avid); t.dataset.hk = hk;
+    const userHid = !!w.stream && S.hideV.has(hk) && !(w.me && w.kind === 'screen');   // escondido por você
+    const tavKey = selfShare ? '#self' : userHid ? '#hid' + (keepsAudio ? 'a' : '') : w.name;
     const tav = $('.tav', t);
     if (tav.dataset.n !== tavKey) {
-      tav.innerHTML = selfShare ? `<div class="selfshare"><b>Você está transmitindo sua tela</b><span>A prévia fica desligada para não virar um espelho infinito (e gastar menos processador).</span><button class="btn sm" data-prev>Mostrar prévia</button></div>` : avatar(w.avid, w.name, 'big');
+      tav.innerHTML = selfShare ? `<div class="selfshare"><b>Você está transmitindo sua tela</b><span>A prévia fica desligada para não virar um espelho infinito (e gastar menos processador).</span><button class="btn sm" data-prev>Mostrar prévia</button></div>`
+        : userHid ? `<div class="selfshare"><b>${w.kind === 'cam' ? 'Câmera' : 'Transmissão'} oculta</b><span>${w.me ? 'Só a sua prévia está escondida — os outros continuam vendo.' : `Só para você: a pessoa para de te mandar o vídeo.${keepsAudio ? ' O som continua.' : ''}`}</span><button class="btn sm" data-show>Mostrar</button></div>`
+        : avatar(w.avid, w.name, 'big');
       tav.dataset.n = tavKey;
     }
+    const vh = $('.vh', t), wantVh = !!w.stream && !userHid && !(w.me && w.kind === 'screen');
+    if (wantVh && !vh) t.insertAdjacentHTML('beforeend', `<button class="vh" title="${w.me ? 'Esconder minha prévia' : 'Ocultar só para mim'}">${icon('eyeOff')}</button>`);
+    else if (!wantVh) vh?.remove();
+    t.classList.toggle('vhid', userHid && !!keepsAudio);
     if (w.me && w.kind === 'screen' && S.scrPrev && !t.querySelector('.hideprev')) t.insertAdjacentHTML('beforeend', '<button class="btn sm hideprev" data-prev>Esconder prévia</button>');
     if (!(w.me && w.kind === 'screen' && S.scrPrev)) t.querySelector('.hideprev')?.remove();
     const nm = $('.nm', t); if (nm.textContent !== w.label) nm.textContent = w.label;   // só mexe no que mudou (não quebra duplo clique)
@@ -2697,21 +2724,20 @@ function drawCall() {
     if (mi.dataset.h !== mh) { mi.innerHTML = mh ? icon('micOff') : ''; mi.dataset.h = mh; }
     const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
-    const keepsAudio = w.kind === 'screen' && !w.me && w.stream?.getAudioTracks().length;
-    const hidden = selfShare || (!keepsAudio && ((grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
+    const hidden = selfShare || (!keepsAudio && (userHid || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
     const am = $('.amute', t);
     if (keepsAudio) {
       const off = sGain(w.avid) <= 0;
       if (!am) t.insertAdjacentHTML('beforeend', `<button class="amute" title="Som desta transmissão (só para você)">${icon(off ? 'volX' : 'vol')}</button>`);
       else if (am.dataset.off !== String(off)) { am.innerHTML = icon(off ? 'volX' : 'vol'); am.dataset.off = String(off); }
     } else am?.remove();
-    if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.toggle('hasvid', !selfShare); }
+    if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.toggle('hasvid', !selfShare && !userHid); }
     else if (w.stream) {
       if (v.srcObject !== w.stream) { v.srcObject = w.stream; applySink(v); }
-      if (w.kind === 'screen' && !w.me) setOut(v, w.stream, sGain(w.avid), 's:' + w.uid, S.deaf || !keepsAudio);
+      if (w.kind === 'screen' && !w.me) setOut(v, w.stream, sGain(w.avid), 's:' + w.uid, S.deaf || !keepsAudio, true);
       else { v.muted = true; }
       v.classList.toggle('mirror', !!w.me && w.kind === 'cam');
-      t.classList.add('hasvid'); v.play().catch(() => {});
+      t.classList.toggle('hasvid', !userHid); v.play().catch(() => {});
     } else { if (v.srcObject) v.srcObject = null; t.classList.remove('hasvid'); }
   });
   grid.dataset.n = want.length;
