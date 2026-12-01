@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U+x6wgJ5VCKMoajx92EMaDWk1faCAeG4S/aWysZvPuo=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rZ9AytPd6vXDH/RAY+dt8b/WlNxrbKYA4KEFn6UozI4=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -93,8 +93,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main
 .chainstat.ok{color:#7ee2a8}
 .chainstat.warn{color:#ffd27a}
 .menubtn{display:grid}
-@media (min-width:701px){ .side.collapsed,.rail.collapsed{display:none} }
-@media (min-width:901px){ .members.collapsed{display:none} }
+@media (min-width:701px){ html:not(.mob) .side.collapsed,html:not(.mob) .rail.collapsed{display:none} }
+@media (min-width:901px){ html:not(.mob) .members.collapsed{display:none} }
 .ch.unread{color:var(--head);font-weight:700}
 .mention{background:#ff7a2f33;color:#ffb27a;border-radius:4px;padding:0 3px;font-weight:600}
 .msg.mentioned{background:#ff7a2f14;box-shadow:inset 3px 0 0 var(--acc)}
@@ -268,6 +268,52 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .filecard.danger{border-color:var(--red)}
 .filecard.danger small b{color:#ff8a8a}
 .mmenu .btn{width:100%;justify-content:flex-start;margin-top:6px}
+.volrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.volrow .vr{flex:1;min-width:0}
+.volrow .vl{font-size:13px;color:var(--txt)}
+.volrow .vl small{color:var(--acc2)}
+.volrow input[type=range]{width:100%;accent-color:var(--acc)}
+.tile .amute{position:absolute;right:46px;bottom:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
+.tile:hover .amute,.tile .amute[data-off="true"]{opacity:1}
+.tile .amute svg.i{width:16px;height:16px}
+.tile .hideprev{right:84px!important}
+@media (hover:none){.tile .amute{opacity:1}}
+.reply{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer;margin-bottom:2px;min-width:0}
+.reply svg.i{width:14px;height:14px;flex:none}
+.reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply:hover span{color:var(--txt)}
+.replybar{margin:0 16px 4px;background:var(--side);border-radius:8px;padding:6px 6px 6px 10px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex:none}
+.replybar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.replybar svg.i{width:16px;height:16px}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.reacts:empty{display:none}
+.rx{background:var(--side);border:1px solid #26282c;border-radius:12px;padding:1px 8px;font-size:13px}
+.rx.me{border-color:var(--acc);background:#ff7a2f22}
+.rxpick{display:inline-flex;gap:2px;background:var(--side);border:1px solid #26282c;border-radius:10px;padding:4px;margin-top:4px;box-shadow:0 6px 18px #0007}
+.rxpick button{font-size:20px;width:36px;height:36px;border-radius:8px}
+.rxpick button:hover{background:var(--hover)}
+.mact .rep,.mact .rea{display:grid}
+.msg.flash{animation:flash 1.6s}
+@keyframes flash{0%,40%{background:#ff7a2f33}100%{background:transparent}}
+.sres{max-height:55vh;overflow:auto;margin-top:10px}
+.sr{display:block;width:100%;text-align:left;padding:8px;border-radius:6px}
+.sr:hover{background:var(--hover)}
+.sr small{color:var(--mut)}
+.sr span{display:block;color:var(--txt);font-size:14px}
+mark{background:#ff7a2f55;color:inherit;border-radius:2px}
+.pvlist{display:grid;gap:8px;max-height:50vh;overflow:auto}
+.pv{display:flex;align-items:center;gap:10px;background:var(--rail);border-radius:8px;padding:6px}
+.pv img,.pv video,.pvfile{width:64px;height:64px;object-fit:cover;border-radius:6px;background:#000;flex:none;display:grid;place-items:center;font-size:28px}
+.pvn{flex:1;min-width:0}
+.pvn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.pvn small{color:var(--mut)}
+.bad{color:#ff8a8a}
+.nq{display:inline-flex;align-items:flex-end;gap:1px;height:10px;margin-left:6px;vertical-align:0}
+.nq i{display:block;width:3px;background:#555;border-radius:1px}
+.nq i:nth-child(1){height:4px}.nq i:nth-child(2){height:7px}.nq i:nth-child(3){height:10px}
+.nq.good i{background:var(--green)}
+.nq.ok i:nth-child(-n+2){background:#f0b232}
+.nq.bad i:nth-child(1){background:var(--red)}
 .scropt{align-items:flex-start!important;margin-top:10px;padding:10px;border-radius:8px;background:var(--rail);cursor:pointer}
 .scropt input{margin-top:3px}
 .mmenu input[type=range]{width:100%;accent-color:var(--acc)}
@@ -314,6 +360,40 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
   .tile .fs{opacity:1}
   .msg:hover{background:none}
 }
+/* celular detectado pela tela física (vale mesmo em "versão para computador") */
+html.mob .members{position:fixed;right:0;top:0;bottom:0;z-index:30;transform:translateX(100%);transition:.2s;box-shadow:-10px 0 30px #0008}
+html.mob .members.open{transform:none}
+html.mob .callchat{position:fixed;right:0;top:48px;bottom:0;z-index:20;width:min(360px,100%);box-shadow:-10px 0 30px #0008}
+html.mob .admin .grid2{grid-template-columns:1fr}
+html.mob .rail{display:none}
+html.mob .side{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:.2s;box-shadow:10px 0 30px #0008;width:min(300px,86vw);padding-bottom:env(safe-area-inset-bottom)}
+html.mob .side.open{transform:none}
+html.mob .members{width:min(280px,80vw)}
+html.mob .top{padding-left:4px;padding-top:env(safe-area-inset-top);height:calc(48px + env(safe-area-inset-top))}
+html.mob .top .iconbtn{width:40px;height:40px}
+html.mob .chainstat{display:none}
+html.mob .msg{gap:10px;padding:6px 10px}
+html.mob .msg .av{width:34px;height:34px;font-size:14px}
+html.mob .hash{display:none}
+html.mob .intro{padding:12px 12px 16px}
+html.mob .intro h2{font-size:21px}
+html.mob .invite{flex-direction:column}
+html.mob .composer{margin:0 8px max(8px,env(safe-area-inset-bottom))}
+html.mob .mpop{margin:0 8px 4px}
+html.mob .composer textarea,html.mob .card input,html.mob .settings select,html.mob .invite input{font-size:16px}
+html.mob /* evita zoom automático no iPhone */
+  .typing{padding:0 12px}
+html.mob .att img,html.mob .emb img{max-height:300px}
+html.mob .grid{padding:6px;gap:6px}
+html.mob #toast{top:calc(56px + env(safe-area-inset-top));bottom:auto}
+html.mob .tile{border-radius:8px}
+html.mob .tile .av.big{width:64px;height:64px;font-size:26px}
+html.mob .controls{gap:8px;padding:10px 6px max(10px,env(safe-area-inset-bottom))}
+html.mob .cbtn{width:46px;height:46px}
+html.mob .callchat{top:calc(48px + env(safe-area-inset-top));width:100%}
+html.mob .modal{padding:0;align-items:end}
+html.mob .modal .box{border-radius:14px 14px 0 0;max-height:90dvh;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+html.mob .card{padding:22px 18px}
 </style>
 </head>
 <body>
@@ -371,6 +451,7 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 
   <div id="scrim" class="hidden"></div>
   <main>
+    <div id="netban" class="banner hidden"></div>
     <!-- texto -->
     <section class="view" id="view-text">
       <header class="top">
@@ -378,6 +459,7 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
         <div class="t"><span data-ic="hash"></span>geral</div>
         <div class="sp"></div>
         <span class="chainstat" data-chain></span>
+        <button class="iconbtn" data-search title="Pesquisar mensagens"></button>
         <button class="iconbtn on" data-members title="Mostrar/ocultar membros"></button>
       </header>
       <div class="banner hidden" data-banner></div>
@@ -392,6 +474,7 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
         <div class="sp"></div>
         <span class="chainstat" data-chain></span>
         <button class="iconbtn on" id="btnCallChat" title="Chat da call"></button>
+        <button class="iconbtn" data-search title="Pesquisar mensagens"></button>
         <button class="iconbtn on" data-members title="Mostrar/ocultar membros"></button>
       </header>
       <div class="callbody">
@@ -435,6 +518,7 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
   <div class="uploading hidden"></div>
   <div class="typing"></div>
   <div class="mpop hidden"></div>
+  <div class="replybar hidden"></div>
   <form class="composer">
     <button type="button" class="iconbtn attach" title="Enviar fotos, vídeos ou arquivos"></button>
     <input type="file" multiple hidden>
@@ -464,6 +548,20 @@ if (window.top !== window.self) {
   document.getElementById('openTop').href = location.href;
   throw new Error('aberto dentro de iframe');
 }
+
+// Celular aberto como "computador" (versão para computador, navegador de apps como o WhatsApp):
+// detecta pela tela física e toque, liga o layout de celular e corrige a escala.
+(function fitPhone() {
+  const root = document.documentElement;
+  const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+  const phys = Math.min(screen.width || 9999, screen.height || 9999);
+  const isPhone = touch && phys < 760;
+  root.classList.toggle('mob', isPhone);
+  root.style.zoom = '';
+  if (isPhone) { const z = innerWidth / (screen.width || innerWidth); if (z > 1.25) root.style.zoom = String(Math.min(z, 4).toFixed(3)); }
+  if (!fitPhone.on) { fitPhone.on = true; addEventListener('orientationchange', () => setTimeout(fitPhone, 300)); }
+})();
+const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
@@ -502,6 +600,10 @@ const IC = {
   trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   ban:'<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
+  search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  volX:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 
@@ -553,7 +655,7 @@ function modal(html, onClick) {
   const m = $('#modal'); m.innerHTML = html; m.classList.remove('hidden');
   m.onclick = e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); else onClick?.(e); };
 }
-const closeModal = () => { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; };
+const closeModal = () => { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; if (history.state?.ov && !$('#side.open, #members.open')) history.back(); };
 
 /* ---------------- criptografia / identidade ---------------- */
 const b64u = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -580,12 +682,13 @@ const idb = (() => {
 })();
 let PRIV = null;
 async function loadIdentity() {
-  let kp = null;
-  try { kp = await idb.get('identity-v1'); } catch {}
+  let kp = null, okDb = true;
+  try { kp = await idb.get('identity-v1'); } catch { okDb = false; }
   if (!kp?.privateKey) {
     kp = await crypto.subtle.generateKey(EC, false, ['sign', 'verify']);   // privada NÃO exportável: nem um script malicioso consegue copiá-la
-    try { await idb.set('identity-v1', kp); } catch {}
+    try { await idb.set('identity-v1', kp); const back = await idb.get('identity-v1'); if (!back?.privateKey) okDb = false; } catch { okDb = false; }
   }
+  S.ephemeral = !okDb;   // aba anônima / armazenamento bloqueado: identidade some ao recarregar
   PRIV = kp.privateKey;
   S.pk = b64u(await crypto.subtle.exportKey('raw', kp.publicKey));
   S.uid = await uidOf(S.pk);
@@ -618,8 +721,26 @@ const P = { extImg: store.get('jpn:extImg') === '1', exif: store.get('jpn:exif')
 P.scrHint = ['auto', 'detail', 'motion'].includes(store.get('jpn:scrHint')) ? store.get('jpn:scrHint') : 'auto';
 navigator.connection?.addEventListener?.('change', () => { if (S.inCall) { sendPrefs(true); tuneAll(); } });
 const PREF_KEY = { exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg', joinMuted: 'jpn:joinMuted', mentionSound: 'jpn:mentionSound', noSelfAudio: 'jpn:noSelfAudio' };
-const LOCAL = { ignore: new Set(jparse(store.get('jpn:ignore'), []).filter(x => UID_RE.test(x))), vol: jparse(store.get('jpn:vol'), {}) };
-const saveLocal = () => { store.set('jpn:ignore', JSON.stringify([...LOCAL.ignore])); store.set('jpn:vol', JSON.stringify(LOCAL.vol)); };
+const numMap = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (UID_RE.test(k) && Number.isFinite(+v)) r[k] = Math.max(0, Math.min(200, +v)); return r; };
+const LOCAL = {
+  ignore: new Set(jparse(store.get('jpn:ignore'), []).filter(x => UID_RE.test(x))),
+  vol: numMap(jparse(store.get('jpn:vol'), {})),        // voz de cada pessoa (exceção), 0–200%
+  svol: numMap(jparse(store.get('jpn:svol'), {})),      // som da transmissão de cada pessoa
+  vmute: new Set(jparse(store.get('jpn:vmute'), []).filter(x => UID_RE.test(x))),
+  smute: new Set(jparse(store.get('jpn:smute'), []).filter(x => UID_RE.test(x))),
+  masterV: Math.max(0, Math.min(200, +(store.get('jpn:masterV') ?? 100) || 0)),   // todas as vozes
+  masterS: Math.max(0, Math.min(200, +(store.get('jpn:masterS') ?? 100) || 0)),   // todas as transmissões
+  muteAllS: store.get('jpn:muteAllS') === '1',
+};
+if (store.get('jpn:masterV') === null) LOCAL.masterV = 100;
+if (store.get('jpn:masterS') === null) LOCAL.masterS = 100;
+const saveLocal = () => {
+  store.set('jpn:ignore', JSON.stringify([...LOCAL.ignore])); store.set('jpn:vol', JSON.stringify(LOCAL.vol)); store.set('jpn:svol', JSON.stringify(LOCAL.svol));
+  store.set('jpn:vmute', JSON.stringify([...LOCAL.vmute])); store.set('jpn:smute', JSON.stringify([...LOCAL.smute]));
+  store.set('jpn:masterV', String(LOCAL.masterV)); store.set('jpn:masterS', String(LOCAL.masterS)); store.set('jpn:muteAllS', LOCAL.muteAllS ? '1' : '0');
+};
+const vGain = uid => LOCAL.vmute.has(uid) ? 0 : (LOCAL.masterV / 100) * ((LOCAL.vol[uid] ?? 100) / 100);
+const sGain = uid => LOCAL.muteAllS || LOCAL.smute.has(uid) ? 0 : (LOCAL.masterS / 100) * ((LOCAL.svol[uid] ?? 100) / 100);
 const LEVELS = ['low', 'normal', 'high', 'max'];
 const CAMQ = {   // altura, quadros/s, kbps
   low:    { label: 'Economia — 240p, 15 qps', h: 240,  fps: 15, kbps: 250 },
@@ -643,8 +764,13 @@ const lvl = x => Math.max(0, LEVELS.indexOf(x));
 const minLevel = (a, b) => LEVELS[Math.min(lvl(a), lvl(b))];
 const myCamQ = () => S.q.cam === 'room' ? cfgNow().camQ : S.q.cam;
 const myScrQ = () => S.q.scr === 'room' ? cfgNow().scrQ : S.q.scr;
-const DEF_CFG = { camQ: 'normal', scrQ: 'normal', voiceQ: 'normal', slow: 0, rate: 6, maxLen: 2000, files: true, maxMB: 25, links: true, everyone: 'mods', maxMentions: 5, media: true, locked: false, words: [], allow: [] };
+const DEF_CFG = { maxCams: 8, maxScr: 2, camQ: 'normal', scrQ: 'normal', voiceQ: 'normal', slow: 0, rate: 6, maxLen: 2000, files: true, maxMB: 25, links: true, everyone: 'mods', maxMentions: 5, media: true, locked: false, words: [], allow: [] };
 const seen = new Set();
+const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👀', '✅'];
+S.reacts = new Map();      // msgId -> Map(emoji -> Map(uid -> {on, ts, id}))
+S.reactBlocks = new Map(); // msgId -> [ids dos blocos de reação] (para liberar junto)
+S.reactTimes = new Map();  // uid -> horários (anti-spam de reações)
+S.fileTries = new Map(); S.failedFiles = new Set();
 S.cool = new Map();      // identidade -> até quando fica bloqueada (flood)
 S.modTs = new Map();     // última ação de moderação aplicada por (tipo, pessoa): vale sempre a mais recente
 const MAX_PEERS = 25;    // acima disso a call em malha não funciona e abre espaço para abuso
@@ -688,6 +814,7 @@ $$('[data-act="settings"]').forEach(b => b.innerHTML = icon('gear'));
 $('#btnCallChat').innerHTML = icon('msg');
 $$('[data-menu]').forEach(b => b.innerHTML = icon('menu'));
 $$('[data-members]').forEach(b => b.innerHTML = icon('users'));
+$$('[data-search]').forEach(b => b.innerHTML = icon('search'));
 $$('[data-act="hang"]').forEach(b => b.innerHTML = icon('hang'));
 
 /* ================= REDE =================
@@ -870,6 +997,7 @@ async function hello() { const ts = Date.now(); return { v: PROTO, pk: S.pk, ts,
 function applyState(p, st) {
   if (!st || typeof st !== 'object') return;
   const wasCall = p.inCall;
+  if (st.cam && !p.cam) p.camAt = Date.now(); if (st.screen && !p.screen) p.scrAt = Date.now();
   Object.assign(p, { inCall: !!st.inCall, mic: !!st.mic, cam: !!st.cam, screen: !!st.screen, deaf: !!st.deaf });
   if (wasCall && !p.inCall) { clearPeerMedia(p); pullStreams(p.id); }
   if (p.inCall && S.inCall) pushStreams(p.id);
@@ -896,6 +1024,7 @@ function admit(p) {
   A.gate.send({ s: 'ok', head: S.head?.id || null }, [p.id]);   // a pessoa pede o histórico só se não tiver
   const q = p.queue; p.queue = []; q.forEach(f => { try { f(); } catch {} });
   for (const id of S.pendingFiles.keys()) requestFile(id, p.id, true);
+  for (const id of [...S.failedFiles]) { S.failedFiles.delete(id); S.fileTries.delete(id); requestFile(id, p.id, true); fillAttachments(id); }   // chegou alguém: tenta de novo
   if (first && S.ready) toast(`${p.name} entrou`);
   renderPeople(); renderCall();
 }
@@ -917,7 +1046,7 @@ async function boot() {
   net.onLeave = pid => {
     const p = S.peers.get(pid); bucket.delete(pid); if (!p) return;
     clearPeerMedia(p); sent.delete(pid); S.peers.delete(pid);
-    if (p.ok && p.name) toast(`${p.name} saiu`);
+    if (p.ok && p.name) toast(p.failedWarned ? `${p.name} caiu (conexão perdida)` : `${p.name} saiu da sala`);
     renderPeople(); renderCall();
   };
   net.onStream = (stream, pid, meta) => onRemoteStream(stream, pid, meta);
@@ -968,7 +1097,7 @@ async function boot() {
     if (!buf || buf.byteLength > HARD_FILE || buf.byteLength !== fm.size) return;
     if (await shaBuf(buf) !== id) { console.warn('arquivo adulterado descartado', id); return; }
     S.typeOk.set(id, sniff(buf.slice(0, 32), fm.mime));
-    storeFile(id, buf); S.pendingFiles.delete(id); S.evicted.delete(id); fillAttachments(id);
+    storeFile(id, buf); S.pendingFiles.delete(id); S.evicted.delete(id); S.fileTries.delete(id); S.failedFiles.delete(id); fillAttachments(id);
   });
   A.file.prog((pct, pid, meta) => {
     const id = meta?.id; if (typeof id !== 'string' || !HEX64.test(id) || S.files.has(id)) return;
@@ -1008,11 +1137,53 @@ async function boot() {
     searchBanner();
   }
   S.ready = true;
+  if (S.ephemeral) toast('Seu navegador não está guardando sua identidade (aba anônima ou armazenamento bloqueado). Se recarregar, você vira outra pessoa' + (S.creator ? ' e perde o controle desta sala.' : '.'), 12000);
   setInterval(retryFiles, 5000);
+  setInterval(netWatch, 2000);
+  setInterval(statsLoop, 6000);
   setInterval(meterLoop, 150);
   setInterval(() => { const t = okTargets(); if (t.length && S.head) A.head.send({ head: S.head.id }, t); }, 45000);   // corrige buracos (conexões parciais)
   addEventListener('pagehide', () => { try { net.leave(); } catch {} });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.titleUnread = 0; S.titleMention = false; updateTitle(); } if (S.inCall) { renderCall(); sendPrefs(); } });
+}
+
+// qualidade de conexão de cada pessoa (ping e perda de pacotes medidos pelo WebRTC)
+async function statsLoop() {
+  if (document.hidden || !net) return;
+  for (const p of okPeers()) {
+    if (!net.isRemote(p.id)) { p.net = { q: 'local' }; continue; }
+    const pc = net.pc(p.id); if (!pc?.getStats) continue;
+    if (pc.connectionState === 'failed' && !p.failedWarned) { p.failedWarned = true; toast(`A conexão com ${p.name} falhou (a rede pode estar bloqueando). Tentando de novo…`, 6000); net.close(p.id); continue; }
+    try {
+      const st = await pc.getStats(); let rtt = null, lost = 0, recv = 0, relay = false; const cands = new Map();
+      st.forEach(x => { if (x.type === 'local-candidate') cands.set(x.id, x.candidateType); });
+      st.forEach(x => {
+        if (x.type === 'candidate-pair' && (x.nominated || x.selected) && x.state === 'succeeded' && x.currentRoundTripTime != null) { rtt = Math.round(x.currentRoundTripTime * 1000); relay = cands.get(x.localCandidateId) === 'relay'; }
+        if (x.type === 'inbound-rtp') { lost += x.packetsLost || 0; recv += x.packetsReceived || 0; }
+      });
+      const prev = p.netPrev || { lost, recv }; p.netPrev = { lost, recv };
+      const dl = lost - prev.lost, dr = recv - prev.recv, loss = dl + dr > 0 ? Math.max(0, Math.round(100 * dl / (dl + dr))) : 0;
+      const q = rtt == null ? '' : rtt < 150 && loss < 2 ? 'good' : rtt < 350 && loss < 8 ? 'ok' : 'bad';
+      p.net = { rtt, loss, q, relay };
+    } catch {}
+  }
+  renderPeople();
+}
+const netLabel = n => !n?.q ? '' : n.q === 'local' ? 'mesmo navegador' : `${n.q === 'good' ? 'boa' : n.q === 'ok' ? 'média' : 'ruim'} · ${n.rtt} ms${n.loss ? ` · ${n.loss}% perda` : ''}`;
+const netBars = n => !n?.q || n.q === 'local' ? '' : `<span class="nq ${n.q}" title="Conexão ${esc(netLabel(n))}"><i></i><i></i><i></i></span>`;
+// avisos claros quando cai a internet ou a sala fica sem ninguém
+let netState = '', hadPeers = false, lostAt = 0;
+function netWatch() {
+  const n = okPeers().length;
+  if (n) { hadPeers = true; lostAt = 0; } else if (hadPeers && !lostAt) lostAt = Date.now();
+  const st = !navigator.onLine ? 'offline' : hadPeers && !n && Date.now() - lostAt > 4000 ? 'alone' : '';
+  if (st === netState) return;
+  const ban = $('#netban');
+  if (st === 'offline') ban.innerHTML = 'Sem internet. Assim que voltar, eu reconecto sozinho.';
+  else if (st === 'alone') ban.innerHTML = 'Ninguém conectado com você agora. Se foi a sua internet, estou tentando reconectar…';
+  ban.classList.toggle('hidden', !st);
+  if (!st && netState) toast(netState === 'offline' ? 'Internet de volta.' : 'Conectado de novo à sala.');
+  netState = st;
 }
 
 let syncAt = 0;
@@ -1152,7 +1323,18 @@ async function authorize(b) {
     }
     return 'tipo desconhecido';
   }
+  if (b.type === 'react') {
+    const id = String(b.d?.id || ''), em = b.d?.e;
+    if (!HEX64.test(id) || !EMOJIS.includes(em) || typeof b.d.on !== 'boolean' || b.text || b.file || b.m.length) return 'reação inválida';
+    if (!allowedAt(u, b.ts)) return 'sala trancada';
+    const tgt = S.blocks.get(id);
+    if (!tgt) return S.pruned.has(id) ? 'mensagem antiga' : 'mensagem não encontrada';
+    if (tgt.ch !== b.ch || (tgt.type !== 'msg' && tgt.type !== 'file')) return 'reação inválida';
+    let n = 0; for (const t of S.reactTimes.get(u) || []) if (t <= b.ts && t > b.ts - 10000) n++;
+    return n >= 20 ? 'spam' : '';
+  }
   if (b.type !== 'msg' && b.type !== 'file') return 'tipo desconhecido';
+  if (b.d !== null && !(Object.keys(b.d).length === 1 && typeof b.d.re === 'string' && HEX64.test(b.d.re))) return 'dados inválidos';   // só "resposta a"
   const c = cfgAt(b.ts), mod = isMod(u);
   if (!allowedAt(u, b.ts)) return 'sala trancada';
   if (b.text.length > (mod ? HARD_TEXT : c.maxLen)) return 'texto longo demais';
@@ -1179,6 +1361,7 @@ function normCfg(d) {
   c.slow = n(d.slow, 0, 3600, 0); c.rate = n(d.rate, 1, 60, 6); c.maxLen = n(d.maxLen, 50, HARD_TEXT, 2000);
   c.files = d.files !== false; c.maxMB = n(d.maxMB, 1, 25, 25); c.links = d.links !== false;
   c.everyone = d.everyone === 'all' ? 'all' : 'mods'; c.maxMentions = n(d.maxMentions, 0, 20, 5); c.media = d.media !== false; c.locked = !!d.locked;
+  c.maxCams = n(d.maxCams, 0, 25, 8); c.maxScr = n(d.maxScr, 0, 25, 2);
   c.camQ = LEVELS.includes(d.camQ) ? d.camQ : 'normal'; c.scrQ = LEVELS.includes(d.scrQ) ? d.scrQ : 'normal'; c.voiceQ = LEVELS.includes(d.voiceQ) ? d.voiceQ : 'normal';
   c.words = Array.isArray(d.words) ? d.words.slice(0, 100).map(w => String(w).toLowerCase().replace(BAD_CH, '').trim().slice(0, 40)).filter(Boolean) : [];
   c.allow = Array.isArray(d.allow) ? d.allow.slice(0, 1000).map(String).filter(x => UID_RE.test(x)) : [];
@@ -1195,6 +1378,7 @@ function accept(b, from) {
     else if (b.type === 'del') applyDel(String(b.d.id));
     renderPeople(); updateChain(); return;
   }
+  if (b.type === 'react') { addReaction(b); updateChain(); return; }
   let t = S.byAuthor.get(b.authorId); if (!t) S.byAuthor.set(b.authorId, t = []);
   t.push(b.ts); if (t.length > 80) t.splice(0, t.length - 80);
   if (S.deleted.has(b.id)) { updateChain(); return; }
@@ -1255,7 +1439,11 @@ function applyDel(id) {
 function prune(ch) {   // mantém só as mais recentes na memória
   const c = chats[ch]; if (!c || c.sorted.length <= MAX_HISTORY) return;
   const old = c.sorted.slice(0, c.sorted.length - MAX_HISTORY);
-  for (const b of old) { removeMsg(b); S.blocks.delete(b.id); S.pruned.add(b.id); if (b.file) dropFile(b.file.id); }
+  for (const b of old) {
+    removeMsg(b); S.blocks.delete(b.id); S.pruned.add(b.id); if (b.file) dropFile(b.file.id);
+    for (const rid of S.reactBlocks.get(b.id) || []) { S.blocks.delete(rid); S.pruned.add(rid); }
+    S.reacts.delete(b.id); S.reactBlocks.delete(b.id);
+  }
   if (S.pruned.size > 20000) S.pruned = new Set([...S.pruned].slice(-10000));
 }
 
@@ -1322,6 +1510,8 @@ function requestFile(id, pid, force) {
   if (S.files.has(id) || S.deleted.has(id) || S.evicted.has(id) && !force) return;
   const t = S.pendingFiles.get(id);
   if (!force && t && Date.now() - t < 15000) return;
+  const tries = (S.fileTries.get(id) || 0) + 1; S.fileTries.set(id, tries);
+  if (tries > 8) { S.pendingFiles.delete(id); S.failedFiles.add(id); fillAttachments(id); return; }   // ninguém online tem: para de insistir
   S.pendingFiles.set(id, Date.now());
   const ids = okTargets();
   const target = pid && ids.includes(pid) ? pid : ids[Math.floor(Math.random() * ids.length)];
@@ -1342,7 +1532,31 @@ async function cleanPhoto(f) {   // tira localização/EXIF de fotos JPEG (e red
   } catch { return f; }
 }
 
-async function sendFiles(list, ch) {
+function previewFiles(list, ch) {
+  const files = [...list].slice(0, 10), urls = [], c = cfgNow(), mod = isMod(S.uid), max = (mod ? 25 : c.maxMB) * 1048576;
+  if (!files.length) return;
+  if (!mod && !c.files) return toast('Envio de arquivos está desativado nesta sala.');
+  const keep = new Set(files.map((_, i) => i));
+  const row = (f, i) => {
+    const u = URL.createObjectURL(f); urls.push(u);
+    const thumb = /^image\//.test(f.type) ? `<img src="${u}" alt="">` : /^video\//.test(f.type) ? `<video src="${u}" muted preload="metadata"></video>` : `<div class="pvfile">📄</div>`;
+    const warn = f.size > max ? `<b class="bad">grande demais (máx. ${fmtSize(max)})</b>` : DANGER.test(f.name) ? '<b class="bad">tipo que pode conter vírus</b>' : f.type === 'image/jpeg' && P.exif ? 'a localização da foto será removida' : '';
+    return `<div class="pv" data-i="${i}">${thumb}<div class="pvn"><b>${esc(safeFileName(f.name))}</b><small>${fmtSize(f.size)}${warn ? ' · ' + warn : ''}</small></div><button class="iconbtn" data-rm="${i}" title="Tirar">${icon('trash')}</button></div>`;
+  };
+  modal(`<div class="box"><h3>Enviar ${files.length > 1 ? files.length + ' arquivos' : 'arquivo'}</h3>
+    <div class="pvlist">${files.map(row).join('')}</div>
+    <label style="display:block;margin-top:12px;font-size:12px;color:var(--mut);font-weight:700">LEGENDA (OPCIONAL)<input id="pvCap" maxlength="2000" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:6px;border:0;background:var(--rail);color:var(--txt);font-size:15px"></label>
+    <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Enviar</button></div></div>`,
+    e => {
+      const rm = e.target.closest('[data-rm]'); if (rm) { keep.delete(+rm.dataset.rm); rm.closest('.pv').remove(); if (!keep.size) closeModal(); return; }
+      if (e.target.closest('[data-go]')) { const cap = $('#pvCap').value.trim(); const sel = files.filter((f, i) => keep.has(i) && f.size <= max); closeModal(); sendFiles(sel, ch, cap); }
+    });
+  $('#pvCap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#modal [data-go]').click(); } });
+  $('#pvCap').focus();
+  const obs = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { obs.disconnect(); urls.forEach(u => URL.revokeObjectURL(u)); } });   // libera as prévias
+  obs.observe($('#modal'), { attributes: true, attributeFilter: ['class'] });
+}
+async function sendFiles(list, ch, caption = '') {
   const chat = chats[ch], c = cfgNow(), mod = isMod(S.uid);
   if (!mod && !c.files) return toast('Envio de arquivos está desativado nesta sala.');
   for (let f of [...list].slice(0, 10)) {
@@ -1355,7 +1569,9 @@ async function sendFiles(list, ch) {
     S.fileMeta.set(id, meta); S.deleted.delete(id);
     S.typeOk.set(id, sniff(await f.slice(0, 32).arrayBuffer(), meta.mime));
     storeFile(id, f);
-    if (!await publish({ ch, type: 'file', file: meta })) dropFile(id);
+    const reply = chats[ch]?.replyTo && S.blocks.has(chats[ch].replyTo) ? { re: chats[ch].replyTo } : null;
+    if (!await publish({ ch, type: 'file', file: meta, text: caption.slice(0, HARD_TEXT), d: reply })) dropFile(id);
+    else { caption = ''; setReply(chats[ch], null); }
   }
   chat.up.classList.add('hidden');
 }
@@ -1363,6 +1579,7 @@ async function sendFiles(list, ch) {
 function attachmentHTML(f) {
   const have = S.files.get(f.id);
   const name = esc(safeFileName(f.name).replace(BIDI, ''));
+  if (!have && S.failedFiles.has(f.id)) return `<button class="extbtn" data-refetch="${f.id}">${name} · ${fmtSize(f.size)} — não consegui baixar: ninguém online tem esse arquivo agora. Clique para tentar de novo.</button>`;
   if (!have) return S.evicted.has(f.id)
     ? `<button class="extbtn" data-refetch="${f.id}">${name} · ${fmtSize(f.size)} — liberado da memória. Clique para baixar de novo.</button>`
     : `<span class="pending">⏳ ${name} · ${fmtSize(f.size)} — baixando de quem está online…<span class="pct"></span></span>`;
@@ -1424,6 +1641,9 @@ function mountChat(ch, host) {
     ta.value = before + ta.value.slice(pos); ta.selectionStart = ta.selectionEnd = before.length;
     chat.picked.set(p.name, p.id); closePop(); ta.focus(); autosize();
   }
+  chat.replyBar = $('.replybar', host);
+  chat.replyBar.addEventListener('click', e => { if (e.target.closest('[data-unreply]')) setReply(chat, null); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.replyTo) setReply(chat, null); });
   chat.insertMention = (id, name) => { const pre = ta.value && !/\s$/.test(ta.value) ? ' ' : ''; ta.value += pre + '@' + name + ' '; chat.picked.set(name, id); ta.focus(); autosize(); };
   pop.addEventListener('mousedown', e => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); pick(+b.dataset.i); } });
   ta.addEventListener('click', updatePop);
@@ -1452,19 +1672,21 @@ function mountChat(ch, host) {
     for (const [name, id] of chat.picked) if (text.includes('@' + name)) m.set(id, name);
     for (const p of okPeers()) if (text.includes('@' + p.name)) m.set(p.uid, p.name);
     const all = text.match(/(?:^|\s)@(todos|everyone)\b/i); if (all) m.set('all', all[1]);
+    const re = chat.replyTo && S.blocks.has(chat.replyTo) ? S.blocks.get(chat.replyTo) : null;
+    if (re && re.authorId !== S.uid && !m.has(re.authorId)) m.set(re.authorId, dn(re.author, re.authorId));   // avisa quem foi respondido
     busy = true;
-    const b = await publish({ ch, type: 'msg', text, m: [...m].map(([id, name]) => ({ id, name })) });
+    const b = await publish({ ch, type: 'msg', text, m: [...m].map(([id, name]) => ({ id, name })), d: re ? { re: re.id } : null });
     busy = false;
-    if (b) { chat.picked.clear(); ta.value = ''; autosize(); }
+    if (b) { chat.picked.clear(); ta.value = ''; autosize(); setReply(chat, null); }
   }
   $('.attach', host).onclick = () => input.click();
-  input.onchange = () => { sendFiles(input.files, ch); input.value = ''; };
-  ta.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); sendFiles(f, ch); } });
+  input.onchange = () => { previewFiles(input.files, ch); input.value = ''; };
+  ta.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); previewFiles(f, ch); } });
   let drop = null, depth = 0;
   host.addEventListener('dragenter', e => { if (![...e.dataTransfer.types].includes('Files')) return; depth++; if (!drop) { drop = document.createElement('div'); drop.className = 'drop'; drop.textContent = 'Solte para enviar'; host.appendChild(drop); } });
   host.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop?.remove(); drop = null; } });
   host.addEventListener('dragover', e => e.preventDefault());
-  host.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop?.remove(); drop = null; if (e.dataTransfer.files.length) sendFiles(e.dataTransfer.files, ch); });
+  host.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop?.remove(); drop = null; if (e.dataTransfer.files.length) previewFiles(e.dataTransfer.files, ch); });
 
   list.addEventListener('click', e => {
     const z = e.target.closest('[data-zoom]'); if (z) return modal(`<img class="full" src="${esc(z.src)}" alt="">`, closeModal);
@@ -1472,11 +1694,16 @@ function mountChat(ch, host) {
     if (yt) { const id = yt.dataset.yt; if (/^[\w-]{11}$/.test(id)) yt.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>`; yt.removeAttribute('data-yt'); return; }
     const ext = e.target.closest('[data-ext]');
     if (ext) { const u = ext.dataset.ext; if (/^https:\/\//.test(u)) ext.outerHTML = ext.dataset.kind === 'video' ? `<video src="${esc(u)}" controls preload="metadata" playsinline></video>` : `<img src="${esc(u)}" alt="" data-zoom decoding="async" referrerpolicy="no-referrer">`; return; }
-    const rf = e.target.closest('[data-refetch]'); if (rf) { S.evicted.delete(rf.dataset.refetch); requestFile(rf.dataset.refetch, null, true); fillAttachments(rf.dataset.refetch); return; }
+    const rf = e.target.closest('[data-refetch]'); if (rf) { S.failedFiles.delete(rf.dataset.refetch); S.fileTries.delete(rf.dataset.refetch); S.evicted.delete(rf.dataset.refetch); requestFile(rf.dataset.refetch, null, true); fillAttachments(rf.dataset.refetch); return; }
     const dg = e.target.closest('a[data-danger]');
     if (dg && !dg.dataset.ok) { e.preventDefault(); return modal(`<div class="box"><h3>Arquivo potencialmente perigoso</h3><p><b>${esc(dg.textContent)}</b> é um tipo de arquivo que pode rodar programas no seu computador (vírus, roubo de senha…). Só abra se você confia em quem mandou e sabe o que é.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn red" data-go>Baixar mesmo assim</button></div></div>`, ev => { if (ev.target.closest('[data-go]')) { dg.dataset.ok = '1'; dg.click(); closeModal(); } }); }
     const a = e.target.closest('a[href^="http"]');
     if (a && (P.confirmLinks || /^https?:\/\/[^/?#]*@/.test(a.href))) { e.preventDefault(); return confirmLink(a.href); }
+    const rp = e.target.closest('[data-reply]'); if (rp) return setReply(chats[ch], rp.closest('.msg').dataset.id);
+    const rk = e.target.closest('[data-react]'); if (rk) return reactPicker(rk.closest('.msg'));
+    const pk = e.target.closest('[data-pick]'); if (pk) { toggleReact(pk.closest('.msg').dataset.id, pk.dataset.pick); pk.closest('.rxpick').remove(); return; }
+    const rx = e.target.closest('[data-rx]'); if (rx) return toggleReact(rx.closest('.msg').dataset.id, rx.dataset.rx);
+    const jp = e.target.closest('[data-jump]'); if (jp) return jumpTo(jp.dataset.jump);
     const del = e.target.closest('[data-del]'); if (del) return askDelete(del.closest('.msg').dataset.id);
     const ban = e.target.closest('[data-ban]'); if (ban) { const m = ban.closest('.msg'); return banDialog(m.dataset.uid, m.dataset.author); }
     const ign = e.target.closest('.ign'); if (ign) ign.closest('.msg').classList.add('reveal');
@@ -1596,10 +1823,104 @@ function renderMsg(b) {
     <div class="mh"><span class="an" style="color:${fg(b.authorId)}">${esc(dn(b.author, b.authorId))}</span><span class="tag">${tagOf(b.authorId)}</span>${role}<time>${fmtTime(b.ts)}</time>
       <span class="hash" title="bloco: ${b.id}">⛓ ${b.id.slice(0, 8)}</span></div>
     <div class="ign">Mensagem de alguém que você ignorou — clique para ver</div>
+    ${b.d?.re ? replyQuote(b.d.re) : ''}
     ${b.text ? `<div class="mt">${formatText(b.text, b.m)}</div>${embedsHTML(b.text)}` : ''}
     ${b.file ? `<div class="att" data-file="${b.file.id}">${attachmentHTML(b.file)}</div>` : ''}
-  </div><div class="mact"><button class="del" data-del title="Apagar">${icon('trash')}</button><button class="ban" data-ban title="Banir autor">${icon('ban')}</button></div>`;
+    <div class="reacts">${reactsHTML(b.id)}</div>
+  </div><div class="mact"><button class="rep" data-reply title="Responder">${icon('reply')}</button><button class="rea" data-react title="Reagir">${icon('smile')}</button><button class="del" data-del title="Apagar">${icon('trash')}</button><button class="ban" data-ban title="Banir autor">${icon('ban')}</button></div>`;
   return el;
+}
+
+function snippet(b) { return b.file ? '📎 ' + safeFileName(b.file.name) + (b.text ? ' — ' + b.text : '') : String(b.text); }
+function replyQuote(id) {
+  const t = S.blocks.get(id);
+  if (!t || S.deleted.has(id)) return `<div class="reply" ${t ? `data-jump="${id}"` : ''}>${icon('reply')}<i>mensagem ${S.deleted.has(id) ? 'apagada' : 'antiga, fora da memória'}</i></div>`;
+  return `<div class="reply" data-jump="${id}">${icon('reply')}<b style="color:${fg(t.authorId)}">${esc(dn(t.author, t.authorId))}</b><span>${esc(snippet(t).replace(BIDI, '').slice(0, 90))}</span></div>`;
+}
+function setReply(chat, id) {
+  if (!chat) return;
+  const t = id && S.blocks.get(id);
+  chat.replyTo = t ? id : null;
+  chat.replyBar.classList.toggle('hidden', !t);
+  chat.replyBar.innerHTML = t ? `${icon('reply')}<span>Respondendo a <b>${esc(dn(t.author, t.authorId))}</b>: ${esc(snippet(t).slice(0, 70))}</span><button class="iconbtn" data-unreply title="Cancelar (Esc)">✕</button>` : '';
+  if (t) chat.ta.focus();
+}
+// reações: cada uma é um bloco assinado; vale o último "liga/desliga" de cada pessoa
+function addReaction(b) {
+  const id = b.d.id, em = b.d.e;
+  let byE = S.reacts.get(id); if (!byE) S.reacts.set(id, byE = new Map());
+  let byU = byE.get(em); if (!byU) byE.set(em, byU = new Map());
+  const cur = byU.get(b.authorId);
+  if (!cur || cur.ts < b.ts || (cur.ts === b.ts && cur.id < b.id)) byU.set(b.authorId, { on: b.d.on, ts: b.ts, id: b.id });
+  let rb = S.reactBlocks.get(id); if (!rb) S.reactBlocks.set(id, rb = []); rb.push(b.id);
+  let rt = S.reactTimes.get(b.authorId); if (!rt) S.reactTimes.set(b.authorId, rt = []); rt.push(b.ts); if (rt.length > 40) rt.splice(0, rt.length - 40);
+  if (b.authorId !== S.uid && b.d.on && b.ts > S.joinedAt && S.blocks.get(id)?.authorId === S.uid && !LOCAL.ignore.has(b.authorId)) toast(`${dn(b.author, b.authorId)} reagiu ${em} à sua mensagem`, 2500);
+  updateReactions(id);
+}
+function reactsHTML(id) {
+  const byE = S.reacts.get(id); if (!byE) return '';
+  let h = '';
+  for (const em of EMOJIS) {
+    const byU = byE.get(em); if (!byU) continue;
+    const on = [...byU].filter(([uid, x]) => x.on && !LOCAL.ignore.has(uid));
+    if (!on.length) continue;
+    const mine = byU.get(S.uid)?.on;
+    const names = on.map(([uid]) => uid === S.uid ? 'você' : (okPeers().find(p => p.uid === uid)?.name || tagOf(uid))).slice(0, 10).join(', ');
+    h += `<button class="rx ${mine ? 'me' : ''}" data-rx="${em}" title="${esc(names)}">${em} ${on.length}</button>`;
+  }
+  return h;
+}
+function updateReactions(id) {
+  const b = S.blocks.get(id); const el = b && chats[b.ch]?.els.get(id); if (!el) return;
+  const r = $('.reacts', el); if (r) r.innerHTML = reactsHTML(id);
+}
+function toggleReact(id, em) {
+  const b = S.blocks.get(id); if (!b || !EMOJIS.includes(em)) return;
+  const on = !S.reacts.get(id)?.get(em)?.get(S.uid)?.on;
+  publish({ ch: b.ch, type: 'react', d: { id, e: em, on } });
+}
+function reactPicker(msgEl) {
+  $$('.rxpick').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'rxpick';
+  d.innerHTML = EMOJIS.map(em => `<button data-pick="${em}">${em}</button>`).join('');
+  $('.mb', msgEl).appendChild(d);
+  setTimeout(() => document.addEventListener('click', function off(ev) { if (!d.contains(ev.target)) { d.remove(); document.removeEventListener('click', off, true); } }, true), 0);
+}
+// ir até uma mensagem (resposta ou pesquisa), mesmo que esteja fora da janela desenhada
+function jumpTo(id) {
+  const b = S.blocks.get(id); if (!b) return toast('Essa mensagem não está mais na memória.');
+  if (S.view !== b.ch) { if (b.ch === 'call') { showView('call'); $('#callchat').classList.remove('hidden'); } else showView('text'); }
+  const c = chats[b.ch]; let guard = 0;
+  while (!c.els.has(id) && c.start > 0 && guard++ < 100) showOlder(c);
+  const el = c.els.get(id); if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+// ---------- pesquisa no histórico ----------
+function searchPanel() {
+  const ch = S.view;
+  modal(`<div class="box"><h3>Pesquisar em ${ch === 'text' ? '#geral' : 'chat da call'}</h3>
+    <input id="sQ" placeholder="Palavra, nome de quem mandou ou de arquivo" style="display:block;width:100%;padding:11px;border-radius:6px;border:0;background:var(--rail);color:var(--txt);font-size:15px">
+    <div id="sRes" class="sres"></div>
+    <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
+    e => { const r = e.target.closest('[data-goto]'); if (r) { closeModal(); jumpTo(r.dataset.goto); } });
+  const run = () => {
+    const q = $('#sQ').value.trim().toLowerCase();
+    if (q.length < 2) { $('#sRes').innerHTML = '<p class="muted-note">Digite pelo menos 2 letras.</p>'; return; }
+    const hits = [];
+    const list = chats[ch].sorted;
+    for (let i = list.length - 1; i >= 0 && hits.length < 60; i--) {
+      const b = list[i]; if (LOCAL.ignore.has(b.authorId)) continue;
+      const hay = (b.text + ' ' + (b.file?.name || '') + ' ' + b.author).toLowerCase();
+      if (hay.includes(q)) hits.push(b);
+    }
+    const mark = t => { const raw = String(t).replace(BIDI, '').slice(0, 140), i = raw.toLowerCase().indexOf(q); return i < 0 ? esc(raw) : esc(raw.slice(0, i)) + '<mark>' + esc(raw.slice(i, i + q.length)) + '</mark>' + esc(raw.slice(i + q.length)); };
+    $('#sRes').innerHTML = hits.length ? hits.map(b => `<button class="sr" data-goto="${b.id}"><b style="color:${fg(b.authorId)}">${esc(dn(b.author, b.authorId))}</b> <small>${fmtTime(b.ts)}</small><span>${mark(snippet(b))}</span></button>`).join('')
+      : '<p class="muted-note">Nada encontrado nas mensagens que estão na memória.</p>';
+  };
+  let tm = 0; $('#sQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 150); });
+  $('#sQ').focus();
 }
 
 function showTyping(ch, pid) {
@@ -1637,11 +1958,14 @@ function memberMenu(pid) {
   const p = S.peers.get(pid); if (!okPeer(p) && !p?.waiting) return;
   const me = S.uid, mod = isMod(me), owner = isOwner(me), tMod = S.mods.has(p.uid), tOwner = isOwner(p.uid);
   const canMod = mod && !tOwner && (!tMod || owner);
-  const vol = LOCAL.vol[p.uid] ?? 100, ign = LOCAL.ignore.has(p.uid), muted = S.muted.has(p.uid);
+  const ign = LOCAL.ignore.has(p.uid), muted = S.muted.has(p.uid);
   modal(`<div class="box mmenu"><h3>${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${tOwner ? '<span class="role owner">DONO</span>' : tMod ? '<span class="role mod">MOD</span>' : ''}</h3>
-    <p class="muted-note">A etiqueta ${tagOf(p.uid)} vem da chave da pessoa: dois "${esc(p.name)}" diferentes têm etiquetas diferentes.</p>
+    <p class="muted-note">A etiqueta ${tagOf(p.uid)} vem da chave da pessoa: dois "${esc(p.name)}" diferentes têm etiquetas diferentes.${p.net?.q ? `<br>Conexão: <b>${esc(netLabel(p.net))}</b>${p.net.relay ? ' (passando por retransmissor)' : ''}` : ''}</p>
     <button class="btn" data-a="mention">Mencionar</button>
-    <label style="display:block;margin-top:12px;font-size:12px;color:var(--mut)">VOLUME PARA VOCÊ: <span id="volV">${vol}%</span><input type="range" min="0" max="100" value="${vol}" id="volR"></label>
+    <h4 style="margin:16px 0 4px;color:var(--head)">Volume só para você</h4>
+    ${volRow('v', p.uid, 'Voz')}
+    ${volRow('s', p.uid, 'Som da transmissão de tela')}
+    <button class="btn sm" data-a="volreset" style="width:auto">Voltar ao padrão (seguir o geral)</button>
     <button class="btn" data-a="ignore">${ign ? 'Parar de ignorar' : 'Ignorar (esconde mensagens, voz e vídeo só para você)'}</button>
     ${canMod ? `<h4 style="margin:16px 0 0;color:var(--head)">Moderação</h4>
       <button class="btn" data-a="${muted ? 'unmute' : 'mute'}">${muted ? 'Liberar voz e vídeo' : 'Bloquear voz e vídeo na call'}</button>
@@ -1651,13 +1975,53 @@ function memberMenu(pid) {
     <div class="row"><button class="btn" data-close>Fechar</button></div></div>`,
     async e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+      if (a === 'volreset') { delete LOCAL.vol[p.uid]; delete LOCAL.svol[p.uid]; LOCAL.vmute.delete(p.uid); LOCAL.smute.delete(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
+      if (a === 'vmute' || a === 'smute') { const set = LOCAL[a]; set.has(p.uid) ? set.delete(p.uid) : set.add(p.uid); saveLocal(); applyAllAudio(); return memberMenu(pid); }
       if (a === 'mention') { closeModal(); chats[S.view]?.insertMention(p.uid, p.name); window.closeDrawers?.(); }
       else if (a === 'ignore') { ign ? LOCAL.ignore.delete(p.uid) : LOCAL.ignore.add(p.uid); saveLocal(); closeModal(); applyAudio(p); rebuildChat('text'); rebuildChat('call'); renderCall(); renderPeople(); }
       else if (a === 'ban') banDialog(p.uid, p.name);
       else { closeModal(); await modAct(a, p.uid, p.name); }
     });
-  $('#volR').oninput = e => { LOCAL.vol[p.uid] = +e.target.value; $('#volV').textContent = e.target.value + '%'; applyAudio(p); };
-  $('#volR').onchange = saveLocal;
+  wireVolRows(() => applyAudio(p));
+}
+// linha de volume: botão de mudo + barra 0–200%
+function volRow(kind, uid, label) {
+  const map = kind === 'v' ? LOCAL.vol : LOCAL.svol, mute = (kind === 'v' ? LOCAL.vmute : LOCAL.smute).has(uid), v = map[uid] ?? 100;
+  return `<div class="volrow"><button class="iconbtn ${mute ? 'bad' : ''}" data-a="${kind}mute" title="${mute ? 'Tirar do mudo' : 'Mudo'}">${icon(mute ? 'volX' : 'vol')}</button>
+    <div class="vr"><div class="vl">${label}: <b data-vv="${kind}">${mute ? 'mudo' : v + '%'}</b>${v !== 100 && !mute ? ' <small>(exceção)</small>' : ''}</div>
+    <input type="range" min="0" max="200" step="5" value="${v}" data-vr="${kind}" data-uid="${uid}"></div></div>`;
+}
+function wireVolRows(after) {
+  $$('#modal input[data-vr]').forEach(r => {
+    r.oninput = () => { const map = r.dataset.vr === 'v' ? LOCAL.vol : r.dataset.vr === 's' ? LOCAL.svol : null;
+      if (map) { if (+r.value === 100) delete map[r.dataset.uid]; else map[r.dataset.uid] = +r.value; }
+      else if (r.dataset.vr === 'mv') LOCAL.masterV = +r.value; else if (r.dataset.vr === 'ms') LOCAL.masterS = +r.value;
+      const lab = $(`#modal [data-vv="${r.dataset.vr}"]`); if (lab) lab.textContent = r.value + '%';
+      after?.(); applyAllAudio(); };
+    r.onchange = saveLocal;
+  });
+}
+
+function volumesPanel() {
+  const ex = new Set([...Object.keys(LOCAL.vol), ...Object.keys(LOCAL.svol), ...LOCAL.vmute, ...LOCAL.smute]);
+  const nameOf = uid => okPeers().find(p => p.uid === uid)?.name;
+  const rows = [...ex].map(uid => { const n = nameOf(uid);
+    const parts = [LOCAL.vmute.has(uid) ? 'voz muda' : uid in LOCAL.vol ? `voz ${LOCAL.vol[uid]}%` : '', LOCAL.smute.has(uid) ? 'transmissão muda' : uid in LOCAL.svol ? `transmissão ${LOCAL.svol[uid]}%` : ''].filter(Boolean).join(' · ');
+    return `<div class="li"><div class="nm">${n ? esc(n) : 'offline'} <span class="tag">${tagOf(uid)}</span><br><small>${parts}</small></div><button class="btn sm" data-exreset="${uid}">Padrão</button></div>`; }).join('');
+  modal(`<div class="box settings"><h3>Volumes da call (só para você)</h3>
+    <p class="muted-note">O geral vale para todo mundo; quem você ajustar no menu da pessoa vira exceção. Fica salvo para qualquer sala.</p>
+    <div class="volrow"><div class="vr"><div class="vl">Todas as vozes: <b data-vv="mv">${LOCAL.masterV}%</b></div><input type="range" min="0" max="200" step="5" value="${LOCAL.masterV}" data-vr="mv"></div></div>
+    <div class="volrow"><div class="vr"><div class="vl">Todas as transmissões: <b data-vv="ms">${LOCAL.masterS}%</b></div><input type="range" min="0" max="200" step="5" value="${LOCAL.masterS}" data-vr="ms"></div></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="muteAllS" ${LOCAL.muteAllS ? 'checked' : ''}> Silenciar o som de todas as transmissões</label>
+    <h4 style="margin:18px 0 4px;color:var(--head)">Exceções</h4>
+    ${rows || '<p class="muted-note">Nenhuma. Clique numa pessoa na lista de membros para ajustar a voz ou a transmissão dela.</p>'}
+    <div class="row">${rows ? '<button class="btn" data-exall>Limpar todas as exceções</button>' : ''}<button class="btn primary" style="width:auto;margin:0" data-close>Pronto</button></div></div>`,
+    e => {
+      const r = e.target.closest('[data-exreset]'); if (r) { const u = r.dataset.exreset; delete LOCAL.vol[u]; delete LOCAL.svol[u]; LOCAL.vmute.delete(u); LOCAL.smute.delete(u); saveLocal(); applyAllAudio(); return volumesPanel(); }
+      if (e.target.closest('[data-exall]')) { LOCAL.vol = {}; LOCAL.svol = {}; LOCAL.vmute.clear(); LOCAL.smute.clear(); saveLocal(); applyAllAudio(); return volumesPanel(); }
+    });
+  $('#muteAllS').onchange = e => { LOCAL.muteAllS = e.target.checked; saveLocal(); applyAllAudio(); };
+  wireVolRows();
 }
 
 function adminPanel() {
@@ -1685,6 +2049,11 @@ function adminPanel() {
       ${chk('cLinks', 'Membros podem enviar links', c.links)}
       ${chk('cMedia', 'Membros podem ligar câmera e compartilhar tela', c.media)}
     </div>
+    <div class="grid2" style="margin-top:10px">
+      ${num('cMaxCams', 'Máximo de câmeras ligadas ao mesmo tempo', c.maxCams, 0, 25)}
+      ${num('cMaxScr', 'Máximo de telas compartilhadas ao mesmo tempo', c.maxScr, 0, 25)}
+    </div>
+    <p class="muted-note">Sem servidor, cada vídeo vai de cada um para cada um: com 25 pessoas, mais de ~8 câmeras ou 2 telas pesa demais. Dono e moderadores não contam no limite.</p>
     <label style="margin-top:12px">Palavras bloqueadas (uma por linha)<textarea id="cWords" ${owner ? '' : 'disabled'}>${esc(c.words.join('\n'))}</textarea></label>
     ${owner ? '<div class="row"><button class="btn primary" style="width:auto;margin:0" data-save>Salvar regras</button></div>' : ''}
     <h4>Qualidade padrão da call</h4>
@@ -1705,7 +2074,7 @@ function adminPanel() {
       if (t.closest('[data-save]')) {
         const locked = $('#cLocked').checked;
         const d = { camQ: $('#cCamQ').value, scrQ: $('#cScrQ').value, voiceQ: $('#cVoiceQ').value, slow: +$('#cSlow').value, rate: +$('#cRate').value, maxLen: +$('#cMaxLen').value, files: $('#cFiles').checked, maxMB: +$('#cMB').value,
-          links: $('#cLinks').checked, everyone: $('#cEvery').value, maxMentions: +$('#cMent').value, media: $('#cMedia').checked, locked,
+          links: $('#cLinks').checked, everyone: $('#cEvery').value, maxMentions: +$('#cMent').value, media: $('#cMedia').checked, maxCams: +$('#cMaxCams').value, maxScr: +$('#cMaxScr').value, locked,
           words: $('#cWords').value.split('\n').map(w => w.trim()).filter(Boolean).slice(0, 100),
           allow: locked ? [...new Set([S.uid, ...c.allow, ...okPeers().map(p => p.uid)])].slice(0, 1000) : [] };
         if ($('#cTemplate')?.checked) { const tpl = { ...d, allow: [] }; store.set('jpn:roomTemplate', JSON.stringify(tpl)); } else if ($('#cTemplate')) store.set('jpn:roomTemplate', '');
@@ -1792,6 +2161,23 @@ function leaveServer() { try { leaveCall(true); net?.leave(); } catch {} locatio
 function wireUI() {
   $$('.ch[data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
   $('#btnInvite').onclick = copyInvite;
+  $$('[data-search]').forEach(b => b.onclick = searchPanel);
+  addEventListener('online', netWatch); addEventListener('offline', netWatch);
+  // celular: deslizar da borda abre/fecha os menus; o botão "voltar" fecha o que estiver aberto
+  let tx = 0, ty = 0, tt = 0;
+  $('#app').addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, { passive: true });
+  $('#app').addEventListener('touchend', e => {
+    if (!isMob() && !matchMedia('(max-width:900px)').matches) return;
+    const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Date.now() - tt > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+    const side = $('#side'), mem = $('#members'), W = innerWidth / (parseFloat(document.documentElement.style.zoom) || 1);
+    if (dx > 0) { if (mem.classList.contains('open')) closeDrawers(); else if (tx < 40) { side.classList.add('open'); scrim(); } }
+    else { if (side.classList.contains('open')) closeDrawers(); else if (tx > W - 40) { mem.classList.add('open'); scrim(); } }
+  }, { passive: true });
+  const overlayOpen = () => !$('#modal').classList.contains('hidden') || $('#side').classList.contains('open') || $('#members').classList.contains('open');
+  const histObs = new MutationObserver(() => { if (isMob() && overlayOpen() && !history.state?.ov) history.pushState({ ov: 1 }, ''); });
+  for (const el of [$('#modal'), $('#side'), $('#members')]) histObs.observe(el, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('popstate', () => { if ($('#modal').classList.contains('hidden') === false) closeModal(); closeDrawers(); });
   $('#btnAdmin').onclick = adminPanel;
   $('#btnChain').onclick = showChain;
   $$('[data-chain]').forEach(e => e.onclick = showChain);
@@ -1800,7 +2186,7 @@ function wireUI() {
   const closeDrawers = () => { $('#side').classList.remove('open'); $('#members').classList.remove('open'); scrim(); };
   window.closeDrawers = closeDrawers;
   $('#scrim').onclick = closeDrawers;
-  const desk = () => !matchMedia('(max-width:700px)').matches;
+  const desk = () => !isMob() && !matchMedia('(max-width:700px)').matches;
   const setCollapsed = on => { $('#side').classList.toggle('collapsed', on); $('.rail').classList.toggle('collapsed', on); store.set('jpn:hideSide', on ? '1' : ''); };
   const setMembers = on => { $('#members').classList.toggle('collapsed', on); $$('[data-members]').forEach(b => b.classList.toggle('on', !on)); store.set('jpn:hideMembers', on ? '1' : ''); };
   setCollapsed(store.get('jpn:hideSide') === '1'); setMembers(store.get('jpn:hideMembers') === '1');
@@ -1816,10 +2202,10 @@ function wireUI() {
   });
   $$('[data-members]').forEach(b => b.onclick = () => {
     const m = $('#members');
-    if (matchMedia('(max-width:900px)').matches) { $('#side').classList.remove('open'); m.classList.toggle('open'); scrim(); } else setMembers(!m.classList.contains('collapsed'));
+    if (isMob() || matchMedia('(max-width:900px)').matches) { $('#side').classList.remove('open'); m.classList.toggle('open'); scrim(); } else setMembers(!m.classList.contains('collapsed'));
   });
   $('#btnCallChat').onclick = () => { const c = $('#callchat'); c.classList.toggle('hidden'); $('#btnCallChat').classList.toggle('on', !c.classList.contains('hidden')); };
-  if (matchMedia('(max-width:900px)').matches) { $('#callchat').classList.add('hidden'); $('#btnCallChat').classList.remove('on'); }
+  if (isMob() || matchMedia('(max-width:900px)').matches) { $('#callchat').classList.add('hidden'); $('#btnCallChat').classList.remove('on'); }
   $('#btnJoinCall').onclick = joinCall;
   $$('[data-act]').forEach(b => b.onclick = () => ({ mic: toggleMic, cam: toggleCam, screen: toggleScreen, deaf: toggleDeaf, settings: openSettings, hang: () => { leaveCall(); showView('text'); } })[b.dataset.act]());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawers(); } });
@@ -1836,7 +2222,7 @@ function drawPeople() {
   const others = okPeers();
   const meRow = `<div class="mem">${avatar(S.uid, S.name)}<div class="nm">${esc(S.name)} <span class="tag">${tagOf(S.uid)}</span>${role(S.uid)}<small>você${S.inCall ? ' · na call' : ''}</small></div></div>`;
   $('#onlineCount').textContent = others.length + 1;
-  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Opções">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${role(p.uid)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
+  $('#memberList').innerHTML = meRow + others.map(p => `<div class="mem" data-pid="${esc(p.id)}" title="Opções">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span>${role(p.uid)}${netBars(p.net)}${S.muted.has(p.uid) ? '<span class="role muted">BLOQ.</span>' : ''}${LOCAL.ignore.has(p.uid) ? '<small>ignorado</small>' : p.inCall ? `<small>na call${p.screen ? ' · ao vivo' : ''}</small>` : ''}</div>${p.inCall && !p.mic ? icon('micOff') : ''}</div>`).join('');
   const waiting = [...S.peers.values()].filter(p => p.waiting && p.pk);
   $('#waitList').innerHTML = isMod(S.uid) && waiting.length ? `<div class="cat">Aguardando aprovação — ${waiting.length}</div><div class="wait">${waiting.map(p => `<div class="mem">${avatar(p.uid, p.name)}<div class="nm">${esc(dn(p.name, p.uid))} <span class="tag">${tagOf(p.uid)}</span></div><div class="acts"><button class="btn sm ok" data-approve="${esc(p.id)}">Aprovar</button><button class="btn sm" data-deny="${esc(p.id)}">Recusar</button></div></div>`).join('')}</div>` : '';
   $('#meStatus').textContent = S.inCall ? 'na call' : `${others.length} ${others.length === 1 ? 'pessoa' : 'pessoas'} com você`;
@@ -1855,6 +2241,19 @@ function renderVoiceList() {
 
 /* ================= CALL ================= */
 const broadcastState = () => { A.state.send({ name: S.name, ...myState() }, okTargets()); renderPeople(); };
+// limite de câmeras/telas: conta quem ligou antes (moderadores não contam e nunca são cortados)
+function videoOrder(kind) {
+  const k = kind === 'cam' ? 'cam' : 'screen', at = kind === 'cam' ? 'camAt' : 'scrAt';
+  const list = okPeers().filter(p => p.inCall && p[k] && !isMod(p.uid)).map(p => ({ uid: p.uid, id: p.id, t: p[at] || 0 }));
+  if (S[kind === 'cam' ? 'cam' : 'screen'] && !isMod(S.uid)) list.push({ uid: S.uid, id: 'me', t: S[kind === 'cam' ? 'camAt' : 'scrAt'] || 0 });
+  return list.sort((a, b) => a.t - b.t || (a.uid < b.uid ? -1 : 1));
+}
+function overLimit(p, kind) {
+  if (isMod(p.uid)) return false;
+  const max = kind === 'cam' ? cfgNow().maxCams : cfgNow().maxScr;
+  const i = videoOrder(kind).findIndex(x => x.id === p.id);
+  return i >= max;
+}
 const mayVideo = () => !S.muted.has(S.uid) && (cfgNow().media || isMod(S.uid));
 
 function pushStreams(pid) {
@@ -1877,13 +2276,32 @@ function pullStreams(pid, kind) {
   const m = sent.get(pid); if (!m) return;
   for (const [k, s] of [...m]) if (!kind || k === kind) { net?.removeStream(s, pid); m.delete(k); }
 }
-function clearPeerMedia(p) { p.streams = {}; $(`#audios [data-pid="${p.id}"]`)?.remove(); dropMeter(p.id); }
+function clearPeerMedia(p) { p.streams = {}; $(`#audios [data-pid="${p.id}"]`)?.remove(); dropMeter(p.id); dropBoost('v:' + p.id); dropBoost('s:' + p.id); }
+// volume: até 100% usa o volume do próprio elemento; acima disso amplifica pelo áudio do navegador (WebAudio)
+const boosts = new Map();
+function dropBoost(key) { const b = boosts.get(key); if (b) { try { b.src.disconnect(); b.g.disconnect(); } catch {} boosts.delete(key); } }
+function setOut(el, stream, gain, key, silent) {
+  if (!el) return;
+  if (silent || gain <= 0 || !stream) { el.muted = true; dropBoost(key); return; }
+  if (gain <= 1.001 || !stream.getAudioTracks().length) { dropBoost(key); el.muted = false; el.volume = Math.max(0, Math.min(1, gain)); return; }
+  ensureAudio();
+  if (!audioCtx) { el.muted = false; el.volume = 1; return; }
+  let b = boosts.get(key);
+  if (!b || b.stream !== stream) {
+    dropBoost(key);
+    try { const src = audioCtx.createMediaStreamSource(stream), g = audioCtx.createGain(); src.connect(g).connect(audioCtx.destination); b = { src, g, stream }; boosts.set(key, b); }
+    catch { el.muted = false; el.volume = 1; return; }
+  }
+  b.g.gain.value = Math.min(gain, 4);
+  el.muted = true;   // o elemento continua tocando (mudo) para o navegador decodificar; o som sai amplificado
+}
 const blockedMedia = p => S.muted.has(p.uid) || LOCAL.ignore.has(p.uid);
 function applyAudio(p) {
-  const a = $(`#audios [data-pid="${p.id}"]`); if (!a) return;
-  a.muted = S.deaf || blockedMedia(p);
-  a.volume = Math.max(0, Math.min(1, (LOCAL.vol[p.uid] ?? 100) / 100));
+  setOut($(`#audios [data-pid="${p.id}"]`), p.streams.mic, vGain(p.uid), 'v:' + p.id, S.deaf || blockedMedia(p));
+  const sv = $(`#grid [data-key="s:${p.id}"] video`);
+  if (sv?.srcObject) setOut(sv, sv.srcObject, sGain(p.uid), 's:' + p.id, S.deaf || blockedMedia(p));
 }
+const applyAllAudio = () => { for (const p of S.peers.values()) applyAudio(p); renderCall(); };
 
 function onRemoteStream(stream, pid, meta) {
   const p = S.peers.get(pid); if (!okPeer(p) || !S.inCall) return;
@@ -1936,7 +2354,10 @@ async function getMedia(kind) {
   catch (e) { if (S.dev[kind] && /Overconstrained|NotFound|NotReadable/.test(e.name)) { S.dev[kind] = ''; return await navigator.mediaDevices.getUserMedia(c()); } throw e; }
 }
 const canSink = 'setSinkId' in HTMLMediaElement.prototype;
-function applySink(el) { if (canSink && el.sinkId !== S.dev.out) el.setSinkId(S.dev.out || '').catch(() => {}); }
+function applySink(el) {
+  if (canSink && el.sinkId !== S.dev.out) el.setSinkId(S.dev.out || '').catch(() => {});
+  if (audioCtx?.setSinkId && audioCtx.sinkId !== S.dev.out) audioCtx.setSinkId(S.dev.out || '').catch(() => {});   // som amplificado sai no mesmo fone
+}
 async function switchDevice(kind) {
   const old = S[kind]; if (!old || !S.inCall) return;
   let n; try { n = await getMedia(kind); } catch { return toast('Não consegui usar esse dispositivo.'); }
@@ -1971,6 +2392,7 @@ async function openSettings() {
     <div class="row" style="justify-content:flex-start"><button class="btn sm" data-qreset>Voltar tudo para o padrão</button></div>
     <label>Voz<input disabled value="${esc(VOICEQ[cfgNow().voiceQ].label)} — definida pelo dono da sala" style="display:block;width:100%;margin-top:6px;padding:10px;border-radius:6px;border:0;background:var(--rail);color:var(--mut)"></label>
     <h3 style="margin-top:22px">Call e notificações</h3>
+    <button class="btn" data-vols style="margin-bottom:6px">Volumes: todas as vozes, transmissões e exceções…</button>
     ${ck('joinMuted', 'Entrar na call com o microfone desligado', P.joinMuted)}
     ${ck('mentionSound', 'Tocar um som quando alguém me mencionar', P.mentionSound)}
     ${ck('noSelfAudio', 'Ao compartilhar tela, não mandar o som desta call junto (evita eco)', P.noSelfAudio)}
@@ -1982,6 +2404,7 @@ async function openSettings() {
     <small class="hint">Sua identidade nesta máquina: <b>${tagOf(S.uid)}</b>. Em chamadas diretas os participantes conseguem ver seu IP; use VPN se isso for um problema.</small>
     <div class="row"><button class="btn primary" style="width:auto;margin:0" data-close>Pronto</button></div></div>`,
     async e => {
+      if (e.target.closest('[data-vols]')) return volumesPanel();
       if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
       if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
@@ -2045,14 +2468,16 @@ function sendPrefs(force) {
   const pinned = $('#grid .tile.pinned')?.dataset.key || '';
   const cams = okPeers().filter(p => p.inCall && p.cam && !blockedMedia(p)).length;
   const autoCap = cams >= 5 ? 'low' : cams >= 3 ? 'normal' : 'auto';   // muita câmera: cada uma vem menor
+  const scrs = okPeers().filter(p => p.inCall && p.screen && !blockedMedia(p)).length;
+  const autoScr = !pinned && scrs >= 3 ? 'low' : 'auto';                 // várias telas na grade: cada uma vem leve (fixada vem inteira)
   const dataCap = saveData() ? 'low' : 'auto';
   for (const p of okPeers()) {
     if (!p.inCall) continue;
     const m = {
       rcam: capLvl(S.q.rcam === 'auto' ? 'max' : S.q.rcam, S.q.rcam === 'auto' ? autoCap : 'auto', dataCap),
-      rscr: capLvl(S.q.rscr === 'auto' ? 'max' : S.q.rscr, dataCap),
-      wc: viewing && !blockedMedia(p) && (!pinned || pinned === 'u:' + p.id),
-      ws: viewing && !blockedMedia(p) && (!pinned || pinned === 's:' + p.id),
+      rscr: capLvl(S.q.rscr === 'auto' ? 'max' : S.q.rscr, S.q.rscr === 'auto' ? autoScr : 'auto', dataCap),
+      wc: viewing && !blockedMedia(p) && overLimit(p, 'cam') === false && (!pinned || pinned === 'u:' + p.id),
+      ws: viewing && !blockedMedia(p) && overLimit(p, 'screen') === false && (!pinned || pinned === 's:' + p.id),
     };
     const k = JSON.stringify(m);
     if (!force && prefSent.get(p.id) === k) continue;
@@ -2099,8 +2524,9 @@ async function toggleCam() {
   if (!S.inCall) await joinCall();
   if (S.cam) return stopLocal('cam');
   if (!mayVideo()) return toast(S.muted.has(S.uid) ? 'Seu vídeo está bloqueado por um moderador.' : 'Câmera está desativada para membros nesta sala.');
+  if (!isMod(S.uid) && videoOrder('cam').length >= cfgNow().maxCams) return toast(`Esta sala já tem ${cfgNow().maxCams} câmera(s) ligada(s), o limite definido pelo dono.`, 5000);
   let cam; try { cam = await getMedia('cam'); } catch { return toast('Não consegui acessar a câmera.'); }
-  S.cam = cam;
+  S.cam = cam; S.camAt = Date.now();
   cam.getVideoTracks()[0]?.addEventListener('ended', () => { if (S.cam === cam) stopLocal('cam'); });
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
@@ -2110,6 +2536,7 @@ async function toggleScreen() {
   if (S.screen) return stopLocal('screen');
   if (!mayVideo()) return toast(S.muted.has(S.uid) ? 'Seu vídeo está bloqueado por um moderador.' : 'Compartilhar tela está desativado para membros nesta sala.');
   if (!navigator.mediaDevices?.getDisplayMedia) return toast('Seu navegador não permite compartilhar tela (celulares geralmente não deixam).', 4500);
+  if (!isMod(S.uid) && videoOrder('screen').length >= cfgNow().maxScr) return toast(`Esta sala já tem ${cfgNow().maxScr} tela(s) sendo compartilhada(s), o limite definido pelo dono.`, 5000);
   const mode = await pickScreenMode(); if (!mode) return;
   const md = navigator.mediaDevices, q = SCRQ[myScrQ()], sfps = P.scrHint === 'motion' ? Math.max(30, q.fps) : q.fps;
   const video = { height: { max: q.h }, frameRate: { ideal: sfps, max: sfps } };
@@ -2130,6 +2557,7 @@ async function toggleScreen() {
       S.screen = new MediaStream([...v.getVideoTracks(), ...at]);
     }
   } catch { S.screen = null; return; }
+  S.scrAt = Date.now();
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
   const surf = vt?.getSettings?.().displaySurface;
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
@@ -2224,7 +2652,7 @@ function drawCall() {
   if (!S.inCall) { grid.innerHTML = ''; return; }
   const parts = [{ uid: 'me', avid: S.uid, name: S.name, cam: S.cam, screen: S.screen, mic: st.mic, me: true },
     ...okPeers().filter(p => p.inCall).map(p => { const blk = blockedMedia(p) || (!cfgNow().media && !isMod(p.uid));
-      return { uid: p.id, avid: p.uid, name: dn(p.name || '…', p.uid), cam: blk ? null : p.streams.cam, screen: blk ? null : p.streams.screen, mic: p.mic && !blockedMedia(p) }; })];
+      return { uid: p.id, avid: p.uid, name: dn(p.name || '…', p.uid), cam: blk || overLimit(p, 'cam') ? null : p.streams.cam, screen: blk || overLimit(p, 'screen') ? null : p.streams.screen, mic: p.mic && !blockedMedia(p) }; })];
   const want = [];
   for (const p of parts) {
     want.push({ key: 'u:' + p.uid, ...p, stream: p.cam, kind: 'cam', label: p.me ? `${p.name} (você)` : p.name });
@@ -2242,6 +2670,7 @@ function drawCall() {
       t.ondblclick = e => { e.preventDefault(); clearTimeout(t._ct); fsToggle(); };
       t.onclick = e => {
         if (e.target.closest('[data-prev]')) { S.scrPrev = !S.scrPrev; renderCall(); return; }
+        if (e.target.closest('.amute')) { const p = S.peers.get(t.dataset.key.slice(2)); if (p) { LOCAL.smute.has(p.uid) || sGain(p.uid) <= 0 ? (LOCAL.smute.delete(p.uid), LOCAL.muteAllS = false) : LOCAL.smute.add(p.uid); saveLocal(); applyAllAudio(); } return; }
         if (e.target.closest('.fs')) { fsToggle(); return; }
         if (document.fullscreenElement === t || e.detail > 1) return;
         clearTimeout(t._ct);
@@ -2269,11 +2698,18 @@ function drawCall() {
     const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
     const keepsAudio = w.kind === 'screen' && !w.me && w.stream?.getAudioTracks().length;
-    const hidden = selfShare || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || (document.hidden && !keepsAudio);
+    const hidden = selfShare || (!keepsAudio && ((grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
+    const am = $('.amute', t);
+    if (keepsAudio) {
+      const off = sGain(w.avid) <= 0;
+      if (!am) t.insertAdjacentHTML('beforeend', `<button class="amute" title="Som desta transmissão (só para você)">${icon(off ? 'volX' : 'vol')}</button>`);
+      else if (am.dataset.off !== String(off)) { am.innerHTML = icon(off ? 'volX' : 'vol'); am.dataset.off = String(off); }
+    } else am?.remove();
     if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.toggle('hasvid', !selfShare); }
     else if (w.stream) {
       if (v.srcObject !== w.stream) { v.srcObject = w.stream; applySink(v); }
-      v.muted = w.me || w.kind === 'cam' || S.deaf;
+      if (w.kind === 'screen' && !w.me) setOut(v, w.stream, sGain(w.avid), 's:' + w.uid, S.deaf || !keepsAudio);
+      else { v.muted = true; }
       v.classList.toggle('mirror', !!w.me && w.kind === 'cam');
       t.classList.add('hasvid'); v.play().catch(() => {});
     } else { if (v.srcObject) v.srcObject = null; t.classList.remove('hasvid'); }
