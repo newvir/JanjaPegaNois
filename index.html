@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pX/1xZlXP94JI9haJxLlbxyQUxoJXfV3SBCEOCosjNw=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8igy6W8LH3Xx7rxB1HdRj4zJpJjL5sRLFgnUl1YN2VU=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -637,7 +637,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0112-1902';   // muda a cada versão publicada
+const BUILD = '0112-1927';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -1860,7 +1860,9 @@ function inviteLink() { return location.origin + location.pathname + '#' + S.cod
 function renderIntro(ch) {
   const c = chats[ch]; if (!c) return;
   const name = S.genesis ? String(S.genesis.text).replace(BAD_CH, '').slice(0, 40) : 'servidor';
-  c.intro.innerHTML = ch === 'text' && S.group
+  c.intro.innerHTML = ch === 'text' && S.group?.isDm
+    ? `<div class="big">${icon('msg')}</div><h2>${esc(friendName(S.group.allow.find(u => u !== S.uid)))}</h2><p>Mensagem direta: só vocês dois. Dá para ligar e fazer vídeo pela Sala de call. As mensagens existem enquanto um de vocês estiver aqui.</p>`
+    : ch === 'text' && S.group
     ? `<div class="big">${icon('users')}</div><h2>${esc(name)}</h2><p>Grupo privado: só os membros entram. As mensagens existem enquanto alguém do grupo estiver aqui; quando todos saem, somem e fica só o grupo.</p>`
     : ch === 'text'
     ? `<div class="big">${icon('hash')}</div><h2>Bem-vindo a ${esc(name)}!</h2><p>Este é o começo do canal #geral. Mande o convite só para quem você confia — quem tem o link pode entrar (a menos que a sala esteja trancada).</p>
@@ -3419,28 +3421,53 @@ function openInbox() {
   n.onJoin = async pid => { if (who.size < 60) ih.send(await ibHello(code, n), [pid]); };
   n.onLeave = pid => who.delete(pid);
   ih.on(async (h, pid) => { if (typeof pid !== 'string' || !PID_RE.test(pid) || who.has(pid)) return; const v = await ibVerify(code, h, pid); if (v && v.uid !== S.uid) who.set(pid, v); });
+  const flushed = new Set();
   im.on(async (m, pid) => {
     const v = who.get(pid); if (!v || !m || typeof m !== 'object' || typeof m.t !== 'string' || typeof m.n !== 'string' || m.n.length > 20) return;
+    if (m.t === 'ack') { const before = ME.outbox.length; ME.outbox = ME.outbox.filter(o => !(o.n === m.n && o.to === v.uid)); if (ME.outbox.length !== before) saveMe('outbox'); return; }
     const c = (cnt.get(v.uid) || 0) + 1; cnt.set(v.uid, c); if (c > 20) return;   // anti-spam
+    seenNow(v.uid);
     try { if (JSON.stringify(m.p ?? null).length > 20000) return; await onInbox(m.t, m.p, v); } catch (e) { console.warn('inbox', e); }
-    im.send({ t: 'ack', n: m.n }, [pid]);
+    im.send({ t: 'ack', n: m.n, fr: isFriend(v.uid) }, [pid]);   // a resposta "somos amigos" volta na mesma conexão
+    if (!flushed.has(pid)) {   // aproveita a visita: entrega o que eu tinha guardado para essa pessoa
+      flushed.add(pid);
+      for (const o of ME.outbox.filter(o => o.to === v.uid).slice(0, 20)) im.send({ t: o.t, p: o.p, n: o.n }, [pid]);
+    }
   });
   n.start();
 }
-function dial(uid, msgs, ms = 25000) {   // entra na caixa da pessoa, entrega e sai
+const dialChain = new Map();
+function dial(uid, msgs, ms = 25000) {   // uma conexão por vez com cada pessoa (duas ao mesmo tempo se atrapalham)
+  const prev = dialChain.get(uid) || Promise.resolve();
+  const run = prev.then(() => dialNow(uid, msgs, ms));
+  dialChain.set(uid, run.catch(() => {}).then(() => sleep(300)));
+  return run;
+}
+function dialNow(uid, msgs, ms) {   // entra na caixa da pessoa, entrega e sai
   return new Promise(res => {
     if (!T || !UID_RE.test(uid) || uid === S.uid || !msgs.length) return res(false);
     const code = inboxCode(uid), n = makeNet(T, code), ih = n.action('ih'), im = n.action('im');
-    const left = new Set(msgs.map(m => m.n)); let done = false, target = null;
-    const end = ok => { if (done) return; done = true; clearTimeout(tm); setTimeout(() => n.leave(), 400); res(ok); };
+    const left = new Set(msgs.map(m => m.n)); let done = false, target = null, tv = null;
+    const end = ok => { if (done) return; done = true; clearTimeout(tm); setTimeout(() => { n.leave(); res(ok); }, ok ? 2500 : 400); };   // fica um pouco para receber o que ela tiver para mim
     const tm = setTimeout(() => end(false), ms);
     n.onJoin = async pid => ih.send(await ibHello(code, n), [pid]);
     ih.on(async (h, pid) => {
       if (target) return; const v = await ibVerify(code, h, pid);
       if (!v || v.uid !== uid) return;   // só entrega para a dona da caixa
-      target = pid; for (const m of msgs) im.send({ t: m.t, p: m.p, n: m.n }, [pid]);
+      target = pid; tv = v; for (const m of msgs) im.send({ t: m.t, p: m.p, n: m.n }, [pid]);
     });
-    im.on((m, pid) => { if (pid !== target || m?.t !== 'ack') return; left.delete(m.n); if (!left.size) end(true); });
+    let got = 0;
+    im.on(async (m, pid) => {
+      if (pid !== target || !m || typeof m !== 'object' || typeof m.t !== 'string' || typeof m.n !== 'string' || m.n.length > 20) return;
+      if (m.t !== 'ack') {   // coisa que ela tinha guardada para mim
+        if (++got > 20) return;
+        try { if (JSON.stringify(m.p ?? null).length <= 20000) await onInbox(m.t, m.p, tv); } catch (e) { console.warn('inbox', e); }
+        im.send({ t: 'ack', n: m.n }, [pid]); return;
+      }
+      seenNow(uid);
+      if (m.fr === true && tv && ME.fout.some(x => x.uid === uid) && !isFriend(uid)) { addFriend(tv); toast(`${tv.name} aceitou seu pedido de amizade!`, 5000); }
+      left.delete(m.n); if (!left.size) end(true);
+    });
     n.start();
   });
 }
@@ -3453,15 +3480,31 @@ async function sendIb(uid, t, p, keep = true) {
 async function pump(uid) {
   if (dialing.has(uid)) return; const items = ME.outbox.filter(o => o.to === uid).slice(0, 20); if (!items.length) return;
   dialing.add(uid);
-  try { if (await dial(uid, items)) { const ok = new Set(items.map(i => i.n)); ME.outbox = ME.outbox.filter(o => !ok.has(o.n)); await saveMe('outbox'); } }
-  finally { dialing.delete(uid); }
+  try {
+    if (await dial(uid, items, 35000)) {
+      const ok = new Set(items.map(i => i.n)); ME.outbox = ME.outbox.filter(o => !ok.has(o.n)); await saveMe('outbox');
+      const fo = ME.fout.find(x => x.uid === uid); if (fo && items.some(i => i.t === 'freq')) { fo.delivered = Date.now(); await saveMe('fout'); renderHome(); }
+      return true;
+    }
+    const fo = ME.fout.find(x => x.uid === uid); if (fo) { fo.tried = Date.now(); renderHome(); }
+    return false;
+  } finally { dialing.delete(uid); }
 }
 async function pumpAll() {
   ME.outbox = ME.outbox.filter(o => Date.now() - o.at < 14 * 864e5);
   const uids = [...new Set(ME.outbox.map(o => o.to))];
   for (let i = 0; i < uids.length; i += 3) await Promise.all(uids.slice(i, i + 3).map(pump));
 }
+function seenNow(uid) { const f = ME.friends.find(x => x.uid === uid); if (f) { const was = Date.now() - (f.seen || 0) < 240000; f.seen = Date.now(); if (!was) renderHome(); } }
+async function syncFriends() {   // visita rápida: entrega/recebe o que estiver pendente e mostra quem está online
+  const list = [...ME.friends.map(f => f.uid), ...ME.fout.map(f => f.uid)].filter(u => !dialing.has(u));
+  for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(async u => {
+    if (ME.outbox.some(o => o.to === u)) return pump(u);
+    dialing.add(u); try { if (await dial(u, [{ t: 'hi', p: null, n: randStr(10) }], 20000)) seenNow(u); } finally { dialing.delete(u); }
+  }));
+}
 async function onInbox(t, p, v) {
+  if (t === 'hi') return;
   const friend = ME.friends.find(f => f.uid === v.uid);
   if (friend && friend.name !== v.name) { friend.name = v.name; friend.pk = v.pk; saveMe('friends'); }
   if (t === 'freq') {
@@ -3469,7 +3512,7 @@ async function onInbox(t, p, v) {
     if (ME.fout.some(x => x.uid === v.uid)) { addFriend(v); return sendIb(v.uid, 'facc', {}); }   // os dois pediram
     if (ME.fin.some(x => x.uid === v.uid) || ME.fin.length >= 50 || LOCAL.ignore.has(v.uid)) return;
     ME.fin.push({ uid: v.uid, pk: v.pk, name: v.name, at: Date.now() }); await saveMe('fin');
-    toast(`${v.name} ${tagOf(v.uid)} quer ser seu amigo. Veja na tela inicial.`, 6000); ping(); renderHome();
+    actToast(`${v.name} ${tagOf(v.uid)} quer ser seu amigo`, 'Aceitar', () => acceptFriend(v.uid)); ping(); renderHome();
   } else if (t === 'facc') {
     if (!ME.fout.some(x => x.uid === v.uid) && !friend) return;   // ninguém vira seu amigo sem você ter pedido
     if (!friend) { addFriend(v); toast(`${v.name} aceitou seu pedido de amizade!`, 5000); }
@@ -3477,10 +3520,14 @@ async function onInbox(t, p, v) {
     ME.friends = ME.friends.filter(f => f.uid !== v.uid); await saveMe('friends'); renderHome();
   } else if (t === 'grp') await recvGroup(p, v);
   else if (t === 'ring') {
-    const g = findGroup(String(p?.code || '')); if (!g || g.removed || !g.allow.includes(v.uid)) return;
-    g.activeAt = Date.now(); renderHome();
+    let g = findGroup(String(p?.code || ''));
+    if (p?.rec && (!g || g.removed)) { await recvGroup(p.rec, v); g = findGroup(String(p?.code || '')); }
+    if (!g || g.removed || !g.allow.includes(v.uid)) return;
+    g.activeAt = Date.now(); saveMe('groups'); renderHome();
     if (S.group?.code === g.code) return;
-    actToast(`${v.name} está no grupo ${g.name}`, 'Entrar', () => goGroup(g.code));
+    ping();
+    if (g.isDm) actToast(`${v.name} quer conversar com você (mensagem direta)`, 'Abrir', () => goGroup(g.code));
+    else actToast(`${v.name} está no grupo ${g.name}`, 'Entrar', () => goGroup(g.code));
   }
 }
 function addFriend(v) {
@@ -3513,17 +3560,17 @@ async function signFor(code, f) {
   b.id = await sha(body(b)); b.sig = await sign(b.id + '|' + code); return b;
 }
 const grpCfg = uids => ({ ...DEF_CFG, locked: true, allow: uids, everyone: 'all', maxCams: 25, maxScr: 25, maxMB: 25 });
-async function createGroup(name, uids) {
-  name = cleanName(name).slice(0, 40); uids = [...new Set(uids)].filter(isFriend).slice(0, GROUP_MAX - 1);
+async function createGroup(name, uids, dm = false) {
+  name = cleanName(name).slice(0, 40); uids = [...new Set(uids)].filter(isFriend).slice(0, dm ? 1 : GROUP_MAX - 1);
   if (!uids.length) return toast('Escolha pelo menos um amigo.');
   const salt = randStr(10), code = await codeFor(S.pk, salt), ts = Date.now();
-  const g = await signFor(code, { type: 'genesis', ts, text: name, d: { salt } });
+  const g = await signFor(code, { type: 'genesis', ts, text: name, d: dm ? { salt, dm: 1 } : { salt } });
   const c = await signFor(code, { type: 'cfg', prev: g.id, ts: ts + 1, d: grpCfg([S.uid, ...uids]) });
   const members = [{ uid: S.uid, name: myName() }, ...uids.map(u => ({ uid: u, name: ME.friends.find(f => f.uid === u).name }))];
-  const rec = { code, salt, owner: S.pk, ownerUid: S.uid, name, blocks: [g, c], allow: [S.uid, ...uids], members, ver: c.ts };
+  const rec = { code, salt, owner: S.pk, ownerUid: S.uid, name, blocks: [g, c], allow: [S.uid, ...uids], members, ver: c.ts, isDm: dm };
   ME.groups.push(rec); await saveMe('groups'); renderHome();
   for (const u of uids) sendIb(u, 'grp', wireGroup(rec));
-  toast(`Grupo "${name}" criado. Os convites chegam quando cada amigo abrir o app.`, 5000);
+  if (!dm) toast(`Grupo "${name}" criado. Os convites chegam quando cada amigo abrir o app.`, 5000);
   return rec;
 }
 const wireGroup = r => ({ owner: r.owner, salt: r.salt, blocks: r.blocks, members: r.members.map(m => ({ uid: m.uid, name: m.name })) });
@@ -3541,7 +3588,7 @@ async function verifyGroup(r) {
   if (allow.length > GROUP_MAX) return null;
   const ownerUid = await uidOf(r.owner);
   const members = (Array.isArray(r.members) ? r.members : []).filter(m => m && UID_RE.test(m.uid) && allow.includes(m.uid)).slice(0, GROUP_MAX).map(m => ({ uid: m.uid, name: safeName(m.name) }));
-  return { code, salt: r.salt, owner: r.owner, ownerUid, name: cleanName(bs[0].text).slice(0, 40), blocks: bs, allow, members, ver: last.ts };
+  return { code, salt: r.salt, owner: r.owner, ownerUid, name: cleanName(bs[0].text).slice(0, 40), blocks: bs, allow, members, ver: last.ts, isDm: bs[0].d?.dm === 1 && allow.length === 2 };
 }
 async function recvGroup(p, v) {
   const rec = await verifyGroup(p); if (!rec) return;
@@ -3549,7 +3596,7 @@ async function recvGroup(p, v) {
   const old = findGroup(rec.code);
   if (old && old.ver >= rec.ver) return;
   if (!rec.allow.includes(S.uid)) { if (old) { old.removed = true; await saveMe('groups'); renderHome(); toast(`Você saiu da lista do grupo ${old.name}.`); } return; }
-  if (old) Object.assign(old, rec, { removed: false }); else { ME.groups.push(rec); toast(`${v.name} colocou você no grupo "${rec.name}".`, 6000); ping(); }
+  if (old) Object.assign(old, rec, { removed: false }); else { ME.groups.push(rec); if (!rec.isDm) { toast(`${v.name} colocou você no grupo "${rec.name}".`, 6000); ping(); } }
   await saveMe('groups'); renderHome();
 }
 async function setGroupMembers(g, uids) {   // só o dono: adiciona ou tira gente
@@ -3590,7 +3637,18 @@ function startGroup(g) {
   history.replaceState(null, '', '#g-' + g.code);
   boot();
 }
-function ringGroup(g) { for (const u of g.allow) if (u !== S.uid) sendIb(u, 'ring', { code: g.code }, false); }
+async function ringGroup(g) {
+  const others = g.allow.filter(u => u !== S.uid);
+  const res = await Promise.all(others.map(u => sendIb(u, 'ring', { code: g.code, rec: g.ownerUid === S.uid ? wireGroup(g) : null }, false)));
+  if (g.isDm && !res[0] && S.group?.code === g.code && !okPeers().length) toast(`${friendName(others[0])} não está com o app aberto agora. Quando abrir, vai ver que você chamou.`, 7000);
+}
+const friendName = uid => ME.friends.find(f => f.uid === uid)?.name || 'Seu amigo';
+const dmOf = uid => ME.groups.filter(g => g.isDm && !g.removed && g.allow.includes(uid)).sort((a, b) => a.code < b.code ? -1 : 1)[0];
+async function openDM(uid) {
+  if (!$('#inName').value.trim()) { $('#inName').focus(); return loginErr('Digite seu nome.'); }
+  const g = dmOf(uid) || await createGroup(`${myName()} e ${friendName(uid)}`, [uid], true);
+  if (g) startGroup(g);
+}
 
 /* ---------- tela inicial: perfil, amigos, grupos ---------- */
 function renderHome() {
@@ -3604,12 +3662,12 @@ function renderHome() {
       <button class="btn sm" data-h="prof">Editar perfil</button></div>
     <div class="hbtns"><button class="btn sm" data-h="lib">Emojis, figurinhas e sons (${ME.lib.length})</button><button class="btn sm" data-h="backup">Exportar / importar (levar para outro navegador)</button></div>
     <h4>Grupos privados <button class="btn sm" data-h="newgrp">+ Criar</button></h4>
-    <div class="hlist">${ME.groups.map(g => `<div class="hrow ${g.removed ? 'off' : ''}"><div class="av" style="background:${bg(g.code)}">${esc(initial(g.name))}</div><div class="nm"><b>${esc(g.name)}</b><small>${g.removed ? 'você não está mais neste grupo' : `${g.allow.length} membros${Date.now() - (g.activeAt || 0) < 300000 ? ' · <span class="on">alguém está lá agora</span>' : ''}`}</small></div>
+    <div class="hlist">${ME.groups.filter(g => !g.isDm).map(g => `<div class="hrow ${g.removed ? 'off' : ''}"><div class="av" style="background:${bg(g.code)}">${esc(initial(g.name))}</div><div class="nm"><b>${esc(g.name)}</b><small>${g.removed ? 'você não está mais neste grupo' : `${g.allow.length} membros${Date.now() - (g.activeAt || 0) < 300000 ? ' · <span class="on">alguém está lá agora</span>' : ''}`}</small></div>
       ${g.removed ? '' : `<button class="btn sm primary" data-g="${g.code}">Entrar</button>`}<button class="iconbtn" data-gm="${g.code}" title="Opções">${icon('gear')}</button></div>`).join('') || '<p class="hint">Crie um grupo com seus amigos. O grupo fica salvo; as mensagens somem quando todos saem.</p>'}</div>
     <h4>Amigos (${fr.length})</h4>
     ${ME.fin.length ? `<div class="hlist">${ME.fin.map(r => `<div class="hrow"><div class="av" style="background:${bg(r.uid)}">${esc(initial(r.name))}</div><div class="nm"><b>${esc(r.name)}</b> <span class="tag">${tagOf(r.uid)}</span><small>quer ser seu amigo</small></div><button class="btn sm ok" data-fa="${r.uid}">Aceitar</button><button class="btn sm" data-fr="${r.uid}">Recusar</button></div>`).join('')}</div>` : ''}
-    <div class="hlist">${fr.map(f => `<div class="hrow">${fav(f.uid)}<div class="nm"><b>${esc(f.name)}</b> <span class="tag">${tagOf(f.uid)}</span></div><button class="iconbtn" data-fx="${f.uid}" title="Desfazer amizade">${icon('trash')}</button></div>`).join('')}
-      ${ME.fout.map(f => `<div class="hrow off"><div class="av" style="background:${bg(f.uid)}">?</div><div class="nm"><b>${esc(f.name || 'Código ' + f.uid.slice(0, 6) + '…')}</b><small>pedido enviado, esperando</small></div><button class="iconbtn" data-fx="${f.uid}" title="Cancelar">✕</button></div>`).join('')}</div>
+    <div class="hlist">${fr.map(f => `<div class="hrow">${fav(f.uid)}<div class="nm"><b>${esc(f.name)}</b> <span class="tag">${tagOf(f.uid)}</span>${Date.now() - (dmOf(f.uid)?.activeAt || 0) < 300000 ? '<small class="on">chamou você agora</small>' : Date.now() - (f.seen || 0) < 240000 ? '<small class="on">● online</small>' : '<small>offline</small>'}</div><button class="btn sm primary" data-dm="${f.uid}" title="Conversar, ligar ou fazer chamada de vídeo">${icon('msg')} Mensagem</button><button class="iconbtn" data-fx="${f.uid}" title="Desfazer amizade">${icon('trash')}</button></div>`).join('')}
+      ${ME.fout.map(f => `<div class="hrow off"><div class="av" style="background:${bg(f.uid)}">?</div><div class="nm"><b>${esc(f.name || 'Código ' + f.uid.slice(0, 6) + '…')}</b><small>${dialing.has(f.uid) ? 'procurando a pessoa…' : f.delivered ? 'pedido entregue, falta a pessoa aceitar' : 'ainda não entregue: a pessoa precisa estar com o app aberto (tento de novo sozinho)'}</small></div><button class="btn sm" data-retry="${f.uid}">${f.delivered ? 'Conferir' : 'Tentar agora'}</button><button class="iconbtn" data-fx="${f.uid}" title="Cancelar">✕</button></div>`).join('')}</div>
     <div class="row2"><input id="frCode" placeholder="Código de amigo de alguém" maxlength="40"><button class="btn sm" data-h="addfr">Adicionar</button></div>
     <small class="hint">Seu código de amigo: <b class="fcode">${S.uid}</b> <button class="btn sm" data-h="copyfr">Copiar</button></small>`;
   if (keep) $('#frCode').value = keep; if (focus) $('#frCode').focus();
@@ -3624,6 +3682,14 @@ function renderHome() {
     const t = e.target.closest('[data-g]'); if (t) { const g = findGroup(t.dataset.g); if (g) startGroup(g); return; }
     const gm = e.target.closest('[data-gm]'); if (gm) return groupMenu(findGroup(gm.dataset.gm));
     const fa = e.target.closest('[data-fa]'); if (fa) return acceptFriend(fa.dataset.fa);
+    const dm = e.target.closest('[data-dm]'); if (dm) return openDM(dm.dataset.dm);
+    const rt = e.target.closest('[data-retry]'); if (rt) {
+      const u = rt.dataset.retry; if (dialing.has(u)) return;
+      if (!ME.outbox.some(o => o.to === u && o.t === 'freq')) { ME.outbox.push({ to: u, t: 'freq', p: {}, n: randStr(10), at: Date.now() }); await saveMe('outbox'); }
+      const pr = pump(u); renderHome(); const ok = await pr; renderHome();
+      if (!isFriend(u)) toast(ok ? 'Pedido entregue. Falta a pessoa clicar em Aceitar.' : 'Não achei a pessoa. Ela está com o app aberto, na mesma versão (Ctrl+F5)?', 6000);
+      return;
+    }
     const frj = e.target.closest('[data-fr]'); if (frj) { ME.fin = ME.fin.filter(x => x.uid !== frj.dataset.fr); await saveMe('fin'); return renderHome(); }
     const fx = e.target.closest('[data-fx]'); if (fx && confirm('Desfazer amizade / cancelar pedido?')) return removeFriend(fx.dataset.fx);
   };
@@ -3670,7 +3736,8 @@ async function initHome() {
   let nt = 0; $('#inName')?.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(() => { const v = $('#inName')?.value.trim(); if (!$('#inName')) return; if (v) store.set('janjapeganois:name', safeName(v)); renderHome(); }, 500); });
   const gh = location.hash.match(/^#g-([a-z2-9]{16})$/);
   try { T ||= await loadLib(); } catch { return; }
-  openInbox(); pumpAll(); setInterval(pumpAll, 120000);
+  openInbox(); pumpAll(); setInterval(pumpAll, 45000);
+  setTimeout(syncFriends, 3000); setInterval(syncFriends, 180000);
   if (gh && $('#login')) { const g = findGroup(gh[1]); if (g && $('#inName').value.trim()) startGroup(g); }
 }
 
@@ -3695,6 +3762,7 @@ async function unseal(u8, pass) {
 async function upgradeIdentity() {   // identidades antigas não podiam ser copiadas: cria uma nova que pode
   const kp = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']);
   await idb.set('identity-v1', kp); PRIV = null; await loadIdentity();
+  try { INB?.leave(); } catch {} INB = null; openInbox();
 }
 async function buildBackup(full) {
   const jwk = await crypto.subtle.exportKey('jwk', PRIV);
