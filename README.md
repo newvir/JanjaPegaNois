@@ -26,6 +26,23 @@ Abra sempre pelo endereço `https://` do GitHub Pages. Não funciona dentro de o
   - privacidade, volumes, ignorados e menus ocultos.
   
   O dono pode salvar as regras como padrão para as próximas salas que criar.
+- **Chat:**
+  - responder mensagens (com citação clicável e aviso para quem foi respondido);
+  - reações (👍 ❤️ 😂 😮 😢 🔥 👀 ✅);
+  - pesquisa no histórico;
+  - prévia de arquivos antes de enviar, com legenda e avisos.
+- **Conexão:**
+  - indicador de qualidade de cada pessoa (ping e perda);
+  - aviso claro de "sem internet" e "ninguém conectado";
+  - aviso quando a conexão com alguém falha;
+  - downloads que desistem com aviso quando ninguém online tem o arquivo, e retomam quando alguém entra.
+- **Celular:** deslizar da borda abre os menus; o botão "voltar" fecha menus e janelas sem sair da sala.
+- **Volumes só para você:**
+  - geral para todas as vozes e para todas as transmissões, de 0% a 200%;
+  - "silenciar todas as transmissões";
+  - por pessoa (exceções), voz e som da transmissão separados, cada um com volume e mudo;
+  - botão de mudo direto no quadro da transmissão.
+- **Limites do dono:** máximo de câmeras e de telas ligadas ao mesmo tempo (padrão 8 e 2; dono e moderadores não contam). Com 3 ou mais telas na grade, cada uma vem leve.
 - **Transmissão econômica:**
   - quem não está olhando a call (outro canal, aba minimizada, outro vídeo fixado) deixa de receber vídeo, e só a voz continua;
   - com 3 ou mais câmeras na tela, cada uma vem menor;
