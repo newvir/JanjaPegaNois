@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gl/PIad/6Aa6SuN01TtpT27QFq1N2Zgn7K1GwtecUCM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-t8DJ/0j5kBKwfEgpesGTSsBXDKV5xr7m8qhCr+rr/iM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -273,9 +273,22 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .volrow .vl{font-size:13px;color:var(--txt)}
 .volrow .vl small{color:var(--acc2)}
 .volrow input[type=range]{width:100%;accent-color:var(--acc)}
-.tile .amute{position:absolute;right:46px;bottom:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
-.tile:hover .amute,.tile .amute[data-off="true"]{opacity:1}
-.tile .amute svg.i{width:16px;height:16px}
+.tile .avol{position:absolute;right:46px;bottom:8px;width:30px;height:30px;opacity:0;transition:opacity .15s;z-index:3}
+.tile:hover .avol,.tile .avol:has(.amute[data-off="true"]),.tile .avol.open{opacity:1}
+.tile .avol .amute{width:30px;height:30px;display:grid;place-items:center;color:#fff;background:#000a;border-radius:6px;position:relative}
+.tile .avol .amute svg.i{width:16px;height:16px}
+.avpop{position:absolute;left:50%;bottom:30px;transform:translate(-50%,6px);padding:8px 0 10px;width:40px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:#000c;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.avpop::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px}
+.tile .avol:hover .avpop,.tile .avol.open .avpop{opacity:1;pointer-events:auto;transform:translate(-50%,-4px)}
+.avl{font-size:11px;color:#fff;font-weight:600;min-height:13px}
+.avtrack{position:relative;width:6px;height:100px;border-radius:3px;background:#ffffff40;cursor:pointer;touch-action:none;outline:none}
+.avtrack::before{content:"";position:absolute;inset:-8px -14px}
+.avfill{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:#fff}
+.avthumb{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,50%);box-shadow:0 1px 4px #0008}
+.avmark{position:absolute;left:-4px;right:-4px;bottom:50%;height:2px;background:#ffffff70;border-radius:1px}
+.avtrack:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+html.mob .avthumb{width:18px;height:18px}
 .tile .hideprev{right:84px!important}
 .tile .vh{position:absolute;right:8px;top:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
 .tile:hover .vh{opacity:1}
@@ -284,7 +297,7 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .tile.vhid .tav{display:grid!important}
 @media (hover:none){.tile .vh{opacity:1}}
 html.mob .tile .vh{opacity:1}
-@media (hover:none){.tile .amute{opacity:1}}
+@media (hover:none){.tile .avol{opacity:1}}
 .reply{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer;margin-bottom:2px;min-width:0}
 .reply svg.i{width:14px;height:14px;flex:none}
 .reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -726,9 +739,10 @@ S.q = { cam: store.get('jpn:qcam') || 'room', scr: store.get('jpn:qscr') || 'roo
 const P = { extImg: store.get('jpn:extImg') === '1', exif: store.get('jpn:exif') !== '0', confirmLinks: store.get('jpn:links') !== '0',
   joinMuted: store.get('jpn:joinMuted') === '1', mentionSound: store.get('jpn:mentionSound') !== '0', noSelfAudio: store.get('jpn:noSelfAudio') !== '0',
   scrMode: ['any', 'mute', 'tab'].includes(store.get('jpn:scrMode')) ? store.get('jpn:scrMode') : 'any' };
+P.allowSysAudio = store.get('jpn:sysAudio') === '1';   // som do computador inteiro: proibido por padrão (levaria as vozes da call junto)
 P.scrHint = ['auto', 'detail', 'motion'].includes(store.get('jpn:scrHint')) ? store.get('jpn:scrHint') : 'auto';
 navigator.connection?.addEventListener?.('change', () => { if (S.inCall) { sendPrefs(true); tuneAll(); } });
-const PREF_KEY = { exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg', joinMuted: 'jpn:joinMuted', mentionSound: 'jpn:mentionSound', noSelfAudio: 'jpn:noSelfAudio' };
+const PREF_KEY = { allowSysAudio: 'jpn:sysAudio', exif: 'jpn:exif', confirmLinks: 'jpn:links', extImg: 'jpn:extImg', joinMuted: 'jpn:joinMuted', mentionSound: 'jpn:mentionSound', noSelfAudio: 'jpn:noSelfAudio' };
 const numMap = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (UID_RE.test(k) && Number.isFinite(+v)) r[k] = Math.max(0, Math.min(200, +v)); return r; };
 const LOCAL = {
   ignore: new Set(jparse(store.get('jpn:ignore'), []).filter(x => UID_RE.test(x))),
@@ -2410,6 +2424,7 @@ async function openSettings() {
     ${ck('joinMuted', 'Entrar na call com o microfone desligado', P.joinMuted)}
     ${ck('mentionSound', 'Tocar um som quando alguém me mencionar', P.mentionSound)}
     ${ck('noSelfAudio', 'Ao compartilhar tela, não mandar o som desta call junto (evita eco)', P.noSelfAudio)}
+    ${ck('allowSysAudio', 'Permitir som do computador inteiro ao compartilhar tela (pode mandar as vozes da call para todos)', P.allowSysAudio)}
     <h3 style="margin-top:22px">Privacidade e segurança</h3>
     ${ck('exif', 'Remover localização (EXIF) das fotos que eu enviar', P.exif)}
     ${ck('confirmLinks', 'Confirmar antes de abrir links (mostra o site de verdade)', P.confirmLinks)}
@@ -2561,13 +2576,15 @@ async function toggleScreen() {
   try {
     if (mode === 'mute') S.screen = await md.getDisplayMedia({ video, audio: false, ...extra });
     else if (mode === 'any') {
-      try { S.screen = await md.getDisplayMedia({ video, audio: aud, systemAudio: 'include', ...extra }); }
+      try { S.screen = await md.getDisplayMedia({ video, audio: aud, systemAudio: P.allowSysAudio ? 'include' : 'exclude', windowAudio: P.allowSysAudio ? 'system' : 'exclude', ...extra }); }
       catch (e) { if (e.name === 'NotAllowedError' || e.name === 'AbortError') throw e; S.screen = await md.getDisplayMedia({ video }); }
     } else {   // tela + som de uma guia só
       const v = await md.getDisplayMedia({ video, audio: false, ...extra });
       let a = null;
       try { a = await askTabAudio(md, aud); } catch {}
-      const at = a?.getAudioTracks() || [];
+      let at = a?.getAudioTracks() || [];
+      const aSurf = a?.getVideoTracks()[0]?.getSettings?.().displaySurface;
+      if (at.length && aSurf !== 'browser' && !P.allowSysAudio) { at.forEach(t => t.stop()); at = []; toast('No segundo passo escolha uma GUIA: o som do computador inteiro levaria as vozes da call junto.', 7000); }
       a?.getVideoTracks().forEach(t => t.stop());   // da guia só queremos o som
       if (!at.length) toast('Essa guia veio sem som — transmitindo só a imagem da tela.', 5000);
       S.screen = new MediaStream([...v.getVideoTracks(), ...at]);
@@ -2576,6 +2593,11 @@ async function toggleScreen() {
   S.scrAt = Date.now();
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
   const surf = vt?.getSettings?.().displaySurface;
+  // trava final: som que não seja de uma guia (tela inteira / janela) = som do computador = vozes da call. Corta.
+  if (mode === 'any' && surf !== 'browser' && !P.allowSysAudio && S.screen.getAudioTracks().length) {
+    for (const t of S.screen.getAudioTracks()) { t.stop(); S.screen.removeTrack(t); }
+    toast('O som do computador foi cortado da transmissão para não mandar as vozes da call. Para mandar som, compartilhe uma guia ou use "Tela inteira + som de uma guia só".', 9000);
+  }
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
   if (surf === 'window' || surf === 'monitor') toast('Dica: para vídeos e jogos no navegador, compartilhe a "Guia" (com "Compartilhar áudio da guia") e use conteúdo "Movimento fluido". Em janela ou tela inteira o vídeo pode sair em branco ou piscando.', 9000);
   if (vt) { try { vt.contentHint = P.scrHint === 'auto' ? (surf === 'browser' ? 'motion' : 'detail') : P.scrHint; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
@@ -2595,13 +2617,14 @@ function pickScreenMode() {
   return new Promise(res => {
     const opt = (k, t, d) => `<label class="chk scropt"><input type="radio" name="scrMode" value="${k}" ${P.scrMode === k ? 'checked' : ''}> <span><b>${t}</b><br><small class="muted-note">${d}</small></span></label>`;
     modal(`<div class="box admin"><h3>Compartilhar tela — som</h3>
-      ${opt('any', 'Tela, janela ou guia', 'Com o som que o navegador oferecer: o da guia, ou o do computador inteiro ao escolher a tela inteira no Windows.')}
+      ${opt('any', 'Tela, janela ou guia', 'Com som só se for uma guia (YouTube, Instagram…). Tela inteira e janela vão sem som, para as vozes da call nunca irem junto.')}
       ${opt('mute', 'Sem nenhum som', 'Só a imagem. Bom se você está numa call do Discord ou ouvindo algo que não quer mandar.')}
       ${opt('tab', 'Tela inteira + som de uma guia só', 'Você escolhe a tela e depois a guia (ex.: YouTube) cujo som vai junto. O Discord e o resto do PC ficam de fora.')}
       <label style="display:block;margin-top:14px">Conteúdo<select id="scrHint" style="display:block;width:100%;margin-top:5px;padding:8px;border-radius:6px;border:0;background:var(--rail);color:var(--txt)">
         <option value="auto" ${P.scrHint === 'auto' ? 'selected' : ''}>Automático (guia = movimento, tela/janela = texto)</option>
         <option value="detail" ${P.scrHint === 'detail' ? 'selected' : ''}>Texto nítido — código, documentos, slides</option>
         <option value="motion" ${P.scrHint === 'motion' ? 'selected' : ''}>Movimento fluido — vídeos e jogos (sempre 30 qps)</option></select></label>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="scrSys" ${P.allowSysAudio ? 'checked' : ''}> Permitir som do computador inteiro <b class="bad">(pode mandar as vozes da call para todos)</b></label>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="scrNoSelf" ${P.noSelfAudio ? 'checked' : ''}> Não mandar o som desta call junto (evita eco)</label>
       <small class="hint">Aplicativos (Discord, Spotify…) não dá para separar individualmente pelo navegador; use "Sem nenhum som" ou "som de uma guia só". A escolha fica salva.</small>
       <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-go>Escolher o que compartilhar</button></div></div>`,
@@ -2609,7 +2632,8 @@ function pickScreenMode() {
         if (!e.target.closest('[data-go]')) return;
         P.scrMode = $('#modal input[name=scrMode]:checked')?.value || 'any'; store.set('jpn:scrMode', P.scrMode);
         P.scrHint = $('#scrHint').value; store.set('jpn:scrHint', P.scrHint);
-        P.noSelfAudio = $('#scrNoSelf').checked; store.set('jpn:noSelfAudio', P.noSelfAudio ? '1' : '0');
+        P.noSelfAudio = $('#scrNoSelf').checked;
+        P.allowSysAudio = $('#scrSys').checked; store.set('jpn:sysAudio', P.allowSysAudio ? '1' : '0'); store.set('jpn:noSelfAudio', P.noSelfAudio ? '1' : '0');
         closeModal(); res(P.scrMode);
       });
     const obs = new MutationObserver(() => { if ($('#modal').classList.contains('hidden')) { obs.disconnect(); res(null); } });
@@ -2645,6 +2669,48 @@ function layoutGrid() {
   if (g.dataset.lay !== key) { g.dataset.lay = key; g.style.gridTemplateColumns = `repeat(${best.c}, ${w}px)`; g.style.gridAutoRows = hh + 'px'; }
   for (const t of tiles) if (t.style.width !== w + 'px') { t.style.width = w + 'px'; t.style.height = hh + 'px'; }
 }
+// barrinha vertical (estilo Instagram): arrasta com mouse ou dedo; 0–200%, com marca no 100%
+function drawTileVol(av, v, off) {
+  const pct = Math.max(0, Math.min(200, v)) / 2;
+  $('.avfill', av).style.height = pct + '%';
+  $('.avthumb', av).style.bottom = pct + '%';
+  $('.avl', av).textContent = off ? 'mudo' : v + '%';
+  $('.avtrack', av).setAttribute('aria-valuenow', String(v));
+}
+function fitTileVol(av) {   // a barrinha cabe até em quadro pequeno
+  const t = av.closest('.tile'); if (!t) return;
+  const h = Math.max(56, Math.min(120, t.clientHeight - 70));
+  $('.avtrack', av).style.height = h + 'px';
+}
+function wireTileVol(av) {
+  const tr = $('.avtrack', av);
+  const apply = (v, save) => {
+    const uid = av.dataset.uid, s = av.dataset.k === 's';
+    const map = s ? LOCAL.svol : LOCAL.vol;
+    if (v === 100) delete map[uid]; else map[uid] = v;
+    if (v > 0) { (s ? LOCAL.smute : LOCAL.vmute).delete(uid); if (s) LOCAL.muteAllS = false; }
+    drawTileVol(av, v, false);
+    for (const p of S.peers.values()) if (p.uid === uid) applyAudio(p);
+    const btn = $('.amute', av), off = (s ? sGain(uid) : vGain(uid)) <= 0;
+    if (btn.dataset.off !== String(off)) { btn.innerHTML = icon(off ? 'volX' : 'vol'); btn.dataset.off = String(off); }
+    if (save) saveLocal();
+  };
+  const fromY = y => { const r = tr.getBoundingClientRect(); let v = Math.round(((r.bottom - y) / r.height) * 40) * 5; v = Math.max(0, Math.min(200, v)); return Math.abs(v - 100) <= 5 ? 100 : v; };   // "gruda" no 100%
+  tr.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); tr.setPointerCapture?.(e.pointerId); av.dataset.drag = '1'; av.classList.add('open'); apply(fromY(e.clientY));
+  });
+  tr.addEventListener('pointermove', e => { if (av.dataset.drag) { e.preventDefault(); apply(fromY(e.clientY)); } });
+  const end = e => { if (!av.dataset.drag) return; delete av.dataset.drag; apply(fromY(e.clientY), true); };
+  tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', () => { delete av.dataset.drag; saveLocal(); });
+  tr.addEventListener('keydown', e => {   // setas do teclado também mudam o volume
+    const cur = +(tr.getAttribute('aria-valuenow') || 100), d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+    if (d) { e.preventDefault(); apply(Math.max(0, Math.min(200, cur + d)), true); }
+  });
+  tr.addEventListener('wheel', e => { e.preventDefault(); const cur = +(tr.getAttribute('aria-valuenow') || 100); apply(Math.max(0, Math.min(200, cur + (e.deltaY < 0 ? 5 : -5))), true); }, { passive: false });
+  av.addEventListener('pointerenter', () => fitTileVol(av));
+  av.addEventListener('dblclick', e => e.stopPropagation());
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.avol')) $$('.avol.open').forEach(x => x.classList.remove('open')); });
 let layQueued = false;
 const relayout = () => { if (layQueued) return; layQueued = true; requestAnimationFrame(() => { layQueued = false; layoutGrid(); }); };
 if (typeof ResizeObserver === 'function') new ResizeObserver(relayout).observe($('#grid'));
@@ -2683,12 +2749,22 @@ function drawCall() {
       t = document.createElement('div'); t.className = 'tile'; t.dataset.key = w.key;
       t.innerHTML = `<video autoplay playsinline></video><div class="tav"></div><div class="tl"><span class="mi"></span><span class="nm"></span></div><button class="fs" title="Tela cheia">${icon('max')}</button>`;
       const fsToggle = () => document.fullscreenElement === t ? document.exitFullscreen?.() : (t.requestFullscreen || t.webkitRequestFullscreen)?.call(t)?.catch?.(() => {});
-      t.ondblclick = e => { e.preventDefault(); clearTimeout(t._ct); fsToggle(); };
+      t.ondblclick = e => { if (e.target.closest('.avol')) return; e.preventDefault(); clearTimeout(t._ct); fsToggle(); };
       t.onclick = e => {
         if (e.target.closest('[data-prev]')) { S.scrPrev = !S.scrPrev; renderCall(); return; }
         if (e.target.closest('.vh')) { S.hideV.add(t.dataset.hk); renderCall(); return; }
         if (e.target.closest('[data-show]')) { S.hideV.delete(t.dataset.hk); renderCall(); return; }
-        if (e.target.closest('.amute')) { const p = S.peers.get(t.dataset.key.slice(2)); if (p) { LOCAL.smute.has(p.uid) || sGain(p.uid) <= 0 ? (LOCAL.smute.delete(p.uid), LOCAL.muteAllS = false) : LOCAL.smute.add(p.uid); saveLocal(); applyAllAudio(); } return; }
+        const av = e.target.closest('.avol');
+        if (av) {
+          if (e.target.closest('.amute')) {
+            if (matchMedia('(hover:none)').matches && !av.classList.contains('open')) { $$('.avol.open').forEach(x => x.classList.remove('open')); fitTileVol(av); av.classList.add('open'); return; }   // celular: 1º toque abre a barrinha
+            const uid = av.dataset.uid, s = av.dataset.k === 's';
+            const set = s ? LOCAL.smute : LOCAL.vmute, isOff = (s ? sGain(uid) : vGain(uid)) <= 0;
+            if (isOff) { set.delete(uid); if (s) LOCAL.muteAllS = false; if (((s ? LOCAL.svol : LOCAL.vol)[uid] ?? 100) === 0) delete (s ? LOCAL.svol : LOCAL.vol)[uid]; } else set.add(uid);
+            saveLocal(); applyAllAudio();
+          }
+          return;   // mexer na barra não fixa nem abre tela cheia
+        }
         if (e.target.closest('.fs')) { fsToggle(); return; }
         if (document.fullscreenElement === t || e.detail > 1) return;
         clearTimeout(t._ct);
@@ -2725,12 +2801,18 @@ function drawCall() {
     const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
     const hidden = selfShare || (!keepsAudio && (userHid || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
-    const am = $('.amute', t);
-    if (keepsAudio) {
-      const off = sGain(w.avid) <= 0;
-      if (!am) t.insertAdjacentHTML('beforeend', `<button class="amute" title="Som desta transmissão (só para você)">${icon(off ? 'volX' : 'vol')}</button>`);
-      else if (am.dataset.off !== String(off)) { am.innerHTML = icon(off ? 'volX' : 'vol'); am.dataset.off = String(off); }
-    } else am?.remove();
+    // barra de volume no próprio quadro: transmissão (som da tela) ou voz da pessoa
+    const vk = keepsAudio ? 's' : (w.kind === 'cam' && !w.me ? 'v' : '');
+    let av = $('.avol', t);
+    if (vk) {
+      if (!av || av.dataset.k !== vk) { av?.remove(); t.insertAdjacentHTML('beforeend', `<div class="avol" data-k="${vk}"><div class="avpop"><span class="avl"></span><div class="avtrack" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="200" tabindex="0"><i class="avmark"></i><div class="avfill"></div><div class="avthumb"></div></div></div><button class="amute"></button></div>`); av = $('.avol', t); wireTileVol(av); }
+      av.dataset.uid = w.avid;
+      const map = vk === 's' ? LOCAL.svol : LOCAL.vol, val = map[w.avid] ?? 100, off = (vk === 's' ? sGain(w.avid) : vGain(w.avid)) <= 0;
+      const btn = $('.amute', av);
+      if (btn.dataset.off !== String(off)) { btn.innerHTML = icon(off ? 'volX' : 'vol'); btn.dataset.off = String(off); }
+      btn.title = `${vk === 's' ? 'Som da transmissão' : 'Voz'} — só para você (${off ? 'mudo' : val + '%'}). Clique: mudo`;
+      if (!av.dataset.drag) drawTileVol(av, off ? 0 : val, off);
+    } else av?.remove();
     if (w.stream && hidden) { if (v.srcObject) v.srcObject = null; t.classList.toggle('hasvid', !selfShare && !userHid); }
     else if (w.stream) {
       if (v.srcObject !== w.stream) { v.srcObject = w.stream; applySink(v); }
