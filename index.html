@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-t8DJ/0j5kBKwfEgpesGTSsBXDKV5xr7m8qhCr+rr/iM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zq9HShQ8dAAz6+CXel687DRLlvTlKkx/rSoz+HKArDc=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -290,6 +290,8 @@ body.is-mod .msg:not(.mine) .mact .ban{display:grid}
 .avtrack:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 html.mob .avthumb{width:18px;height:18px}
 .tile .hideprev{right:84px!important}
+.tile .nosnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#ddd;border-radius:6px;padding:4px 8px;font-size:12px}
+.tile .nosnd svg.i{width:14px;height:14px;color:#ff8a8a}
 .tile .vh{position:absolute;right:8px;top:8px;background:#000a;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;color:#fff;opacity:0;transition:.15s}
 .tile:hover .vh{opacity:1}
 .tile .vh svg.i{width:16px;height:16px}
@@ -2594,15 +2596,43 @@ async function toggleScreen() {
   const vt = S.screen.getVideoTracks()[0], scr = S.screen;
   const surf = vt?.getSettings?.().displaySurface;
   // trava final: som que não seja de uma guia (tela inteira / janela) = som do computador = vozes da call. Corta.
+  let cut = false;
   if (mode === 'any' && surf !== 'browser' && !P.allowSysAudio && S.screen.getAudioTracks().length) {
     for (const t of S.screen.getAudioTracks()) { t.stop(); S.screen.removeTrack(t); }
-    toast('O som do computador foi cortado da transmissão para não mandar as vozes da call. Para mandar som, compartilhe uma guia ou use "Tela inteira + som de uma guia só".', 9000);
+    cut = true;
   }
+  const askSound = mode === 'any' && surf !== 'browser' && !S.screen.getAudioTracks().length;   // tela/janela sem som: oferece o som de uma guia
   S.scrPrev = surf === 'window';   // tela inteira/aba: prévia desligada por padrão
   if (surf === 'window' || surf === 'monitor') toast('Dica: para vídeos e jogos no navegador, compartilhe a "Guia" (com "Compartilhar áudio da guia") e use conteúdo "Movimento fluido". Em janela ou tela inteira o vídeo pode sair em branco ou piscando.', 9000);
-  if (vt) { try { vt.contentHint = P.scrHint === 'auto' ? (surf === 'browser' ? 'motion' : 'detail') : P.scrHint; } catch {} vt.addEventListener('ended', () => { if (S.screen === scr) stopLocal('screen'); }); }
+  if (vt) { try { vt.contentHint = P.scrHint === 'auto' ? (surf === 'browser' ? 'motion' : 'detail') : P.scrHint; } catch {} vt.addEventListener('ended', () => { if (S.screen?.getVideoTracks()[0] === vt) stopLocal('screen'); }); }
   callPeerIds().forEach(pushStreams);
   broadcastState(); renderCall();
+  if (askSound) noSoundPrompt(cut, surf);
+}
+// transmissão de tela/janela sem som: explica e oferece o som de uma guia (sem parar a transmissão)
+function noSoundPrompt(cut, surf) {
+  const md = navigator.mediaDevices;
+  modal(`<div class="box"><h3>Sua transmissão está sem som</h3>
+    <p>Você compartilhou ${surf === 'window' ? 'uma <b>janela</b>' : 'a <b>tela inteira</b>'}. ${cut ? 'O som do computador foi cortado' : 'Esse tipo de compartilhamento vai sem som'} para as vozes da call nunca irem junto.</p>
+    <p>Para quem está assistindo ouvir o vídeo (Instagram, YouTube…), adicione o som da <b>guia</b> dele: clique abaixo, escolha a guia e marque <b>"Compartilhar áudio da guia"</b>. A imagem continua a mesma.</p>
+    <div class="row"><button class="btn" data-close>Continuar sem som</button><button class="btn primary" style="width:auto;margin:0" data-tab>Adicionar o som de uma guia</button></div></div>`,
+    e => {
+      if (!e.target.closest('[data-tab]')) return;
+      const pr = md.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false, restrictOwnAudio: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'exclude' });   // chamado no clique (regra do navegador)
+      closeModal(); attachTabAudio(pr);
+    });
+}
+async function attachTabAudio(pr) {
+  let a; try { a = await pr; } catch { return; }
+  const at = a.getAudioTracks(), surf = a.getVideoTracks()[0]?.getSettings?.().displaySurface;
+  a.getVideoTracks().forEach(t => t.stop());
+  if (!at.length || (surf !== 'browser' && !P.allowSysAudio)) { at.forEach(t => t.stop()); return toast('Veio sem som de guia. Escolha uma GUIA (não a tela nem a janela) e marque "Compartilhar áudio da guia".', 8000); }
+  if (!S.screen) { at.forEach(t => t.stop()); return; }
+  S.screen.getAudioTracks().forEach(t => t.stop());
+  S.screen = new MediaStream([...S.screen.getVideoTracks(), ...at]);   // mesma imagem + som da guia
+  callPeerIds().forEach(pushStreams);
+  broadcastState(); renderCall();
+  toast('Som da guia adicionado à transmissão.');
 }
 function askTabAudio(md, aud) {   // 2ª escolha precisa de um clique novo (regra do navegador)
   return new Promise(res => {
@@ -2753,6 +2783,7 @@ function drawCall() {
       t.onclick = e => {
         if (e.target.closest('[data-prev]')) { S.scrPrev = !S.scrPrev; renderCall(); return; }
         if (e.target.closest('.vh')) { S.hideV.add(t.dataset.hk); renderCall(); return; }
+        if (e.target.closest('.nosnd')) { toast('Esta transmissão está sem som: quem transmite escolheu a tela inteira ou uma janela. Peça para compartilhar uma guia, ou para clicar em "Adicionar o som de uma guia".', 8000); return; }
         if (e.target.closest('[data-show]')) { S.hideV.delete(t.dataset.hk); renderCall(); return; }
         const av = e.target.closest('.avol');
         if (av) {
@@ -2801,6 +2832,9 @@ function drawCall() {
     const sp = w.kind === 'cam' ? w.uid : ''; if (t.dataset.speak !== sp) t.dataset.speak = sp;
     const v = $('video', t);
     const hidden = selfShare || (!keepsAudio && (userHid || (grid.classList.contains('pin') && !t.classList.contains('pinned')) || document.hidden));
+    const ns = $('.nosnd', t), wantNs = w.kind === 'screen' && !w.me && !!w.stream && !keepsAudio && !userHid;
+    if (wantNs && !ns) t.insertAdjacentHTML('beforeend', `<button class="nosnd" title="Quem transmite compartilhou a tela inteira ou uma janela, que vão sem som para as vozes da call não irem junto. Peça para compartilhar uma guia ou usar 'Adicionar o som de uma guia'.">${icon('volX')}<span>sem som</span></button>`);
+    else if (!wantNs) ns?.remove();
     // barra de volume no próprio quadro: transmissão (som da tela) ou voz da pessoa
     const vk = keepsAudio ? 's' : (w.kind === 'cam' && !w.me ? 'v' : '');
     let av = $('.avol', t);
