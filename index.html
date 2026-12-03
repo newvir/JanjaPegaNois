@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hZkWX30gHH1i0ok0aT1+pSBFqasGkQwREQGk/Jhf+G0=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ktHC/tYg+hkVA7ink4ZU7+wm7JifFScBVpDTVdbBWy4=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -639,7 +639,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0212-2159';   // muda a cada versão publicada
+const BUILD = '0212-2246';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -1240,8 +1240,8 @@ async function boot() {
   on(A.rejoin, true, (m, pid) => {   // alguém que não me alcança pediu (por meio de quem está com os dois): reconecto junto
     if (!m || typeof m !== 'object' || typeof m.from !== 'string' || !UID_RE.test(m.from) || okPeers().some(x => x.uid === m.from)) return;
     const now = Date.now(); if (now - rejoinAt < 20000) return; rejoinAt = now;
-    toast(`Reconectando para tentar falar com ${safeName(m.name)}… (pode cair por uns segundos)`, 5000);
-    setTimeout(() => net.rejoin(), 2500);
+    toast(`Reconectando para tentar falar com ${safeName(m.name)}… (a página recarrega e volta sozinha)`, 5000);
+    setTimeout(() => reloadRejoin(), 2500);
   });
   on(A.seen, true, (m, pid, _, p) => {   // com quem essa pessoa está conectada (para eu saber quem eu NÃO estou vendo)
     if (!Array.isArray(m)) return;
@@ -1280,6 +1280,7 @@ async function boot() {
     searchBanner();
   }
   S.ready = true;
+  if (S.autoCall) setTimeout(() => { if (!S.inCall && !S.gone) { showView('call'); joinCall(); } }, 2500);   // voltou de uma reconexão: entra na call de novo
   if (S.ephemeral) toast('Seu navegador não está guardando sua identidade (aba anônima ou armazenamento bloqueado). Se recarregar, você vira outra pessoa' + (S.creator ? ' e perde o controle desta sala.' : '.'), 12000);
   setInterval(retryFiles, 5000);
   setInterval(netWatch, 2000);
@@ -1335,8 +1336,8 @@ function netWatch() {
   if (st === netState) return;
   const ban = $('#netban');
   if (st === 'offline') ban.innerHTML = 'Sem internet. Assim que voltar, eu reconecto sozinho.';
-  else if (st === 'alone') ban.innerHTML = 'Ninguém conectado com você agora. Se foi a sua internet, estou tentando reconectar… <button class="btn sm" id="banFix">Reparar conexão</button>';
-  $('#banFix')?.addEventListener('click', repairDialog);
+  else if (st === 'alone') ban.innerHTML = 'Ninguém conectado com você agora. Se foi a sua internet, estou tentando reconectar… <button class="btn sm" id="banRe">Reconectar agora</button> <button class="btn sm" id="banFix">Reparar</button>';
+  $('#banFix')?.addEventListener('click', repairDialog); $('#banRe')?.addEventListener('click', reloadRejoin);
   ban.classList.toggle('hidden', !st);
   if (!st && netState) toast(netState === 'offline' ? 'Internet de volta.' : 'Conectado de novo à sala.');
   netState = st;
@@ -2621,11 +2622,13 @@ async function openSettings() {
     ${ck('confirmLinks', 'Confirmar antes de abrir links (mostra o site de verdade)', P.confirmLinks)}
     ${ck('extImg', 'Carregar imagens de links externos automaticamente (o site de origem vê seu IP)', P.extImg)}
     <details style="margin:10px 0"><summary>Conexão: servidor TURN (opcional, para quem não consegue se conectar)</summary>
-      <p class="hint">Se alguém da call nunca aparece para você (ou só para alguns), a rede de um dos dois bloqueia a conexão direta. Um servidor TURN retransmite nesses casos. Dá para criar um grátis (ex.: Metered ou ExpressTURN) e colar os dados aqui. Basta UMA das duas pessoas ter. Ele só é usado quando a conexão direta falha; o dono do TURN consegue ver o seu IP, mas não o conteúdo (é tudo cifrado).</p>
+      <p class="hint">O app já vem com o servidor TURN do JanjaPegaNois: quando a conexão direta entre duas pessoas falha, a conversa passa por ele (o conteúdo continua cifrado; o servidor vê só os IPs). Aqui você pode trocar por outro, ou desligar.</p>
+      <label class="chk"><input type="checkbox" id="turnOff" ${store.get('jpn:noTurn') === '1' ? 'checked' : ''}> Não usar o TURN do JanjaPegaNois (só conexão direta)</label>
       <label>Endereço<input id="turnUrl" placeholder="turn:servidor.com:3478" value="${esc(turnCfg().url || '')}" style="display:block;width:100%"></label>
       <label>Usuário<input id="turnUser" value="${esc(turnCfg().user || '')}" style="display:block;width:100%"></label>
       <label>Senha<input id="turnPass" type="password" value="${esc(turnCfg().pass || '')}" style="display:block;width:100%"></label>
-      <button class="btn sm" data-x="turn">Salvar TURN (vale ao recarregar a página)</button>
+      <small class="hint">Outro TURN (opcional, deixe em branco para usar o padrão):</small>
+      <button class="btn sm" data-x="turn">Salvar (vale ao recarregar a página)</button>
     </details>
     <button class="btn sm" data-x="repair">Problemas para conectar? Reparar conexão</button><br>
     <small class="hint">Versão do app: <b>${BUILD}</b> (todos da call devem estar na mesma; para atualizar: Ctrl+F5).</small><br>
@@ -2637,7 +2640,7 @@ async function openSettings() {
       if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
       const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'prof') return profileEditor(); if (x === 'lib') return libPanel('e');
       if (x === 'repair') return repairDialog();
-      if (x === 'turn') { const u = $('#turnUrl').value.trim(); if (u && !/^turns?:[^\s]{3,200}$/.test(u)) return toast('O endereço precisa começar com turn: ou turns:'); store.set('jpn:turn', JSON.stringify({ url: u, user: $('#turnUser').value.trim().slice(0, 200), pass: $('#turnPass').value.slice(0, 200) })); return toast(u ? 'TURN salvo. Recarregue a página (F5) para usar.' : 'TURN removido. Recarregue a página.', 6000); }
+      if (x === 'turn') { const u = $('#turnUrl').value.trim(); if (u && !/^turns?:[^\s]{3,200}$/.test(u)) return toast('O endereço precisa começar com turn: ou turns:'); store.set('jpn:turn', JSON.stringify({ url: u, user: $('#turnUser').value.trim().slice(0, 200), pass: $('#turnPass').value.slice(0, 200) })); store.set('jpn:noTurn', $('#turnOff').checked ? '1' : '0'); return toast('Conexão salva. Recarregue a página (F5) para valer.', 6000); }
       if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
     const k = c.dataset.pref; P[k] = c.checked;
@@ -3784,6 +3787,7 @@ async function initHome() {
   try { T ||= await loadLib(); } catch { return; }
   openInbox(); pumpAll(); setInterval(pumpAll, 45000);
   setTimeout(syncFriends, 3000); setInterval(syncFriends, 180000);
+  if (autoRejoin()) return;
   if (gh && $('#login')) { const g = findGroup(gh[1]); if (g && $('#inName').value.trim()) startGroup(g); }
 }
 
@@ -3890,7 +3894,13 @@ initHome();
 
 /* ---------- auto-reparo da mídia e aviso de conexão ---------- */
 function turnCfg() { try { const c = JSON.parse(store.get('jpn:turn') || '{}'); return c && typeof c === 'object' ? c : {}; } catch { return {}; } }
-function turnIce() { const c = turnCfg(); return typeof c.url === 'string' && /^turns?:[^\s]{3,200}$/.test(c.url) ? { urls: c.url, username: String(c.user || ''), credential: String(c.pass || '') } : null; }
+// TURN do próprio JanjaPegaNois: só é usado quando a conexão direta entre duas pessoas falha
+const DEFAULT_TURN = { urls: ['turn:191.252.113.75:3478?transport=udp', 'turn:191.252.113.75:3478?transport=tcp'], username: 'janja', credential: '00405a048995b37df8d6423a' };
+function turnIce() {
+  const c = turnCfg();
+  if (typeof c.url === 'string' && /^turns?:[^\s]{3,200}$/.test(c.url)) return { urls: c.url, username: String(c.user || ''), credential: String(c.pass || '') };
+  return store.get('jpn:noTurn') === '1' ? null : DEFAULT_TURN;
+}
 const fixState = new Map(), fixAsked = new Map();
 function mediaWatch() {   // quem diz que está mandando voz/câmera/tela e não chega nada aqui? peço de novo
   if (!S.inCall || !A.fix) return;
@@ -3935,13 +3945,27 @@ function cxWatch() {   // gente que os outros veem e eu não: conexão direta bl
     <div class="cxbtns"><button class="btn sm" data-cx="re">Tentar reconectar</button><button class="btn sm" data-cx="why">Por quê?</button></div>`;
 }
 let cxLast = [], cxTries = 0, rejoinAt = 0;
+// reconectar de verdade = recarregar (endereço de rede novo) e voltar sozinho para a mesma sala e call
+function reloadRejoin() {
+  try { if (S.code) sessionStorage.setItem('jpn:auto', JSON.stringify({ code: S.code, g: S.group?.code || null, call: !!S.inCall, at: Date.now() })); } catch {}
+  try { if (S.inCall) leaveCall(true); } catch {} try { net?.leave(); } catch {} try { INB?.leave(); } catch {}
+  setTimeout(() => location.reload(), 300);
+}
+function autoRejoin() {   // chamado ao abrir a página
+  let a = null; try { a = JSON.parse(sessionStorage.getItem('jpn:auto') || 'null'); sessionStorage.removeItem('jpn:auto'); } catch {}
+  if (!a || typeof a !== 'object' || Date.now() - a.at > 60000 || !$('#login') || !$('#inName').value.trim()) return false;
+  S.autoCall = !!a.call;
+  if (a.g) { const g = findGroup(a.g); if (g) { startGroup(g); return true; } return false; }
+  if (parseCode(location.hash) === a.code) { $('#btnJoin').click(); return true; }
+  return false;
+}
 function tryReconnect() {
   if (!cxLast.length) return toast('Agora você está conectado com todo mundo.');
   if (Date.now() - rejoinAt < 20000) return toast('Já estou tentando, espere uns segundos.');
   rejoinAt = Date.now(); cxTries++;
   A.relay.send({ to: cxLast.map(x => x[0]).slice(0, 10) }, okTargets());   // quem está com os dois avisa o outro lado
-  toast('Reconectando você e a(s) outra(s) pessoa(s)… pode cair por uns segundos.', 5000);
-  setTimeout(() => { net.rejoin(); setTimeout(() => { cxMissSince = new Map(); cxWatch(); A.seen?.send(okPeers().map(p => [p.uid, p.name]), okTargets()); }, 12000); }, 2500);
+  toast('Reconectando você e a(s) outra(s) pessoa(s)… a página recarrega e volta sozinha para a sala.', 5000);
+  setTimeout(() => reloadRejoin(), 2500);
   closeModal();
 }
 function cxHelp() {
@@ -3977,8 +4001,9 @@ function repairDialog() {
         try { await idb.set('identity-v1', null); } catch {}
         for (const k of ['friends', 'fin', 'fout', 'groups', 'outbox']) try { await idb.set('me:' + k, []); } catch {}
       }
+      toast('Reparando…'); if (S.code && !$('#rpId').checked) return reloadRejoin();
       try { if (S.inCall) leaveCall(true); net?.leave(); INB?.leave(); } catch {}
-      toast('Reparando…'); setTimeout(() => location.reload(), 600);
+      setTimeout(() => location.reload(), 600);
     });
   $('#rpId').onchange = () => { $('#rpIdNote').style.display = $('#rpId').checked ? '' : 'none'; };
 }
