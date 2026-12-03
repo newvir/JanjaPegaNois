@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B+6iaedTTZrSXbeyeAWle17tfQToL51hGDFNCDlhQIs=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kWEBUJ5Wj1R486oGvf5uwGg0ETQUlAah3uAVZ5sNv8o=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -332,6 +332,7 @@ img.cemo:not([src]){display:inline-block;visibility:hidden}
 .sfxgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sfxgrid .btn{width:auto;margin:0}
 #toast div.act{pointer-events:auto;display:flex;align-items:center;gap:10px}#toast div.act .btn{width:auto;margin:0}
 .composer{position:relative}
+.cxwarn{margin:6px 8px 10px;padding:8px 10px;border-radius:8px;background:#5a2a12;color:#ffd9c2;font-size:13px;cursor:pointer;line-height:1.35}.cxwarn small{color:#f3bfa3}
 .tile .mysnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#cfe;border-radius:6px;padding:4px 8px;font-size:12px}
 .tile .mysnd svg.i{width:14px;height:14px;color:var(--green)}
 .tile .mysnd.off{color:#ddd}.tile .mysnd.off svg.i{color:#ff8a8a}
@@ -484,6 +485,7 @@ html.mob .card{padding:22px 18px}
     </div>
     <p class="err" id="loginErr"></p>
     <p class="note">Tudo vai direto de navegador para navegador (WebRTC). Nada fica guardado em servidor nenhum.</p>
+    <p class="note"><a href="#" id="lnkRepair">Não consegue entrar? Reparar conexão</a></p>
   </div>
   <div class="card home" id="home"><p class="hint">Carregando seu perfil…</p></div>
 </div>
@@ -637,7 +639,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0212-2101';   // muda a cada versão publicada
+const BUILD = '0212-2147';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -948,7 +950,8 @@ function makeNet(T, code) {
   }
   function connect() {
     if (closed) return;
-    try { room = T.joinRoom({ appId: APP_ID, password: code, relayRedundancy: 5, relayConfig: { redundancy: 5 } }, code); }
+    const ice = turnIce();
+    try { room = T.joinRoom({ appId: APP_ID, password: code, relayRedundancy: 5, relayConfig: { redundancy: 5 }, ...(ice ? { turnConfig: [ice], rtcConfig: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ice] } } : {}) }, code); }
     catch (e) { console.warn('joinRoom', e); return; }
     for (const [n, a] of actions) bind(n, a);
     const onJ = pid => joined(pid, 'r'), onL = pid => left(pid, 'r');
@@ -1075,12 +1078,19 @@ async function start(mode) {
 let T = null;
 
 /* ================= BOOT ================= */
-const bucket = new Map();
+const bucket = new Map(), strikes = new Map();
 function flood(pid, cost = 1) {   // proteção contra enxurrada de pacotes
   const now = Date.now(); let b = bucket.get(pid);
   if (!b || now - b.t > 5000) { b = { t: now, n: 0 }; bucket.set(pid, b); }
   b.n += cost;
-  if (b.n > 200) { const p = S.peers.get(pid); if (p?.uid) S.cool.set(p.uid, Date.now() + 600000); blockPid(pid); toast(`Conexão bloqueada por excesso de dados${p?.name ? ': ' + p.name : ''}`, 5000); return true; }
+  if (b.n > 600) {
+    const p = S.peers.get(pid);
+    if (p?.uid) {   // 1ª vez: só derruba esta conexão (pode voltar na hora); repetindo em 10 min: espera 2 min
+      const st = strikes.get(p.uid) || { n: 0, t: 0 }; if (now - st.t > 600000) st.n = 0; st.n++; st.t = now; strikes.set(p.uid, st);
+      if (st.n >= 3) S.cool.set(p.uid, now + 120000);
+    }
+    blockPid(pid); toast(`Conexão derrubada por excesso de dados${p?.name ? ': ' + p.name : ''}`, 5000); return true;
+  }
   return false;
 }
 function on(act, needOk, fn) {
@@ -1142,7 +1152,7 @@ async function boot() {
   net = makeNet(T, S.code);
   A = { hello: net.action('hello'), state: net.action('state'), gate: net.action('gate'), ledger: net.action('ledger'), want: net.action('want'), pref: net.action('pref'), head: net.action('head'),
         block: net.action('block'), freq: net.action('filereq'), file: net.action('file'), media: net.action('media'), typing: net.action('typing'),
-        prof: net.action('prof'), sfx: net.action('sfx') };
+        prof: net.action('prof'), sfx: net.action('sfx'), fix: net.action('fix'), seen: net.action('seen') };
 
   net.onJoin = async pid => { if (S.peers.size > MAX_PEERS * 2) return; getPeer(pid); A.hello.send(await hello(), [pid]); renderPeople(); };
   net.onLeave = pid => {
@@ -1220,6 +1230,11 @@ async function boot() {
   on(A.typing, true, (m, pid) => showTyping(m?.ch, pid));
   on(A.prof, true, (x, pid, _, p) => { const now = Date.now(); if (now - (p.profAt || 0) < 3000) return; p.profAt = now; setProf(p.uid, x, pid); });
   on(A.sfx, true, (m, pid, _, p) => onSfx(m, pid, p));
+  on(A.fix, true, (m, pid, _, p) => onFix(m, pid, p));
+  on(A.seen, true, (m, pid, _, p) => {   // com quem essa pessoa está conectada (para eu saber quem eu NÃO estou vendo)
+    if (!Array.isArray(m)) return;
+    p.cx = new Map(m.slice(0, 60).filter(x => Array.isArray(x) && UID_RE.test(x[0])).map(x => [x[0], safeName(x[1])])); p.cxAt = Date.now();
+  });
   on(A.pref, true, (m, pid, _, p) => {   // a pessoa pediu um máximo de qualidade para ela
     if (!m || typeof m !== 'object') return;
     p.rcam = LEVELS.includes(m.rcam) ? m.rcam : 'auto'; p.rscr = LEVELS.includes(m.rscr) ? m.rscr : 'auto';
@@ -1256,6 +1271,9 @@ async function boot() {
   if (S.ephemeral) toast('Seu navegador não está guardando sua identidade (aba anônima ou armazenamento bloqueado). Se recarregar, você vira outra pessoa' + (S.creator ? ' e perde o controle desta sala.' : '.'), 12000);
   setInterval(retryFiles, 5000);
   setInterval(netWatch, 2000);
+  setInterval(mediaWatch, 4000);
+  setInterval(() => { if (A.seen) A.seen.send(okPeers().map(p => [p.uid, p.name]), okTargets()); cxWatch(); }, 20000);
+  setTimeout(() => A.seen?.send(okPeers().map(p => [p.uid, p.name]), okTargets()), 6000);
   setInterval(statsLoop, 6000);
   setInterval(meterLoop, 150);
   setInterval(() => { const t = okTargets(); if (t.length && S.head) A.head.send({ head: S.head.id }, t); }, 45000);   // corrige buracos (conexões parciais)
@@ -1305,7 +1323,8 @@ function netWatch() {
   if (st === netState) return;
   const ban = $('#netban');
   if (st === 'offline') ban.innerHTML = 'Sem internet. Assim que voltar, eu reconecto sozinho.';
-  else if (st === 'alone') ban.innerHTML = 'Ninguém conectado com você agora. Se foi a sua internet, estou tentando reconectar…';
+  else if (st === 'alone') ban.innerHTML = 'Ninguém conectado com você agora. Se foi a sua internet, estou tentando reconectar… <button class="btn sm" id="banFix">Reparar conexão</button>';
+  $('#banFix')?.addEventListener('click', repairDialog);
   ban.classList.toggle('hidden', !st);
   if (!st && netState) toast(netState === 'offline' ? 'Internet de volta.' : 'Conectado de novo à sala.');
   netState = st;
@@ -2443,19 +2462,22 @@ function pushStreams(pid) {
   let m = sent.get(pid); if (!m) sent.set(pid, m = new Map());
   for (const kind of ['mic', 'cam', 'screen']) {
     const s = S[kind];
-    if (s && m.get(kind) !== s) {
-      if (m.get(kind)) net.removeStream(m.get(kind), pid);
-      A.media.send({ kind, on: true, sid: s.id }, [pid]);
-      try { net.addStream(s, pid, { kind }); } catch (e) { console.warn(e); }
-      m.set(kind, s);
-    }
+    if (s && m.get(kind)?.o !== s) sendOne(pid, kind, s, m);
   }
   prefSent.delete(pid); sendPrefs();
   setTimeout(() => tunePeer(pid), 1200); setTimeout(() => tunePeer(pid), 5000);
 }
+// cada pessoa recebe um "pacote" próprio (mesmas faixas): dá para reenviar só para ela, e o reenvio sempre aparece como novo
+function sendOne(pid, kind, s, m = sent.get(pid)) {
+  const old = m.get(kind); if (old) net.removeStream(old.w, pid);
+  const w = new MediaStream(s.getTracks());
+  A.media.send({ kind, on: true, sid: w.id }, [pid]);
+  try { net.addStream(w, pid, { kind }); } catch (e) { console.warn(e); }
+  m.set(kind, { o: s, w });
+}
 function pullStreams(pid, kind) {
   const m = sent.get(pid); if (!m) return;
-  for (const [k, s] of [...m]) if (!kind || k === kind) { net?.removeStream(s, pid); m.delete(k); }
+  for (const [k, x] of [...m]) if (!kind || k === kind) { net?.removeStream(x.w, pid); m.delete(k); }
 }
 function clearPeerMedia(p) { p.streams = {}; $(`#audios [data-pid="${p.id}"]`)?.remove(); dropMeter(p.id); dropBoost('v:' + p.id); dropBoost('s:' + p.id); }
 // volume: até 100% usa o volume do próprio elemento; acima disso amplifica pelo áudio do navegador (WebAudio)
@@ -2586,6 +2608,14 @@ async function openSettings() {
     ${ck('exif', 'Remover localização (EXIF) das fotos que eu enviar', P.exif)}
     ${ck('confirmLinks', 'Confirmar antes de abrir links (mostra o site de verdade)', P.confirmLinks)}
     ${ck('extImg', 'Carregar imagens de links externos automaticamente (o site de origem vê seu IP)', P.extImg)}
+    <details style="margin:10px 0"><summary>Conexão: servidor TURN (opcional, para quem não consegue se conectar)</summary>
+      <p class="hint">Se alguém da call nunca aparece para você (ou só para alguns), a rede de um dos dois bloqueia a conexão direta. Um servidor TURN retransmite nesses casos. Dá para criar um grátis (ex.: Metered ou ExpressTURN) e colar os dados aqui. Basta UMA das duas pessoas ter. Ele só é usado quando a conexão direta falha; o dono do TURN consegue ver o seu IP, mas não o conteúdo (é tudo cifrado).</p>
+      <label>Endereço<input id="turnUrl" placeholder="turn:servidor.com:3478" value="${esc(turnCfg().url || '')}" style="display:block;width:100%"></label>
+      <label>Usuário<input id="turnUser" value="${esc(turnCfg().user || '')}" style="display:block;width:100%"></label>
+      <label>Senha<input id="turnPass" type="password" value="${esc(turnCfg().pass || '')}" style="display:block;width:100%"></label>
+      <button class="btn sm" data-x="turn">Salvar TURN (vale ao recarregar a página)</button>
+    </details>
+    <button class="btn sm" data-x="repair">Problemas para conectar? Reparar conexão</button><br>
     <small class="hint">Versão do app: <b>${BUILD}</b> (todos da call devem estar na mesma; para atualizar: Ctrl+F5).</small><br>
     <small class="hint">Tudo nesta tela fica salvo neste navegador e vale para qualquer sala que você entrar (aba anônima não guarda).</small><br>
     <small class="hint">Sua identidade nesta máquina: <b>${tagOf(S.uid)}</b>. Em chamadas diretas os participantes conseguem ver seu IP; use VPN se isso for um problema.</small>
@@ -2594,6 +2624,8 @@ async function openSettings() {
       if (e.target.closest('[data-vols]')) return volumesPanel();
       if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
       const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'prof') return profileEditor(); if (x === 'lib') return libPanel('e');
+      if (x === 'repair') return repairDialog();
+      if (x === 'turn') { const u = $('#turnUrl').value.trim(); if (u && !/^turns?:[^\s]{3,200}$/.test(u)) return toast('O endereço precisa começar com turn: ou turns:'); store.set('jpn:turn', JSON.stringify({ url: u, user: $('#turnUser').value.trim().slice(0, 200), pass: $('#turnPass').value.slice(0, 200) })); return toast(u ? 'TURN salvo. Recarregue a página (F5) para usar.' : 'TURN removido. Recarregue a página.', 6000); }
       if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
     const k = c.dataset.pref; P[k] = c.checked;
@@ -3734,6 +3766,7 @@ async function initHome() {
   try { await loadIdentity(); } catch { return; }
   await loadMe(); await loadHomeAvatars();
   renderHome();
+  $('#lnkRepair')?.addEventListener('click', e => { e.preventDefault(); repairDialog(); });
   let nt = 0; $('#inName')?.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(() => { const v = $('#inName')?.value.trim(); if (!$('#inName')) return; if (v) store.set('janjapeganois:name', safeName(v)); renderHome(); }, 500); });
   const gh = location.hash.match(/^#g-([a-z2-9]{16})$/);
   try { T ||= await loadLib(); } catch { return; }
@@ -3842,6 +3875,89 @@ async function importBackup(o) {
 }
 
 initHome();
+
+/* ---------- auto-reparo da mídia e aviso de conexão ---------- */
+function turnCfg() { try { const c = JSON.parse(store.get('jpn:turn') || '{}'); return c && typeof c === 'object' ? c : {}; } catch { return {}; } }
+function turnIce() { const c = turnCfg(); return typeof c.url === 'string' && /^turns?:[^\s]{3,200}$/.test(c.url) ? { urls: c.url, username: String(c.user || ''), credential: String(c.pass || '') } : null; }
+const fixState = new Map(), fixAsked = new Map();
+function mediaWatch() {   // quem diz que está mandando voz/câmera/tela e não chega nada aqui? peço de novo
+  if (!S.inCall || !A.fix) return;
+  const now = Date.now();
+  for (const p of okPeers()) {
+    for (const kind of ['mic', 'cam', 'screen']) {
+      const k = p.id + ':' + kind;
+      const want = p.inCall && (kind === 'mic' ? p.mic : p[kind]) && !blockedMedia(p) && !(kind !== 'mic' && overLimit(p, kind));
+      const st = p.streams[kind], tr = st ? (kind === 'mic' ? st.getAudioTracks() : st.getVideoTracks()) : [];
+      const bad = want && (!st || !tr.length || tr.every(t => t.readyState === 'ended') || (kind === 'mic' && tr.every(t => t.muted)));
+      let f = fixState.get(k);
+      if (!bad) { if (f?.tries) console.info('mídia voltou', p.name, kind); fixState.delete(k); continue; }
+      if (!f) { fixState.set(k, { since: now, tries: 0, last: 0 }); continue; }
+      const since = Math.max(f.since, kind === 'cam' ? p.camAt || 0 : kind === 'screen' ? p.scrAt || 0 : 0);
+      if (now - since < 8000 || now - f.last < 10000 * Math.min(4, f.tries + 1) || f.tries >= 8) continue;
+      f.tries++; f.last = now;
+      A.fix.send({ kind, st: myState() }, [p.id]);
+    }
+  }
+}
+function onFix(m, pid, p) {   // alguém não está recebendo algo meu: reenvio só para essa pessoa
+  if (!m || typeof m !== 'object' || !['mic', 'cam', 'screen'].includes(m.kind) || !S.inCall) return;
+  const k = pid + ':' + m.kind, now = Date.now(); if (now - (fixAsked.get(k) || 0) < 8000) return; fixAsked.set(k, now);
+  if (m.st && !p.inCall) applyState(p, m.st);   // ela está na call e eu não sabia
+  if (!S[m.kind] || !p.inCall) return;
+  let sm = sent.get(pid); if (!sm) sent.set(pid, sm = new Map());
+  const old = sm.get(m.kind); if (old) { net.removeStream(old.w, pid); sm.delete(m.kind); }
+  setTimeout(() => { if (S[m.kind] && S.inCall && okPeer(p) && p.inCall) { sendOne(pid, m.kind, S[m.kind], sent.get(pid) || sm); setTimeout(() => tunePeer(pid), 1200); } }, 700);
+}
+let cxMissSince = new Map();
+function cxWatch() {   // gente que os outros veem e eu não: conexão direta bloqueada
+  const mine = new Set(okPeers().map(p => p.uid)), miss = new Map(), now = Date.now();
+  for (const p of okPeers()) if (p.cx && now - p.cxAt < 70000) for (const [u, n] of p.cx) if (u !== S.uid && !mine.has(u) && !LOCAL.ignore.has(u)) miss.set(u, n);
+  for (const u of [...cxMissSince.keys()]) if (!miss.has(u)) cxMissSince.delete(u);
+  for (const u of miss.keys()) if (!cxMissSince.has(u)) cxMissSince.set(u, now);
+  const lasting = [...miss].filter(([u]) => now - cxMissSince.get(u) > 35000);
+  let el = $('#cxWarn');
+  if (!el) { $('#memberList').insertAdjacentHTML('beforebegin', '<div id="cxWarn" class="cxwarn hidden"></div>'); el = $('#cxWarn'); el.onclick = cxHelp; }
+  el.classList.toggle('hidden', !lasting.length);
+  if (lasting.length) el.innerHTML = `<b>Sem conexão com você:</b> ${lasting.slice(0, 6).map(([u, n]) => esc(n)).join(', ')}${lasting.length > 6 ? '…' : ''}<br><small>Estão na sala, mas a rede de um de vocês bloqueia a conexão direta. Clique para ver como resolver.</small>`;
+}
+function cxHelp() {
+  modal(`<div class="box settings"><h3>Por que não vejo algumas pessoas?</h3>
+    <p>As pessoas se conectam direto, de navegador para navegador. Algumas redes (internet de celular, algumas operadoras e redes de empresa) bloqueiam essa conexão direta entre <b>duas pessoas específicas</b>. Por isso alguém aparece para uns e não para outros.</p>
+    <p><b>O que costuma resolver:</b></p>
+    <p>1. Um dos dois trocar de rede (Wi-Fi ↔ dados do celular) ou desligar a VPN.<br>2. Os dois recarregarem a página (F5).<br>3. Colocar um servidor TURN em Configurações → "Conexão". Basta uma das duas pessoas ter. É o que resolve de vez.</p>
+    <div class="row"><button class="btn" data-close>Entendi</button></div></div>`);
+}
+
+/* ---------- reparar conexão (o que a guia anônima resolvia) ---------- */
+function repairDialog() {
+  const hasTurn = !!turnCfg().url, ign = LOCAL.ignore.size;
+  modal(`<div class="box settings"><h3>Reparar conexão</h3>
+    <p class="hint">Use se você caiu e não consegue entrar de novo, ou se só funciona em guia anônima. Marque o que quer limpar:</p>
+    <label class="chk"><input type="checkbox" checked disabled> Reconectar do zero (sempre)</label>
+    <label class="chk"><input type="checkbox" id="rpDev" checked> Esquecer microfone, câmera e saída de som escolhidos</label>
+    ${hasTurn ? '<label class="chk"><input type="checkbox" id="rpTurn" checked> Apagar o servidor TURN configurado (um TURN errado impede de conectar)</label>' : ''}
+    ${ign ? `<label class="chk"><input type="checkbox" id="rpIgn"> Parar de ignorar as ${ign} pessoa(s) que você ignorou</label>` : ''}
+    <label class="chk"><input type="checkbox" id="rpId"> <b>Último recurso:</b> virar uma pessoa nova neste navegador (igual à guia anônima)</label>
+    <p class="hint" id="rpIdNote" style="display:none">Sua etiqueta ${tagOf(S.uid)} muda, e amigos e grupos deste navegador são apagados. Perfil, foto, emojis, figurinhas e sons continuam. <button class="btn sm" data-a="exp">Exportar backup antes</button></p>
+    <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" style="width:auto;margin:0" data-a="go">Reparar e recarregar</button></div></div>`,
+    async e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'exp') return backupDialog();
+      if (a !== 'go') return;
+      if ($('#rpId').checked && !confirm('Virar uma pessoa nova? Amigos e grupos deste navegador serão apagados (a não ser que você tenha exportado).')) return;
+      if ($('#rpDev').checked) for (const k of ['mic', 'cam', 'out']) store.set('jpn:' + k, '');
+      if ($('#rpTurn')?.checked) store.set('jpn:turn', '');
+      if ($('#rpIgn')?.checked) store.set('jpn:ignore', '[]');
+      if ($('#rpId').checked) {
+        try { await idb.set('identity-v1', null); } catch {}
+        for (const k of ['friends', 'fin', 'fout', 'groups', 'outbox']) try { await idb.set('me:' + k, []); } catch {}
+      }
+      try { if (S.inCall) leaveCall(true); net?.leave(); INB?.leave(); } catch {}
+      toast('Reparando…'); setTimeout(() => location.reload(), 600);
+    });
+  $('#rpId').onchange = () => { $('#rpIdNote').style.display = $('#rpId').checked ? '' : 'none'; };
+}
+if (new URLSearchParams(location.search).has('debug')) window.__jpn = { S, get net() { return net; }, sent, fixState };   // só para testes
 </script>
 </body>
 </html>
