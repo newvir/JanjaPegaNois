@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kWEBUJ5Wj1R486oGvf5uwGg0ETQUlAah3uAVZ5sNv8o=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hZkWX30gHH1i0ok0aT1+pSBFqasGkQwREQGk/Jhf+G0=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -332,7 +332,7 @@ img.cemo:not([src]){display:inline-block;visibility:hidden}
 .sfxgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sfxgrid .btn{width:auto;margin:0}
 #toast div.act{pointer-events:auto;display:flex;align-items:center;gap:10px}#toast div.act .btn{width:auto;margin:0}
 .composer{position:relative}
-.cxwarn{margin:6px 8px 10px;padding:8px 10px;border-radius:8px;background:#5a2a12;color:#ffd9c2;font-size:13px;cursor:pointer;line-height:1.35}.cxwarn small{color:#f3bfa3}
+.cxwarn{margin:6px 8px 10px;padding:8px 10px;border-radius:8px;background:#5a2a12;color:#ffd9c2;font-size:13px;cursor:pointer;line-height:1.35}.cxwarn small{color:#f3bfa3}.cxwarn .cxbtns{display:flex;gap:6px;margin-top:6px}.cxwarn .btn{width:auto;margin:0}
 .tile .mysnd{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;background:#000b;color:#cfe;border-radius:6px;padding:4px 8px;font-size:12px}
 .tile .mysnd svg.i{width:14px;height:14px;color:var(--green)}
 .tile .mysnd.off{color:#ddd}.tile .mysnd.off svg.i{color:#ff8a8a}
@@ -639,7 +639,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0212-2147';   // muda a cada versão publicada
+const BUILD = '0212-2159';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -1018,6 +1018,7 @@ function makeNet(T, code) {
     removeStream(s, pid) { try { isNew ? room.removeStream(s, { target: pid }) : room.removeStream(s, pid); } catch {} },
     pc(pid) { try { const ps = room?.getPeers?.(); return (ps instanceof Map ? ps.get(pid) : ps?.[pid]) || null; } catch { return null; } },
     close(pid) { try { const ps = room?.getPeers?.(); (ps instanceof Map ? ps.get(pid) : ps?.[pid])?.close?.(); } catch {} },
+    rejoin() { if (!closed) { wait = 20000; aloneSince = Date.now(); reconnect(); } },
     leave() { closed = true; timers.forEach(clearInterval); try { room?.leave(); } catch {} try { bc?.postMessage({ t: 'bye', from: selfId }); bc?.close(); } catch {} },
   };
 }
@@ -1152,7 +1153,7 @@ async function boot() {
   net = makeNet(T, S.code);
   A = { hello: net.action('hello'), state: net.action('state'), gate: net.action('gate'), ledger: net.action('ledger'), want: net.action('want'), pref: net.action('pref'), head: net.action('head'),
         block: net.action('block'), freq: net.action('filereq'), file: net.action('file'), media: net.action('media'), typing: net.action('typing'),
-        prof: net.action('prof'), sfx: net.action('sfx'), fix: net.action('fix'), seen: net.action('seen') };
+        prof: net.action('prof'), sfx: net.action('sfx'), fix: net.action('fix'), seen: net.action('seen'), relay: net.action('relay'), rejoin: net.action('rejoin') };
 
   net.onJoin = async pid => { if (S.peers.size > MAX_PEERS * 2) return; getPeer(pid); A.hello.send(await hello(), [pid]); renderPeople(); };
   net.onLeave = pid => {
@@ -1231,6 +1232,17 @@ async function boot() {
   on(A.prof, true, (x, pid, _, p) => { const now = Date.now(); if (now - (p.profAt || 0) < 3000) return; p.profAt = now; setProf(p.uid, x, pid); });
   on(A.sfx, true, (m, pid, _, p) => onSfx(m, pid, p));
   on(A.fix, true, (m, pid, _, p) => onFix(m, pid, p));
+  on(A.relay, true, (m, pid, _, p) => {   // sirvo de ponte: aviso quem a pessoa não alcança
+    if (!m || typeof m !== 'object' || !Array.isArray(m.to)) return;
+    const now = Date.now(); if (now - (p.relayAt || 0) < 15000) return; p.relayAt = now;
+    for (const u of m.to.slice(0, 10)) { const t = okPeers().find(x => x.uid === u); if (t) A.rejoin.send({ from: p.uid, name: p.name }, [t.id]); }
+  });
+  on(A.rejoin, true, (m, pid) => {   // alguém que não me alcança pediu (por meio de quem está com os dois): reconecto junto
+    if (!m || typeof m !== 'object' || typeof m.from !== 'string' || !UID_RE.test(m.from) || okPeers().some(x => x.uid === m.from)) return;
+    const now = Date.now(); if (now - rejoinAt < 20000) return; rejoinAt = now;
+    toast(`Reconectando para tentar falar com ${safeName(m.name)}… (pode cair por uns segundos)`, 5000);
+    setTimeout(() => net.rejoin(), 2500);
+  });
   on(A.seen, true, (m, pid, _, p) => {   // com quem essa pessoa está conectada (para eu saber quem eu NÃO estou vendo)
     if (!Array.isArray(m)) return;
     p.cx = new Map(m.slice(0, 60).filter(x => Array.isArray(x) && UID_RE.test(x[0])).map(x => [x[0], safeName(x[1])])); p.cxAt = Date.now();
@@ -3916,16 +3928,29 @@ function cxWatch() {   // gente que os outros veem e eu não: conexão direta bl
   for (const u of miss.keys()) if (!cxMissSince.has(u)) cxMissSince.set(u, now);
   const lasting = [...miss].filter(([u]) => now - cxMissSince.get(u) > 35000);
   let el = $('#cxWarn');
-  if (!el) { $('#memberList').insertAdjacentHTML('beforebegin', '<div id="cxWarn" class="cxwarn hidden"></div>'); el = $('#cxWarn'); el.onclick = cxHelp; }
+  if (!el) { $('#memberList').insertAdjacentHTML('beforebegin', '<div id="cxWarn" class="cxwarn hidden"></div>'); el = $('#cxWarn'); el.onclick = e => { const a = e.target.closest('[data-cx]')?.dataset.cx; if (a === 're') tryReconnect(); else if (a === 'why') cxHelp(); }; }
   el.classList.toggle('hidden', !lasting.length);
-  if (lasting.length) el.innerHTML = `<b>Sem conexão com você:</b> ${lasting.slice(0, 6).map(([u, n]) => esc(n)).join(', ')}${lasting.length > 6 ? '…' : ''}<br><small>Estão na sala, mas a rede de um de vocês bloqueia a conexão direta. Clique para ver como resolver.</small>`;
+  cxLast = lasting;
+  if (lasting.length) el.innerHTML = `<b>Sem conexão com você:</b> ${lasting.slice(0, 6).map(([u, n]) => esc(n)).join(', ')}${lasting.length > 6 ? '…' : ''}<br><small>Estão na sala, mas a conexão direta entre vocês não pegou.${cxTries >= 2 ? ' Já tentei reconectar ' + cxTries + ' vezes: provavelmente a rede bloqueia — veja "Por quê?".' : ''}</small>
+    <div class="cxbtns"><button class="btn sm" data-cx="re">Tentar reconectar</button><button class="btn sm" data-cx="why">Por quê?</button></div>`;
+}
+let cxLast = [], cxTries = 0, rejoinAt = 0;
+function tryReconnect() {
+  if (!cxLast.length) return toast('Agora você está conectado com todo mundo.');
+  if (Date.now() - rejoinAt < 20000) return toast('Já estou tentando, espere uns segundos.');
+  rejoinAt = Date.now(); cxTries++;
+  A.relay.send({ to: cxLast.map(x => x[0]).slice(0, 10) }, okTargets());   // quem está com os dois avisa o outro lado
+  toast('Reconectando você e a(s) outra(s) pessoa(s)… pode cair por uns segundos.', 5000);
+  setTimeout(() => { net.rejoin(); setTimeout(() => { cxMissSince = new Map(); cxWatch(); A.seen?.send(okPeers().map(p => [p.uid, p.name]), okTargets()); }, 12000); }, 2500);
+  closeModal();
 }
 function cxHelp() {
   modal(`<div class="box settings"><h3>Por que não vejo algumas pessoas?</h3>
     <p>As pessoas se conectam direto, de navegador para navegador. Algumas redes (internet de celular, algumas operadoras e redes de empresa) bloqueiam essa conexão direta entre <b>duas pessoas específicas</b>. Por isso alguém aparece para uns e não para outros.</p>
     <p><b>O que costuma resolver:</b></p>
     <p>1. Um dos dois trocar de rede (Wi-Fi ↔ dados do celular) ou desligar a VPN.<br>2. Os dois recarregarem a página (F5).<br>3. Colocar um servidor TURN em Configurações → "Conexão". Basta uma das duas pessoas ter. É o que resolve de vez.</p>
-    <div class="row"><button class="btn" data-close>Entendi</button></div></div>`);
+    <div class="row"><button class="btn" data-close>Entendi</button><button class="btn primary" style="width:auto;margin:0" data-a="re">Tentar reconectar agora</button></div></div>`,
+    e => { if (e.target.closest('[data-a="re"]')) tryReconnect(); });
 }
 
 /* ---------- reparar conexão (o que a guia anônima resolvia) ---------- */
