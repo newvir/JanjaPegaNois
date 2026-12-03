@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ktHC/tYg+hkVA7ink4ZU7+wm7JifFScBVpDTVdbBWy4=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JhWufl9vIJEXBtfDSvoRu0JQ1/KCwiAt+Y7QZB9coOA=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -639,7 +639,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0212-2246';   // muda a cada versão publicada
+const BUILD = '0212-2309';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -951,7 +951,9 @@ function makeNet(T, code) {
   function connect() {
     if (closed) return;
     const ice = turnIce();
-    try { room = T.joinRoom({ appId: APP_ID, password: code, relayRedundancy: 5, relayConfig: { redundancy: 5 }, ...(ice ? { turnConfig: [ice], rtcConfig: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ice] } } : {}) }, code); }
+    const relay = ice && store.get('jpn:relayOnly') === '1';   // "sempre pela VPS"
+    try { room = T.joinRoom({ appId: APP_ID, password: code, relayUrls: relayList(), relayRedundancy: 5,
+      ...(ice ? { turnConfig: [ice], rtcConfig: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ice], ...(relay ? { iceTransportPolicy: 'relay' } : {}) } } : {}) }, code); }
     catch (e) { console.warn('joinRoom', e); return; }
     for (const [n, a] of actions) bind(n, a);
     const onJ = pid => joined(pid, 'r'), onL = pid => left(pid, 'r');
@@ -1099,7 +1101,7 @@ function on(act, needOk, fn) {
     if (typeof pid !== 'string' || !PID_RE.test(pid) || S.blockedPids.has(pid) || S.gone) return;
     if (flood(pid)) return;
     const p = getPeer(pid);
-    if (needOk && !okPeer(p)) { if (!p.pk && !p.waiting && p.queue.length < 30) p.queue.push(() => fn(d, pid, meta, p)); return; }
+    if (needOk && !okPeer(p)) { if (!p.waiting && p.queue.length < 40) p.queue.push(() => fn(d, pid, meta, p)); return; }
     try { const r = fn(d, pid, meta, p); r?.catch?.(e => console.warn(e)); } catch (e) { console.warn(e); }
   });
 }
@@ -1111,7 +1113,8 @@ function applyState(p, st) {
   if (st.cam && !p.cam) p.camAt = Date.now(); if (st.screen && !p.screen) p.scrAt = Date.now();
   Object.assign(p, { inCall: !!st.inCall, mic: !!st.mic, cam: !!st.cam, screen: !!st.screen, deaf: !!st.deaf });
   if (wasCall && !p.inCall) { clearPeerMedia(p); pullStreams(p.id); }
-  if (p.inCall && S.inCall) pushStreams(p.id);
+  const missing = ['mic', 'cam', 'screen'].some(k => S[k] && sent.get(p.id)?.get(k)?.o !== S[k]);
+  if (p.inCall && S.inCall && (!wasCall || missing)) pushStreams(p.id);   // o reenvio periódico do estado não refaz nada à toa
   if (!wasCall && p.inCall && !S.inCall && p.ok && S.ready) toast(`${p.name} entrou na call`);
 }
 const sysBlocks = () => [...S.blocks.values()].filter(b => b.ch === 'sys');
@@ -1138,6 +1141,8 @@ function admit(p) {
   for (const id of S.pendingFiles.keys()) requestFile(id, p.id, true);
   for (const id of [...S.failedFiles]) { S.failedFiles.delete(id); S.fileTries.delete(id); requestFile(id, p.id, true); fillAttachments(id); }   // chegou alguém: tenta de novo
   if (first && S.ready) toast(`${p.name} entrou`);
+  A.state.send({ name: S.name, ...myState() }, [p.id]);   // ela fica sabendo na hora se estou na call
+  if (p.inCall && S.inCall) pushStreams(p.id);
   renderPeople(); renderCall();
 }
 function blockPid(pid) {
@@ -1285,6 +1290,7 @@ async function boot() {
   setInterval(retryFiles, 5000);
   setInterval(netWatch, 2000);
   setInterval(mediaWatch, 4000);
+  setInterval(() => { if (okTargets().length) A.state.send({ name: S.name, ...myState() }, okTargets()); }, 8000);
   setInterval(() => { if (A.seen) A.seen.send(okPeers().map(p => [p.uid, p.name]), okTargets()); cxWatch(); }, 20000);
   setTimeout(() => A.seen?.send(okPeers().map(p => [p.uid, p.name]), okTargets()), 6000);
   setInterval(statsLoop, 6000);
@@ -2623,6 +2629,7 @@ async function openSettings() {
     ${ck('extImg', 'Carregar imagens de links externos automaticamente (o site de origem vê seu IP)', P.extImg)}
     <details style="margin:10px 0"><summary>Conexão: servidor TURN (opcional, para quem não consegue se conectar)</summary>
       <p class="hint">O app já vem com o servidor TURN do JanjaPegaNois: quando a conexão direta entre duas pessoas falha, a conversa passa por ele (o conteúdo continua cifrado; o servidor vê só os IPs). Aqui você pode trocar por outro, ou desligar.</p>
+      <label class="chk"><input type="checkbox" id="relayOnly" ${store.get('jpn:relayOnly') === '1' ? 'checked' : ''}> <b>Sempre pela VPS</b>: toda a sua voz e vídeo passam pelo servidor. Use se você aparece para uns e não para outros, ou se alguém nunca te vê.</label>
       <label class="chk"><input type="checkbox" id="turnOff" ${store.get('jpn:noTurn') === '1' ? 'checked' : ''}> Não usar o TURN do JanjaPegaNois (só conexão direta)</label>
       <label>Endereço<input id="turnUrl" placeholder="turn:servidor.com:3478" value="${esc(turnCfg().url || '')}" style="display:block;width:100%"></label>
       <label>Usuário<input id="turnUser" value="${esc(turnCfg().user || '')}" style="display:block;width:100%"></label>
@@ -2640,7 +2647,7 @@ async function openSettings() {
       if (e.target.closest('[data-qreset]')) { Object.assign(S.q, { cam: 'room', scr: 'room', rcam: 'auto', rscr: 'auto' }); for (const k of ['cam', 'scr', 'rcam', 'rscr']) store.set('jpn:q' + k, ''), store.set('jpn:' + k.replace(/^r/, 'r'), ''); saveQ(); applyQuality(); openSettings(); return; }
       const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'prof') return profileEditor(); if (x === 'lib') return libPanel('e');
       if (x === 'repair') return repairDialog();
-      if (x === 'turn') { const u = $('#turnUrl').value.trim(); if (u && !/^turns?:[^\s]{3,200}$/.test(u)) return toast('O endereço precisa começar com turn: ou turns:'); store.set('jpn:turn', JSON.stringify({ url: u, user: $('#turnUser').value.trim().slice(0, 200), pass: $('#turnPass').value.slice(0, 200) })); store.set('jpn:noTurn', $('#turnOff').checked ? '1' : '0'); return toast('Conexão salva. Recarregue a página (F5) para valer.', 6000); }
+      if (x === 'turn') { const u = $('#turnUrl').value.trim(); if (u && !/^turns?:[^\s]{3,200}$/.test(u)) return toast('O endereço precisa começar com turn: ou turns:'); store.set('jpn:turn', JSON.stringify({ url: u, user: $('#turnUser').value.trim().slice(0, 200), pass: $('#turnPass').value.slice(0, 200) })); store.set('jpn:noTurn', $('#turnOff').checked ? '1' : '0'); store.set('jpn:relayOnly', $('#relayOnly').checked ? '1' : '0'); toast('Conexão salva. Reconectando…', 4000); if (S.code) return reloadRejoin(); return; }
       if (e.target.closest('[data-perm]')) { try { const t = await md.getUserMedia({ audio: true, video: true }).catch(() => md.getUserMedia({ audio: true })); t.getTracks().forEach(x => x.stop()); } catch {} openSettings(); } });
   $$('#modal [data-pref]').forEach(c => c.onchange = () => {
     const k = c.dataset.pref; P[k] = c.checked;
@@ -3895,7 +3902,14 @@ initHome();
 /* ---------- auto-reparo da mídia e aviso de conexão ---------- */
 function turnCfg() { try { const c = JSON.parse(store.get('jpn:turn') || '{}'); return c && typeof c === 'object' ? c : {}; } catch { return {}; } }
 // TURN do próprio JanjaPegaNois: só é usado quando a conexão direta entre duas pessoas falha
-const DEFAULT_TURN = { urls: ['turn:191.252.113.75:3478?transport=udp', 'turn:191.252.113.75:3478?transport=tcp'], username: 'janja', credential: '00405a048995b37df8d6423a' };
+const DEFAULT_TURN = { urls: ['turn:191.252.113.75:3478?transport=udp', 'turn:191.252.113.75:3478?transport=tcp', 'turns:vps75591.publiccloud.com.br:5349?transport=tcp'], username: 'janja', credential: '00405a048995b37df8d6423a' };
+// servidor de encontro: o da VPS primeiro (todo mundo usa o mesmo), alguns públicos de reserva se ele cair
+const OWN_RELAY = 'wss://vps75591.publiccloud.com.br';
+const PUB_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.snort.social', 'wss://nostr.mom'];
+function relayList() {
+  const pub = Array.isArray(T?.defaultRelayUrls) && T.defaultRelayUrls.length ? T.defaultRelayUrls.filter(u => typeof u === 'string').slice(0, 4).map(u => u.startsWith('wss://') ? u : 'wss://' + u) : PUB_RELAYS;
+  return [OWN_RELAY, ...pub.filter(u => u !== OWN_RELAY)];
+}
 function turnIce() {
   const c = turnCfg();
   if (typeof c.url === 'string' && /^turns?:[^\s]{3,200}$/.test(c.url)) return { urls: c.url, username: String(c.user || ''), credential: String(c.pass || '') };
@@ -3938,11 +3952,11 @@ function cxWatch() {   // gente que os outros veem e eu não: conexão direta bl
   for (const u of miss.keys()) if (!cxMissSince.has(u)) cxMissSince.set(u, now);
   const lasting = [...miss].filter(([u]) => now - cxMissSince.get(u) > 35000);
   let el = $('#cxWarn');
-  if (!el) { $('#memberList').insertAdjacentHTML('beforebegin', '<div id="cxWarn" class="cxwarn hidden"></div>'); el = $('#cxWarn'); el.onclick = e => { const a = e.target.closest('[data-cx]')?.dataset.cx; if (a === 're') tryReconnect(); else if (a === 'why') cxHelp(); }; }
+  if (!el) { $('#memberList').insertAdjacentHTML('beforebegin', '<div id="cxWarn" class="cxwarn hidden"></div>'); el = $('#cxWarn'); el.onclick = e => { const a = e.target.closest('[data-cx]')?.dataset.cx; if (a === 're') tryReconnect(); else if (a === 'why') cxHelp(); else if (a === 'relay') { store.set('jpn:relayOnly', '1'); toast('Agora sua voz e vídeo vão sempre pela VPS. Reconectando…', 4000); setTimeout(reloadRejoin, 1200); } }; }
   el.classList.toggle('hidden', !lasting.length);
   cxLast = lasting;
   if (lasting.length) el.innerHTML = `<b>Sem conexão com você:</b> ${lasting.slice(0, 6).map(([u, n]) => esc(n)).join(', ')}${lasting.length > 6 ? '…' : ''}<br><small>Estão na sala, mas a conexão direta entre vocês não pegou.${cxTries >= 2 ? ' Já tentei reconectar ' + cxTries + ' vezes: provavelmente a rede bloqueia — veja "Por quê?".' : ''}</small>
-    <div class="cxbtns"><button class="btn sm" data-cx="re">Tentar reconectar</button><button class="btn sm" data-cx="why">Por quê?</button></div>`;
+    <div class="cxbtns"><button class="btn sm" data-cx="re">Tentar reconectar</button>${store.get('jpn:relayOnly') === '1' ? '' : '<button class="btn sm" data-cx="relay">Sempre pela VPS</button>'}<button class="btn sm" data-cx="why">Por quê?</button></div>`;
 }
 let cxLast = [], cxTries = 0, rejoinAt = 0;
 // reconectar de verdade = recarregar (endereço de rede novo) e voltar sozinho para a mesma sala e call
@@ -3972,7 +3986,7 @@ function cxHelp() {
   modal(`<div class="box settings"><h3>Por que não vejo algumas pessoas?</h3>
     <p>As pessoas se conectam direto, de navegador para navegador. Algumas redes (internet de celular, algumas operadoras e redes de empresa) bloqueiam essa conexão direta entre <b>duas pessoas específicas</b>. Por isso alguém aparece para uns e não para outros.</p>
     <p><b>O que costuma resolver:</b></p>
-    <p>1. Um dos dois trocar de rede (Wi-Fi ↔ dados do celular) ou desligar a VPN.<br>2. Os dois recarregarem a página (F5).<br>3. Colocar um servidor TURN em Configurações → "Conexão". Basta uma das duas pessoas ter. É o que resolve de vez.</p>
+    <p>1. Clicar em <b>"Sempre pela VPS"</b>: sua voz e vídeo passam pelo servidor do JanjaPegaNois, que todo mundo alcança. Basta uma das duas pessoas ligar.<br>2. Um dos dois trocar de rede (Wi-Fi ↔ dados do celular) ou desligar a VPN.<br>3. Os dois recarregarem a página (F5).</p>
     <div class="row"><button class="btn" data-close>Entendi</button><button class="btn primary" style="width:auto;margin:0" data-a="re">Tentar reconectar agora</button></div></div>`,
     e => { if (e.target.closest('[data-a="re"]')) tryReconnect(); });
 }
