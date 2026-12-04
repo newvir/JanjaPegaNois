@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JhWufl9vIJEXBtfDSvoRu0JQ1/KCwiAt+Y7QZB9coOA=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NX5aqxFgLNhmFicfDeHcsUt1NQ3OdmClCEwMYShnmiM=' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JanjaPegaNois — servidores temporários P2P</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23ff7a2f'/><text x='50' y='70' font-size='60' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%231b0e05'>J</text></svg>">
@@ -639,7 +639,7 @@ const isMob = () => document.documentElement.classList.contains('mob');
 
 const APP_ID = 'janjapeganois-v2';
 const PROTO = 2;
-const BUILD = '0212-2309';   // muda a cada versão publicada
+const BUILD = '0312-2140';   // muda a cada versão publicada
 const LIB_SOURCES = [   // uma única versão (0.21). A cópia local, se existir, vem primeiro (ver README)
   './trystero.js',
   'https://esm.sh/trystero@0.21/nostr',
@@ -961,9 +961,15 @@ function makeNet(T, code) {
     if (isNew) { room.onPeerJoin = onJ; room.onPeerLeave = onL; room.onPeerStream = onS; }
     else { room.onPeerJoin(onJ); room.onPeerLeave(onL); room.onPeerStream(onS); }
   }
-  function reconnect() {
+  let reconnecting = false;
+  async function reconnect() {
+    if (reconnecting || closed) return;
+    reconnecting = true;
     for (const pid of [...remote]) left(pid, 'r');
-    try { room?.leave(); } catch {}
+    const old = room; room = null;
+    // espera a sala antiga fechar de verdade; sem isso o joinRoom devolve a mesma sala, que morre em seguida
+    try { await old?.leave(); } catch (e) { console.warn('leave', e); }
+    reconnecting = false;
     connect();
   }
 
@@ -1230,7 +1236,7 @@ async function boot() {
   });
   on(A.media, true, (m, pid, _, p) => {
     if (!m || typeof m !== 'object' || !['cam', 'screen', 'mic'].includes(m.kind)) return;
-    if (typeof m.sid === 'string' && m.sid.length < 100 && Object.keys(p.kindBySid).length < 20) p.kindBySid[m.sid] = m.kind;
+    if (typeof m.sid === 'string' && m.sid.length < 100) { const ks = Object.keys(p.kindBySid); if (ks.length >= 40) delete p.kindBySid[ks[0]]; p.kindBySid[m.sid] = m.kind; }
     if (!m.on) { delete p.streams[m.kind]; if (m.kind === 'mic') { $(`#audios [data-pid="${pid}"]`)?.remove(); dropMeter(pid); } renderCall(); }
   });
   on(A.typing, true, (m, pid) => showTyping(m?.ch, pid));
@@ -2530,7 +2536,8 @@ const applyAllAudio = () => { for (const p of S.peers.values()) applyAudio(p); r
 function onRemoteStream(stream, pid, meta) {
   const p = S.peers.get(pid); if (!okPeer(p) || !S.inCall) return;
   const mk = meta?.kind;
-  const kind = ['mic', 'cam', 'screen'].includes(mk) ? mk : p.kindBySid[stream.id] || (stream.getVideoTracks().length ? (p.screen && !p.streams.screen ? 'screen' : 'cam') : 'mic');
+  // o id do stream é exato; o "meta" da biblioteca se mistura quando várias faixas saem juntas
+  const kind = p.kindBySid[stream.id] || (['mic', 'cam', 'screen'].includes(mk) ? mk : (stream.getVideoTracks().length ? (p.screen && !p.streams.screen ? 'screen' : 'cam') : 'mic'));
   p.streams[kind] = stream;
   if (kind === 'mic') {
     let a = $(`#audios [data-pid="${pid}"]`);
